@@ -56,7 +56,8 @@
     "react-dom": "19.2.6",
     "react-hook-form": "7.71.1",
     "sharp": "0.34.2",
-    "tailwind-merge": "^3.4.0"
+    "tailwind-merge": "^3.4.0",
+    "yet-another-react-lightbox": "^3.33.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",

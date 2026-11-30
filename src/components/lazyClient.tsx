@@ -79,6 +79,9 @@ export const DirectoryList = dynamic(() =>
 export const LegalContents = dynamic(() =>
   import('@/blocks/Content/LegalContents').then((m) => m.LegalContents),
 )
+export const ComparisonTableGallery = dynamic(() =>
+  import('@/blocks/ComparisonTable/Gallery').then((m) => m.ComparisonTableGallery),
+)
 export const Code = dynamic(() => import('@/blocks/Code/Component.client').then((m) => m.Code))
 export const LivePreviewListener = dynamic(() =>
   import('@/components/LivePreviewListener').then((m) => m.LivePreviewListener),

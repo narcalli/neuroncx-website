@@ -7660,6 +7660,28 @@ export interface ComparisonTableBlock {
    */
   intro?: string | null;
   /**
+   * Optional. Sends the reader to another comparison. Leave the button text empty to show no button.
+   */
+  cta?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: string | Post;
+        } | null);
+    url?: string | null;
+    label?: string | null;
+    /**
+     * Outline keeps the page's main call to action the loudest thing on it.
+     */
+    appearance?: ('outline' | 'solid') | null;
+  };
+  /**
    * The systems being compared, left to right. Highlight one column at most, usually NeuronCx.
    */
   columns: {
@@ -7668,16 +7690,46 @@ export interface ComparisonTableBlock {
     id?: string | null;
   }[];
   /**
+   * Shown in the empty top-left corner of the table, above the row names, e.g. "Capability". Leave empty to show nothing there.
+   */
+  rowHeading?: string | null;
+  /**
    * Describe what each system typically covers, in plain words. No ticks or crosses, and no claims about a named product.
    */
   rows: {
     label: string;
+    /**
+     * Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+     */
+    labelImages?:
+      | {
+          media: string | Media;
+          /**
+           * Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
+           */
+          caption?: string | null;
+          id?: string | null;
+        }[]
+      | null;
     /**
      * One cell per column, in the same order as the columns.
      */
     cells?:
       | {
           text?: string | null;
+          /**
+           * Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+           */
+          images?:
+            | {
+                media: string | Media;
+                /**
+                 * Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
+                 */
+                caption?: string | null;
+                id?: string | null;
+              }[]
+            | null;
           id?: string | null;
         }[]
       | null;
@@ -13500,6 +13552,16 @@ export interface ComparisonTableBlockSelect<T extends boolean = true> {
   eyebrow?: T;
   heading?: T;
   intro?: T;
+  cta?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+        appearance?: T;
+      };
   columns?:
     | T
     | {
@@ -13507,14 +13569,29 @@ export interface ComparisonTableBlockSelect<T extends boolean = true> {
         highlight?: T;
         id?: T;
       };
+  rowHeading?: T;
   rows?:
     | T
     | {
         label?: T;
+        labelImages?:
+          | T
+          | {
+              media?: T;
+              caption?: T;
+              id?: T;
+            };
         cells?:
           | T
           | {
               text?: T;
+              images?:
+                | T
+                | {
+                    media?: T;
+                    caption?: T;
+                    id?: T;
+                  };
               id?: T;
             };
         id?: T;
