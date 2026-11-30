@@ -1,26 +1,106 @@
+import Image from 'next/image'
 import React from 'react'
 
-import type { ComparisonTableBlock as GeneratedProps } from '@/payload-types'
+import type { ComparisonTableBlock as BlockProps, Media } from '@/payload-types'
 import { SplitHeading } from '@/motion/SplitHeading'
 import { Reveal } from '@/motion/Reveal'
-import { ctaHref, type CtaGroup } from '@/utilities/ctaHref'
+import { ComparisonTableGallery } from '@/components/lazyClient'
+import { ctaHref } from '@/utilities/ctaHref'
+import { isPopulatedMedia, pickMedia } from '@/utilities/media'
+import type { GalleryImage } from './Gallery'
 
-/**
- * payload-types.ts does not yet carry the rowHeading or cta fields (it is a
- * hand-copied snapshot with no payload.config.ts in this repo to regenerate
- * it from — see StackComparison/Component.tsx for the same situation). Add
- * them here rather than hand-edit that generated file; drop this once the
- * types are regenerated from the CMS and copied over.
- */
-type Props = GeneratedProps & {
-  rowHeading?: string | null
+type Props = BlockProps & {
   /**
    * h1 when this block opens a page that has no hero, so the page still has
    * its one main heading. Set by PageView, not by the editor.
    */
   headingLevel?: 'h1' | 'h2'
-  /** The button under the intro, usually out to a sister comparison. */
-  cta?: (CtaGroup & { appearance?: 'outline' | 'solid' | null }) | null
+}
+
+type ImageRow = NonNullable<NonNullable<BlockProps['rows'][number]['labelImages']>[number]>
+
+/** One thumbnail: where it sits in the table, and what to draw. */
+type Shot = {
+  /** Its place in the whole table, which is the gallery's index. */
+  at: number
+  src: string
+  width: number
+  height: number
+  alt: string
+  unoptimized: boolean
+  /** "Bookings, carts and orders, NeuronCx", or just the row name. */
+  where: string
+}
+
+/**
+ * The large file to open in the gallery. The CMS refuses anything under
+ * 1200px wide and the media library caps an original at 1600px, so almost
+ * every image lands in that band: stack1600 where it was made, large
+ * (1400) otherwise. xlarge and hero are both above the cap and so usually
+ * do not exist, which is why neither is asked for.
+ */
+const bigSize = (media: Media): string =>
+  media.sizes?.stack1600?.url ? 'stack1600' : 'large'
+
+/**
+ * Walks the table in reading order - each row's row name images first, then
+ * that row's cells left to right - and builds the thumbnails to draw and
+ * the gallery to open. The two share one index, so a thumbnail opens the
+ * gallery on its own image rather than on the first in its cell.
+ */
+const readImages = (
+  rows: BlockProps['rows'],
+  columnLabels: string[],
+): { shots: Map<string, Shot[]>; images: GalleryImage[] } => {
+  const shots = new Map<string, Shot[]>()
+  const images: GalleryImage[] = []
+
+  const take = (entries: ImageRow[] | null | undefined, key: string, rowLabel: string, columnLabel: string | null) => {
+    for (const entry of entries || []) {
+      const media = entry?.media
+      if (!isPopulatedMedia(media)) continue
+      const thumb = pickMedia(media, 'thumbnail')
+      const big = pickMedia(media, bigSize(media as Media))
+      if (!thumb || !big) continue
+
+      const where = columnLabel ? `${rowLabel}, ${columnLabel}` : rowLabel
+      const at = images.length
+      images.push({
+        src: big.src,
+        width: big.width,
+        height: big.height,
+        thumb: thumb.src,
+        alt: thumb.alt,
+        // A row name image has no column to name above its title.
+        eyebrow: columnLabel ? rowLabel : '',
+        title: columnLabel || rowLabel,
+        // Never an empty caption area: the field, then the alt text, then
+        // the labels the image was filed under.
+        caption: entry.caption?.trim() || thumb.alt.trim() || where,
+      })
+      const list = shots.get(key) || []
+      list.push({
+        at,
+        src: thumb.src,
+        width: thumb.width || 300,
+        height: thumb.height || 188,
+        alt: thumb.alt,
+        unoptimized: thumb.unoptimized,
+        where,
+      })
+      shots.set(key, list)
+    }
+  }
+
+  rows.forEach((row, ri) => {
+    const rowLabel = row.label || ''
+    take(row.labelImages, `r${ri}`, rowLabel, null)
+    ;(row.cells || []).forEach((cell, ci) => {
+      take(cell?.images, `r${ri}c${ci}`, rowLabel, columnLabels[ci] ?? '')
+    })
+  })
+
+  return { shots, images }
 }
 
 /**
@@ -35,6 +115,11 @@ type Props = GeneratedProps & {
  * as at full width. The two cannot both be on: the sideways scroll makes
  * the box a scroll container, and a sticky header inside a box that never
  * scrolls does not follow the page. See the stylesheet below.
+ *
+ * Any cell can carry up to three screens, and so can the row name itself.
+ * They draw here as real images in the server HTML; the gallery that opens
+ * them is the one piece of client code, and it is only rendered, and so
+ * only fetched, when the table actually holds an image.
  *
  * The top-left corner is empty unless rowHeading is set, in which case it
  * becomes a proper column header (e.g. "Capability") instead of a blank cell.
@@ -66,12 +151,106 @@ export const ComparisonTableBlock: React.FC<Props> = ({
   const ctaLabel = cta?.label?.trim()
   const ctaSolid = cta?.appearance === 'solid'
 
+  const { shots, images } = readImages(
+    body,
+    cols.map((c) => c.label || ''),
+  )
+
+  /** The thumbnails for one cell, or nothing at all when it has none. */
+  const drawShots = (key: string) => {
+    const list = shots.get(key)
+    if (!list?.length) return null
+    return (
+      <span className="cmp-shots">
+        {list.map((shot) => (
+          <button
+            key={shot.at}
+            type="button"
+            className="cmp-shot"
+            data-cmp-shot={shot.at}
+            aria-label={`View screen ${shot.at + 1} of ${images.length}: ${shot.where}`}
+          >
+            <Image
+              src={shot.src}
+              width={shot.width}
+              height={shot.height}
+              alt={shot.alt}
+              quality={100}
+              unoptimized={shot.unoptimized}
+            />
+          </button>
+        ))}
+      </span>
+    )
+  }
+
+  const table = (
+    <div className="cmp-scroll" role="region" aria-label={`${heading}: comparison table`} tabIndex={0}>
+      <table {...(images.length ? { 'data-has-screens': 'true' } : {})}>
+        <caption className="cmp-caption">{heading}</caption>
+        <thead>
+          <tr>
+            {rowHeading ? (
+              <th scope="col" className="cmp-corner">{rowHeading}</th>
+            ) : (
+              <td className="cmp-corner" />
+            )}
+            {cols.map((c, i) => (
+              <th key={c.id || i} scope="col" className={i === lit ? 'is-lit' : undefined}>
+                {c.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {body.map((r, ri) => (
+            <tr key={r.id || ri}>
+              <th scope="row">
+                {r.label}
+                {drawShots(`r${ri}`)}
+              </th>
+              {cols.map((c, i) => (
+                <td key={c.id || i} className={i === lit ? 'is-lit' : undefined}>
+                  {r.cells?.[i]?.text || ''}
+                  {drawShots(`r${ri}c${i}`)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+
+  // With no images the footer is the footnote on its own, exactly as it has
+  // always been. The way out to the whole set only appears once there is
+  // more than one screen to walk through.
+  const viewAll = images.length > 1
+  const footer =
+    viewAll ? (
+      <p className="cmp-foot">
+        {footnote ? <span className="cmp-note">{footnote}</span> : null}
+        <button type="button" className="cmp-viewall" data-cmp-shot={0}>
+          View all {images.length} screens
+        </button>
+      </p>
+    ) : footnote ? (
+      <p className="cmp-note">{footnote}</p>
+    ) : null
+
+  const figure = (
+    <>
+      {table}
+      {footer}
+    </>
+  )
+
   return (
     <section
       className={headingLevel === 'h1' ? 'ncx-cmp opens-page' : 'ncx-cmp'}
       style={{ '--cmp-cols': cols.length } as React.CSSProperties}
     >
-      <style>{css}</style>
+      <style>{images.length ? css + screensCss : css}</style>
       <div className="ncx-container">
         {eyebrow ? <Reveal as="p" from="left" className="cmp-eyebrow">{eyebrow}</Reveal> : null}
         {headingLevel === 'h1' ? <h1>{heading}</h1> : <SplitHeading as="h2">{heading}</SplitHeading>}
@@ -89,39 +268,11 @@ export const ComparisonTableBlock: React.FC<Props> = ({
           </Reveal>
         ) : null}
 
-        <div className="cmp-scroll" role="region" aria-label={`${heading}: comparison table`} tabIndex={0}>
-          <table>
-            <caption className="cmp-caption">{heading}</caption>
-            <thead>
-              <tr>
-                {rowHeading ? (
-                  <th scope="col" className="cmp-corner">{rowHeading}</th>
-                ) : (
-                  <td className="cmp-corner" />
-                )}
-                {cols.map((c, i) => (
-                  <th key={c.id || i} scope="col" className={i === lit ? 'is-lit' : undefined}>
-                    {c.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {body.map((r, ri) => (
-                <tr key={r.id || ri}>
-                  <th scope="row">{r.label}</th>
-                  {cols.map((c, i) => (
-                    <td key={c.id || i} className={i === lit ? 'is-lit' : undefined}>
-                      {r.cells?.[i]?.text || ''}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {footnote ? <p className="cmp-note">{footnote}</p> : null}
+        {images.length ? (
+          <ComparisonTableGallery images={images}>{figure}</ComparisonTableGallery>
+        ) : (
+          figure
+        )}
       </div>
     </section>
   )
@@ -209,5 +360,47 @@ const css = `
     .ncx-cmp .cmp-corner,.ncx-cmp th[scope="row"]{position:sticky;left:0;z-index:1;width:150px;min-width:150px;
       box-shadow:1px 0 0 var(--ncx-rule)}
     .ncx-cmp th,.ncx-cmp td{padding:14px 16px}
+  }
+`
+
+/**
+ * Everything the screens bring with them, served only by a table that has
+ * at least one. A table with no screens emits the stylesheet above and
+ * nothing else, so it is byte for byte the CSS it had before any of this,
+ * and it scrolls no further on a phone than it used to.
+ */
+const screensCss = `
+  /* The footer once the table holds screens: the note on the left, the way
+     into the whole set on the right, wrapping on a narrow screen. */
+  .ncx-cmp .cmp-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 0}
+  .ncx-cmp .cmp-foot .cmp-note{margin:0}
+  .ncx-cmp .cmp-viewall{font-family:var(--font-display),Arial,sans-serif;font-weight:500;font-size:14px;cursor:pointer;
+    display:inline-flex;align-items:center;min-height:36px;padding:0 15px;border-radius:999px;white-space:nowrap;
+    background:var(--ncx-white);color:var(--ncx-teal-ink);border:1px solid var(--ncx-rule);
+    transition:border-color .15s ease,background .15s ease}
+  .ncx-cmp .cmp-viewall:hover{border-color:var(--ncx-rule-strong);background:var(--ncx-paper)}
+  .ncx-cmp .cmp-viewall:focus-visible{outline:2px solid var(--ncx-focus);outline-offset:3px}
+
+  /* Screens inside a cell: up to three, under the cell's own text. A cell
+     with none draws nothing here and keeps the row's height. Each is its
+     own button, so it opens the gallery on its own image. */
+  .ncx-cmp .cmp-shots{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .ncx-cmp .cmp-shot{position:relative;display:block;width:52px;aspect-ratio:16/10;padding:0;cursor:pointer;overflow:hidden;
+    background:var(--ncx-cloud);border:1px solid var(--ncx-rule);border-radius:6px;box-shadow:var(--ncx-shadow);
+    transition:transform .14s ease,box-shadow .14s ease}
+  .ncx-cmp .cmp-shot img{display:block;width:100%;height:100%;object-fit:cover}
+  .ncx-cmp .cmp-shot:hover,.ncx-cmp .cmp-shot:focus-visible{transform:translateY(-2px);box-shadow:var(--ncx-lift)}
+  .ncx-cmp .cmp-shot:focus-visible{outline:2px solid var(--ncx-teal);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){
+    .ncx-cmp .cmp-shot,.ncx-cmp .cmp-viewall{transition:none}
+    .ncx-cmp .cmp-shot:hover,.ncx-cmp .cmp-shot:focus-visible{transform:none}
+  }
+  /* Three 44px screens and their gaps need about 170px of room on a phone
+     before they crowd the text they sit under, so a table carrying them is
+     a little wider than one that is all words. */
+  @media (max-width:719.98px){
+    .ncx-cmp table[data-has-screens]{min-width:calc(170px + var(--cmp-cols) * 200px)}
+    .ncx-cmp table[data-has-screens] .cmp-corner,.ncx-cmp table[data-has-screens] th[scope="row"]{width:170px;min-width:170px}
+    .ncx-cmp .cmp-shot{width:44px}
   }
 `
