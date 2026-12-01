@@ -153,16 +153,28 @@ const css = `
   /* The backdrop itself. The page behind is blurred rather than merely
      veiled, so nothing of it stays readable under the gallery.
 
+     This has to sit on .cmp-lb, the root element, not on .yarl__container.
+     .cmp-lb is the one thing here that is actually position:fixed with
+     inset:0 against the real viewport; .yarl__container is not. With the
+     Thumbnails plugin set to position:'bottom' (below), the library lays
+     the root out as a flex column of [.yarl__container, the thumbnail
+     strip], so .yarl__container is shrunk to leave room for the strip and
+     stops short of the bottom of the screen. A blur painted there left a
+     strip at the foot of every gallery, exactly the height of the
+     thumbnails, showing the live page behind it with no blur at all. The
+     root has no such sibling to share height with, so its background
+     covers the strip and the slide alike.
+
      The blur is not animated: it is at full strength the moment the open
      class lands, and only the portal's opacity fades. Animating a
      backdrop-filter means the compositor re-blurs the whole page on every
      frame, which is where the stutter on a phone would come from. */
-  .cmp-lb .yarl__container{background:var(--cmp-lb-veil);
+  .cmp-lb{background:var(--cmp-lb-veil);
     -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
   /* Without backdrop-filter there is no blur to hide the page, so the veil
      goes nearly opaque instead of leaving the content legible underneath. */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
-    .cmp-lb .yarl__container{background:color-mix(in srgb, var(--cmp-lb-veil-solid) 98%, transparent)}
+    .cmp-lb{background:color-mix(in srgb, var(--cmp-lb-veil-solid) 98%, transparent)}
   }
 
   /* Round controls, dark on white, the shape the rest of the site uses. */

@@ -358,7 +358,11 @@ test.describe('the backdrop blur', () => {
     await expect(gallery(page)).toBeVisible()
 
     const backdrop = await page.evaluate(() => {
-      const el = document.querySelector('.cmp-lb .yarl__container') as HTMLElement
+      // .cmp-lb is the root: the one element here that is actually
+      // position:fixed with inset:0 against the real viewport. See the
+      // comment above the rule in Gallery.tsx for why the blur lives there
+      // and not on .yarl__container.
+      const el = document.querySelector('.cmp-lb') as HTMLElement
       const cs = getComputedStyle(el)
       const bg = cs.backgroundColor
       // backgroundColor can come back as rgb(), rgba() or the newer
@@ -373,8 +377,39 @@ test.describe('the backdrop blur', () => {
       }
     })
 
-    expect(backdrop.backdropFilter, 'the container carries a blur filter').toContain('blur')
+    expect(backdrop.backdropFilter, 'the root carries a blur filter').toContain('blur')
     expect(backdrop.alpha, 'the veil lets the blurred page show through, so it is not fully opaque').toBeLessThan(0.95)
+    await closeGallery(page)
+  })
+
+  /**
+   * Regression test for a real bug: the blur used to be painted on
+   * .yarl__container, which the Thumbnails plugin (position:'bottom')
+   * shrinks in a flex column to make room for the strip below it. That left
+   * a gap at the foot of the viewport, exactly the height of the strip,
+   * where the gallery drew no background and no blur at all, and the live
+   * page showed through completely sharp. Confirmed live on
+   * neuroncx.in/agent-console-vs-care-counselor-workspace before the fix.
+   */
+  test('the blurred backdrop covers the full viewport, leaving no sharp gap at the foot', async ({ page }) => {
+    await openFixture(page)
+    await shots(page).first().click()
+    await expect(gallery(page)).toBeVisible()
+
+    const coverage = await page.evaluate(() => {
+      const portal = document.querySelector('.cmp-lb') as HTMLElement
+      const rect = portal.getBoundingClientRect()
+      return {
+        gapAtBottom: window.innerHeight - rect.bottom,
+        gapAtRight: window.innerWidth - rect.right,
+        portalHeight: rect.height,
+        viewportHeight: window.innerHeight,
+      }
+    })
+
+    expect(coverage.portalHeight, 'the backdrop element spans the full viewport height').toBe(coverage.viewportHeight)
+    expect(coverage.gapAtBottom, 'no gap at the foot where the thumbnail strip sits').toBe(0)
+    expect(coverage.gapAtRight, 'no gap on the trailing edge either').toBe(0)
     await closeGallery(page)
   })
 
@@ -408,9 +443,9 @@ test.describe('the backdrop blur', () => {
     // Read the filter as soon as the backdrop exists in the DOM, before any
     // fade transition would have finished, and confirm it is already at
     // full strength rather than mid ramp.
-    await page.waitForSelector('.cmp-lb .yarl__container')
+    await page.waitForSelector('.cmp-lb')
     const filterAtOpen = await page.evaluate(
-      () => getComputedStyle(document.querySelector('.cmp-lb .yarl__container')!).backdropFilter,
+      () => getComputedStyle(document.querySelector('.cmp-lb')!).backdropFilter,
     )
     expect(filterAtOpen).toContain('blur(16px)')
     await expect(gallery(page)).toBeVisible()
@@ -426,10 +461,19 @@ test.describe('the backdrop blur on a phone', () => {
     await shots(page).first().click()
     await expect(gallery(page)).toBeVisible()
 
-    const backdropFilter = await page.evaluate(
-      () => getComputedStyle(document.querySelector('.cmp-lb .yarl__container')!).backdropFilter,
-    )
-    expect(backdropFilter, 'the blur is not skipped at a phone width').toContain('blur')
+    const check = await page.evaluate(() => {
+      const portal = document.querySelector('.cmp-lb') as HTMLElement
+      const rect = portal.getBoundingClientRect()
+      return {
+        backdropFilter: getComputedStyle(portal).backdropFilter,
+        gapAtBottom: window.innerHeight - rect.bottom,
+      }
+    })
+    expect(check.backdropFilter, 'the blur is not skipped at a phone width').toContain('blur')
+    // The thumbnail strip this bug hid behind is tallest relative to the
+    // viewport on a phone, so this is the width where a regression here
+    // would show up first.
+    expect(check.gapAtBottom, 'no sharp gap at the foot on a phone either').toBe(0)
     await closeGallery(page)
 
     // Visual judgement, not an assertion: opening and closing a few times at
