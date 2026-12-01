@@ -109,6 +109,69 @@ test.describe('the gallery opens on the image that was clicked', () => {
   })
 })
 
+test.describe('how the screens sit in the table', () => {
+  test.use({ viewport: { width: 1280, height: 900 } })
+
+  test('a screen in the wide first column grows to fill it', async ({ page }) => {
+    await openFixture(page)
+    const width = await page.evaluate(() => {
+      const th = document.querySelector('[data-fixture-table="with-screens"] tbody th[scope="row"]')!
+      return Math.round(th.querySelector('button.cmp-shot')!.getBoundingClientRect().width)
+    })
+    // Room for 96px here, where the old fixed 52px looked lost.
+    expect(width, 'a screen in the row name column is at least 80px wide').toBeGreaterThanOrEqual(80)
+    expect(width, 'and stops at the 96px ceiling').toBeLessThanOrEqual(96)
+  })
+
+  /**
+   * The point of the full height cell: in a row whose tallest cell is much
+   * taller than the one holding the screens, the strip drops to the foot of
+   * the row instead of floating straight under its own short line of text.
+   */
+  test('the strip falls to the foot of the row, not under the cell text', async ({ page }) => {
+    await openFixture(page)
+    const m = await page.evaluate(() => {
+      const row = document.querySelector('[data-fixture-table="with-screens"] tbody tr')!
+      const cells = Array.from(row.querySelectorAll('th,td'))
+      const box = (e: Element) => e.getBoundingClientRect()
+      const withStrips = cells.filter((c) => c.querySelector('.cmp-shots'))
+      /** The bottom of a cell's own text, measured over the text node. */
+      const textBottom = (c: Element) => {
+        const node = Array.from(c.querySelector('.cmp-cell')!.childNodes).find(
+          (n) => n.nodeType === 3 && (n.textContent || '').trim(),
+        )!
+        const r = document.createRange()
+        r.selectNode(node)
+        return r.getBoundingClientRect().bottom
+      }
+      // The cell whose text runs lowest is the one setting the row's
+      // height; it needs no push. Every shorter one does.
+      const tallest = withStrips.reduce((a, b) => (textBottom(a) > textBottom(b) ? a : b))
+      return {
+        rowBottom: box(row).bottom,
+        padBottom: parseFloat(getComputedStyle(cells[0]).paddingBottom),
+        stripBottoms: withStrips.map((c) => Math.round(box(c.querySelector('.cmp-shots')!).bottom)),
+        // margin-top:auto resolves to the distance each strip was pushed.
+        pushes: withStrips.map((c) => parseFloat(getComputedStyle(c.querySelector('.cmp-shots')!).marginTop)),
+        tallestPush: parseFloat(getComputedStyle(tallest.querySelector('.cmp-shots')!).marginTop),
+        count: withStrips.length,
+      }
+    })
+
+    expect(m.count, 'the row has more than one cell carrying screens').toBeGreaterThan(1)
+    // Every strip in the row ends on the same line as the others.
+    expect(new Set(m.stripBottoms).size, 'the strips in a row line up with each other').toBe(1)
+    // And that line is the foot of the row, inside its bottom padding.
+    const foot = Math.round(m.rowBottom - m.padBottom)
+    expect(Math.abs(m.stripBottoms[0] - foot), 'the strip sits at the row foot').toBeLessThanOrEqual(3)
+    // The mechanism itself: the cell driving the row height needs no push,
+    // and at least one shorter cell is pushed clear of its own text rather
+    // than sitting straight under it.
+    expect(m.tallestPush, 'the tallest cell needs no push').toBeLessThanOrEqual(1)
+    expect(Math.max(...m.pushes), 'a shorter cell is pushed down to the row foot').toBeGreaterThan(5)
+  })
+})
+
 test.describe('the keyboard', () => {
   test.use({ viewport: { width: 1280, height: 900 } })
 
@@ -195,11 +258,33 @@ test.describe('the caption box at its longest', () => {
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 700 } })
 
-  test('three screens sit at 44px, the table scrolls sideways and the row names stay pinned', async ({ page }) => {
+  test('three screens divide the cell, the table scrolls sideways and the row names stay pinned', async ({ page }) => {
     await openFixture(page)
 
-    const widths = await shots(page).evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)))
-    expect(new Set(widths)).toEqual(new Set([44]))
+    // The screens size themselves to the column now, so there is no fixed
+    // width to assert. What has to hold is that three of them fit inside
+    // their cell, stay readable, and come out the same as each other.
+    const cell = await page.evaluate(() => {
+      const td = Array.from(document.querySelectorAll('[data-fixture-table="with-screens"] tbody td')).find(
+        (el) => el.querySelectorAll('button.cmp-shot').length === 3,
+      )!
+      const strip = td.querySelector('.cmp-shots') as HTMLElement
+      return {
+        widths: Array.from(td.querySelectorAll('button.cmp-shot')).map((s) => Math.round(s.getBoundingClientRect().width)),
+        cellInner: Math.round(td.getBoundingClientRect().width) - 32, // 16px padding each side
+        stripScrolls: strip.scrollWidth > strip.clientWidth + 1,
+        rows: new Set(Array.from(td.querySelectorAll('button.cmp-shot')).map((s) => Math.round(s.getBoundingClientRect().y))).size,
+      }
+    })
+
+    expect(cell.widths).toHaveLength(3)
+    for (const w of cell.widths) {
+      expect(w, 'a screen stays above the 40px floor').toBeGreaterThanOrEqual(40)
+      expect(w, 'a screen stays under the 72px ceiling on a phone').toBeLessThanOrEqual(72)
+    }
+    expect(new Set(cell.widths).size, 'all three come out the same width').toBe(1)
+    expect(cell.stripScrolls, 'the three fit inside the cell without overflowing').toBe(false)
+    expect(cell.rows, 'the three sit on one line').toBe(1)
 
     const scroller = table(page).locator('.cmp-scroll')
     const sideways = await scroller.evaluate((el) => el.scrollWidth > el.clientWidth)
