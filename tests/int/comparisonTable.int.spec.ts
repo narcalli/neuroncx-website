@@ -252,8 +252,32 @@ describe('the table', () => {
           { id: 'r2', label: 'Follow-up', cells: [{ text: 'A' }, { text: 'B' }, { text: 'C' }] },
         ],
       })
-      expect(html2).toMatch(/<th scope="row">Customer record<span class="cmp-shots">/)
+      expect(html2).toMatch(/<th scope="row"><div class="cmp-cell">Customer record<span class="cmp-shots">/)
       expect(html2).toMatch(/@media \(max-width:719\.98px\)\{[^@]*th\[scope="row"\]\{position:sticky;left:0;/)
+    })
+
+    it('makes each cell a full height column so the strip falls to the foot of the row', () => {
+      const html2 = withShots({
+        rows: [
+          { id: 'r1', label: 'Customer record', cells: [{ text: 'One', images: [shot('form')] }, { text: 'Two' }, { text: 'Three' }] },
+          { id: 'r2', label: 'Follow-up', cells: [{ text: 'A' }, { text: 'B' }, { text: 'C' }] },
+        ],
+      })
+      // Every body cell is wrapped, not only the ones holding screens, so
+      // the cells of a row are all the same height and line up.
+      expect(html2).toContain('<td class="is-lit"><div class="cmp-cell">One<span class="cmp-shots">')
+      expect(html2).toContain('<td><div class="cmp-cell">Two</div></td>')
+      expect(html2).toMatch(/table\[data-has-screens\] tbody th,[^{]*tbody td\{height:1px\}/)
+      expect(html2).toMatch(/\.cmp-cell\{display:flex;flex-direction:column;height:100%\}/)
+      expect(html2).toMatch(/\.cmp-shots\{[^}]*margin-top:auto/)
+      // The cells still align to the top, which the height trick must not undo.
+      expect(html2).toMatch(/\.ncx-cmp th,\.ncx-cmp td\{[^}]*vertical-align:top/)
+    })
+
+    it('wraps nothing when the table has no screens', () => {
+      // An image-less table keeps the markup it has always had.
+      expect(html).not.toContain('cmp-cell')
+      expect(html).toContain('<th scope="row">Customer record</th>')
     })
 
     it('leaves a cell with no screens empty, and ships no gallery when the table has none', () => {
@@ -298,9 +322,28 @@ describe('the table', () => {
       expect(shown).toContain('<table data-has-screens="true">')
       expect(shown).toMatch(/table\[data-has-screens\]\{min-width:calc\(170px \+ var\(--cmp-cols\) \* 200px\)\}/)
       expect(shown).toMatch(/table\[data-has-screens\][^{]*th\[scope="row"\]\{width:170px;min-width:170px\}/)
-      // 52px at full width, 44px on a phone.
-      expect(shown).toMatch(/\.cmp-shot\{[^}]*width:52px;aspect-ratio:16\/10/)
-      expect(shown).toMatch(/@media \(max-width:719\.98px\)\{[^@]*\.cmp-shot\{width:44px\}/)
+      // The screens divide the cell rather than sitting at a fixed width:
+      // a floor of 40px, a ceiling of 96px, and 72px on a phone.
+      expect(shown).toMatch(/\.cmp-shot\{[^}]*flex:1 1 0;min-width:40px;max-width:96px;\s*aspect-ratio:16\/10/)
+      expect(shown).toMatch(/@media \(max-width:719\.98px\)\{[^@]*\.cmp-shot\{max-width:72px\}/)
+      expect(shown).not.toMatch(/\.cmp-shot\{[^}]*width:52px/)
+    })
+
+    it('puts an expand chip on every thumbnail, in ink at 72 per cent', () => {
+      const shown = withShots({
+        rows: [
+          { id: 'r1', label: 'Customer record', cells: [{ text: 'One', images: [shot('form'), shot('two')] }, { text: 'Two' }, { text: 'Three' }] },
+          { id: 'r2', label: 'Follow-up', cells: [{ text: 'A' }, { text: 'B' }, { text: 'C' }] },
+        ],
+      })
+      expect(shown.match(/<span class="cmp-shot-zoom">/g)).toHaveLength(2)
+      // The four corner strokes, drawn inline so nothing extra is fetched.
+      expect(shown).toContain('d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8"')
+      expect(shown).toMatch(/\.cmp-shot-zoom\{[^}]*width:17px;height:17px/)
+      expect(shown).toMatch(/\.cmp-shot-zoom\{[^}]*background:color-mix\(in srgb, var\(--ncx-ink\) 72%, transparent\)/)
+      expect(shown).toMatch(/\.cmp-shot-zoom svg\{[^}]*width:9px;height:9px\}/)
+      // It must never swallow the click meant for the button under it.
+      expect(shown).toMatch(/\.cmp-shot-zoom\{[^}]*pointer-events:none/)
     })
 
     it('leaves a table with no screens on the widths it has always had', () => {
@@ -316,15 +359,20 @@ describe('the table', () => {
       expect(html).not.toContain('.cmp-viewall{')
     })
 
-    it('lifts a thumbnail on hover and focus, with a teal focus ring', () => {
+    it('lifts a thumbnail on hover and focus, with a crimson border and ring', () => {
       const shown = withShots({
         rows: [
           { id: 'r1', label: 'Customer record', cells: [{ text: 'One', images: [shot('form')] }, { text: 'Two' }, { text: 'Three' }] },
           { id: 'r2', label: 'Follow-up', cells: [{ text: 'A' }, { text: 'B' }, { text: 'C' }] },
         ],
       })
-      expect(shown).toMatch(/\.cmp-shot:hover,[^{]*\.cmp-shot:focus-visible\{transform:translateY\(-2px\);box-shadow:var\(--ncx-lift\)\}/)
-      expect(shown).toMatch(/\.cmp-shot:focus-visible\{outline:2px solid var\(--ncx-teal\)/)
+      // Crimson, not teal: the table is teal and grey, so teal would read
+      // as one more label rather than as something to press.
+      expect(shown).toMatch(
+        /\.cmp-shot:hover,[^{]*\.cmp-shot:focus-visible\{transform:translateY\(-2px\);box-shadow:var\(--ncx-lift\);\s*border-color:var\(--ncx-crimson\)\}/,
+      )
+      expect(shown).toMatch(/\.cmp-shot:focus-visible\{outline:2px solid var\(--ncx-crimson\);outline-offset:2px\}/)
+      expect(shown).not.toMatch(/\.cmp-shot:focus-visible\{outline:2px solid var\(--ncx-teal\)/)
     })
   })
 

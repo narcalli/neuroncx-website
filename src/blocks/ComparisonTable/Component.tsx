@@ -17,6 +17,23 @@ type Props = BlockProps & {
   headingLevel?: 'h1' | 'h2'
 }
 
+/**
+ * The four corner strokes, so a thumbnail says it opens into something
+ * rather than looking like a picture that happens to be there.
+ */
+const ExpandIcon = () => (
+  <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+    <path
+      d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
 type ImageRow = NonNullable<NonNullable<BlockProps['rows'][number]['labelImages']>[number]>
 
 /** One thumbnail: where it sits in the table, and what to draw. */
@@ -178,11 +195,22 @@ export const ComparisonTableBlock: React.FC<Props> = ({
               quality={100}
               unoptimized={shot.unoptimized}
             />
+            <span className="cmp-shot-zoom">
+              <ExpandIcon />
+            </span>
           </button>
         ))}
       </span>
     )
   }
+
+  /**
+   * A cell's contents in a table that carries screens: a full height column
+   * so the strip can be pushed to the foot of the row. A table with no
+   * screens is left exactly as it was, down to the markup.
+   */
+  const cell = (children: React.ReactNode) =>
+    images.length ? <div className="cmp-cell">{children}</div> : <>{children}</>
 
   const table = (
     <div className="cmp-scroll" role="region" aria-label={`${heading}: comparison table`} tabIndex={0}>
@@ -206,13 +234,21 @@ export const ComparisonTableBlock: React.FC<Props> = ({
           {body.map((r, ri) => (
             <tr key={r.id || ri}>
               <th scope="row">
-                {r.label}
-                {drawShots(`r${ri}`)}
+                {cell(
+                  <>
+                    {r.label}
+                    {drawShots(`r${ri}`)}
+                  </>,
+                )}
               </th>
               {cols.map((c, i) => (
                 <td key={c.id || i} className={i === lit ? 'is-lit' : undefined}>
-                  {r.cells?.[i]?.text || ''}
-                  {drawShots(`r${ri}c${i}`)}
+                  {cell(
+                    <>
+                      {r.cells?.[i]?.text || ''}
+                      {drawShots(`r${ri}c${i}`)}
+                    </>,
+                  )}
                 </td>
               ))}
             </tr>
@@ -381,16 +417,49 @@ const screensCss = `
   .ncx-cmp .cmp-viewall:hover{border-color:var(--ncx-rule-strong);background:var(--ncx-paper)}
   .ncx-cmp .cmp-viewall:focus-visible{outline:2px solid var(--ncx-focus);outline-offset:3px}
 
+  /* The strip sits at the foot of the row, not straight under the cell's
+     own text, so in a tall row every cell's screens line up with each other
+     and with the last line of the tallest cell.
+
+     height:1px on the cell is the standard way to make a table cell's
+     height resolvable: a cell always grows to the row, so the 1px is only
+     ever a floor, and it gives the wrapper inside something to take 100% of.
+     The wrapper is then a column and the strip is pushed down by auto.
+
+     Absolute positioning would do the same thing to the eye and be wrong:
+     the cell would stop reserving height for the screens, and in a short
+     row the text of the row below would run over them. */
+  .ncx-cmp table[data-has-screens] tbody th,.ncx-cmp table[data-has-screens] tbody td{height:1px}
+  .ncx-cmp .cmp-cell{display:flex;flex-direction:column;height:100%}
+
   /* Screens inside a cell: up to three, under the cell's own text. A cell
      with none draws nothing here and keeps the row's height. Each is its
-     own button, so it opens the gallery on its own image. */
-  .ncx-cmp .cmp-shots{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-  .ncx-cmp .cmp-shot{position:relative;display:block;width:52px;aspect-ratio:16/10;padding:0;cursor:pointer;overflow:hidden;
-    background:var(--ncx-cloud);border:1px solid var(--ncx-rule);border-radius:6px;box-shadow:var(--ncx-shadow);
-    transition:transform .14s ease,box-shadow .14s ease}
+     own button, so it opens the gallery on its own image.
+
+     They divide the cell between them rather than sitting at a fixed size,
+     so a wide first column gets large ones and a narrow value column gets
+     small ones with no breakpoint to keep in step. The floor stops them
+     becoming unreadable, the ceiling stops one screen in a wide cell
+     blowing up to the width of the column. padding-top rather than margin
+     so the gap above survives margin-top:auto. */
+  .ncx-cmp .cmp-shots{display:flex;gap:8px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+  .ncx-cmp .cmp-shot{position:relative;display:block;flex:1 1 0;min-width:40px;max-width:96px;
+    aspect-ratio:16/10;padding:0;cursor:pointer;overflow:hidden;
+    background:var(--ncx-cloud);border:1px solid var(--ncx-rule);border-radius:7px;box-shadow:var(--ncx-shadow);
+    transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
   .ncx-cmp .cmp-shot img{display:block;width:100%;height:100%;object-fit:cover}
-  .ncx-cmp .cmp-shot:hover,.ncx-cmp .cmp-shot:focus-visible{transform:translateY(-2px);box-shadow:var(--ncx-lift)}
-  .ncx-cmp .cmp-shot:focus-visible{outline:2px solid var(--ncx-teal);outline-offset:2px}
+  /* The corner chip that says a thumbnail opens. --ncx-ink at 72% is the
+     same colour as rgba(23,28,46,.72), kept as a token so the stylesheet
+     stays free of written-out colours. */
+  .ncx-cmp .cmp-shot-zoom{position:absolute;right:3px;bottom:3px;width:17px;height:17px;border-radius:5px;
+    display:flex;align-items:center;justify-content:center;pointer-events:none;
+    background:color-mix(in srgb, var(--ncx-ink) 72%, transparent);color:var(--ncx-on-navy)}
+  .ncx-cmp .cmp-shot-zoom svg{display:block;width:9px;height:9px}
+  /* Crimson is the interactive state here: the table is teal and grey, so
+     teal would read as one more label rather than as something to press. */
+  .ncx-cmp .cmp-shot:hover,.ncx-cmp .cmp-shot:focus-visible{transform:translateY(-2px);box-shadow:var(--ncx-lift);
+    border-color:var(--ncx-crimson)}
+  .ncx-cmp .cmp-shot:focus-visible{outline:2px solid var(--ncx-crimson);outline-offset:2px}
   @media(prefers-reduced-motion:reduce){
     .ncx-cmp .cmp-shot,.ncx-cmp .cmp-viewall{transition:none}
     .ncx-cmp .cmp-shot:hover,.ncx-cmp .cmp-shot:focus-visible{transform:none}
@@ -401,6 +470,6 @@ const screensCss = `
   @media (max-width:719.98px){
     .ncx-cmp table[data-has-screens]{min-width:calc(170px + var(--cmp-cols) * 200px)}
     .ncx-cmp table[data-has-screens] .cmp-corner,.ncx-cmp table[data-has-screens] th[scope="row"]{width:170px;min-width:170px}
-    .ncx-cmp .cmp-shot{width:44px}
+    .ncx-cmp .cmp-shot{max-width:72px}
   }
 `
