@@ -119,7 +119,16 @@ export const ComparisonTableGallery: React.FC<Props> = ({ images, children }) =>
  */
 const css = `
   .cmp-lb{
-    --yarl__color_backdrop:color-mix(in srgb, var(--ncx-paper) 97%, transparent);
+    /* The veil over the page, as a solid first so the translucent one and
+       the no-blur fallback are both mixed from the same colour. */
+    --cmp-lb-veil-solid:color-mix(in srgb, var(--ncx-ink) 7%, var(--ncx-paper));
+    --cmp-lb-veil:color-mix(in srgb, var(--cmp-lb-veil-solid) 87%, transparent);
+    /* The library paints its backdrop through this one, and a custom
+       property cannot carry a filter, so the container is given the veil
+       and the blur directly below and this is emptied to stop the two
+       backgrounds stacking. */
+    --yarl__color_backdrop:transparent;
+    --yarl__container_background_color:transparent;
     --yarl__color_button:var(--ncx-ink);
     --yarl__color_button_active:var(--ncx-crimson-ink);
     --yarl__color_button_disabled:var(--ncx-faint);
@@ -141,6 +150,21 @@ const css = `
     --yarl__thumbnails_thumbnail_border_color:transparent;
     --yarl__thumbnails_thumbnail_active_border_color:var(--ncx-teal);
   }
+  /* The backdrop itself. The page behind is blurred rather than merely
+     veiled, so nothing of it stays readable under the gallery.
+
+     The blur is not animated: it is at full strength the moment the open
+     class lands, and only the portal's opacity fades. Animating a
+     backdrop-filter means the compositor re-blurs the whole page on every
+     frame, which is where the stutter on a phone would come from. */
+  .cmp-lb .yarl__container{background:var(--cmp-lb-veil);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  /* Without backdrop-filter there is no blur to hide the page, so the veil
+     goes nearly opaque instead of leaving the content legible underneath. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+    .cmp-lb .yarl__container{background:color-mix(in srgb, var(--cmp-lb-veil-solid) 98%, transparent)}
+  }
+
   /* Round controls, dark on white, the shape the rest of the site uses. */
   .cmp-lb .yarl__button{border-radius:999px;box-shadow:var(--ncx-shadow);line-height:0}
   .cmp-lb .yarl__button:focus-visible{outline:2px solid var(--ncx-focus);outline-offset:2px}
@@ -149,7 +173,12 @@ const css = `
   /* The image in a white framed panel, lifted off the light backdrop. */
   .cmp-lb .cmp-lb-frame{display:flex;align-items:center;justify-content:center;
     max-width:min(780px,80vw);max-height:100%;margin:auto;padding:0;overflow:hidden;
-    background:var(--ncx-white);border:1px solid var(--ncx-rule);border-radius:14px;box-shadow:var(--ncx-lift)}
+    background:var(--ncx-white);border:1px solid var(--ncx-rule);border-radius:14px;
+    /* A second, wider, softer layer under the usual lift: over a blurred
+       field the panel needs more separation than a flat page asks for.
+       --ncx-ink at 22% is the same colour as rgba(23,28,46,.22), kept as a
+       token so the stylesheet stays free of written-out colours. */
+    box-shadow:var(--ncx-lift), 0 30px 70px color-mix(in srgb, var(--ncx-ink) 22%, transparent)}
   .cmp-lb .cmp-lb-frame .yarl__slide_image{border-radius:13px}
 
   /* The caption block under the image: row name, column name, then the
