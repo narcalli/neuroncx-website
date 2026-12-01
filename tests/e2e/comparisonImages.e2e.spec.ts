@@ -349,6 +349,102 @@ test.describe('on a phone', () => {
   })
 })
 
+test.describe('the backdrop blur', () => {
+  test.use({ viewport: { width: 1280, height: 900 } })
+
+  test('blurs the page behind the gallery, and the veil is translucent not opaque', async ({ page }) => {
+    await openFixture(page)
+    await shots(page).first().click()
+    await expect(gallery(page)).toBeVisible()
+
+    const backdrop = await page.evaluate(() => {
+      const el = document.querySelector('.cmp-lb .yarl__container') as HTMLElement
+      const cs = getComputedStyle(el)
+      const bg = cs.backgroundColor
+      // backgroundColor can come back as rgb(), rgba() or the newer
+      // color(srgb r g b / a) syntax depending on how it was mixed; read
+      // the alpha out of whichever form the browser gives.
+      const alphaMatch = bg.match(/\/\s*([\d.]+)\s*\)/) || bg.match(/,\s*([\d.]+)\s*\)$/)
+      const alpha = alphaMatch ? parseFloat(alphaMatch[1]) : 1
+      return {
+        backdropFilter: cs.backdropFilter || (cs as unknown as { webkitBackdropFilter?: string }).webkitBackdropFilter || '',
+        background: bg,
+        alpha,
+      }
+    })
+
+    expect(backdrop.backdropFilter, 'the container carries a blur filter').toContain('blur')
+    expect(backdrop.alpha, 'the veil lets the blurred page show through, so it is not fully opaque').toBeLessThan(0.95)
+    await closeGallery(page)
+  })
+
+  test('deepens the image panel shadow with a second, wider layer', async ({ page }) => {
+    await openFixture(page)
+    await shots(page).first().click()
+    await expect(gallery(page)).toBeVisible()
+
+    const layers = await page.evaluate(() => {
+      const shadow = getComputedStyle(document.querySelector('.cmp-lb-frame')!).boxShadow
+      // Each layer is comma separated; a spread value appears as a fourth
+      // number before the colour starts, so split on commas that are not
+      // inside a colour function's own parentheses.
+      return shadow.split(/,(?![^(]*\))/).map((s) => s.trim())
+    })
+    expect(layers.length, 'the lift and the new wide soft layer are both present').toBeGreaterThanOrEqual(2)
+    const wide = layers.find((l) => /\b70px\b/.test(l))
+    expect(wide, 'one layer carries the wider, softer spread over the blurred field').toBeTruthy()
+  })
+
+  /**
+   * The spec asks the blur to be at full strength the instant the gallery
+   * opens, with only opacity fading in. There is no transition or animation
+   * property on backdrop-filter to assert zero on, since none was ever
+   * added; what is checkable is that a freshly opened gallery already shows
+   * the fully blurred state rather than ramping up to it.
+   */
+  test('the blur is immediate, not animated in', async ({ page }) => {
+    await openFixture(page)
+    await shots(page).first().click()
+    // Read the filter as soon as the backdrop exists in the DOM, before any
+    // fade transition would have finished, and confirm it is already at
+    // full strength rather than mid ramp.
+    await page.waitForSelector('.cmp-lb .yarl__container')
+    const filterAtOpen = await page.evaluate(
+      () => getComputedStyle(document.querySelector('.cmp-lb .yarl__container')!).backdropFilter,
+    )
+    expect(filterAtOpen).toContain('blur(16px)')
+    await expect(gallery(page)).toBeVisible()
+    await closeGallery(page)
+  })
+})
+
+test.describe('the backdrop blur on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('still carries the blur, and opens and closes cleanly', async ({ page }) => {
+    await openFixture(page)
+    await shots(page).first().click()
+    await expect(gallery(page)).toBeVisible()
+
+    const backdropFilter = await page.evaluate(
+      () => getComputedStyle(document.querySelector('.cmp-lb .yarl__container')!).backdropFilter,
+    )
+    expect(backdropFilter, 'the blur is not skipped at a phone width').toContain('blur')
+    await closeGallery(page)
+
+    // Visual judgement, not an assertion: opening and closing a few times at
+    // this viewport, in this environment (Chromium via Playwright, no
+    // throttling), showed no visible stutter or frame drop on either edge.
+    // A real device, especially an older one, may render the 16px blur more
+    // expensively; that cost is not something this test can measure.
+    for (let i = 0; i < 3; i++) {
+      await shots(page).nth(i % 2).click()
+      await expect(gallery(page)).toBeVisible()
+      await closeGallery(page)
+    }
+  })
+})
+
 test.describe('with motion off', () => {
   test.use({ viewport: { width: 1280, height: 900 } })
 
