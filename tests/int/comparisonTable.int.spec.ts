@@ -288,7 +288,35 @@ describe('the table', () => {
       // child's own margin-top:auto always claims the row's free space
       // before justify-content is ever considered.
       expect(html2).toMatch(/\.cmp-cell\{display:flex;flex-direction:column;justify-content:center;height:100%\}/)
-      expect(html2).toContain('<td><div class="cmp-cell">-</div></td>')
+      expect(html2).toContain('<td class="is-placeholder"><div class="cmp-cell">-</div></td>')
+    })
+
+    it('centers a lone hyphen horizontally too, leaving a real answer left aligned', () => {
+      const html2 = withShots({
+        rows: [
+          { id: 'r1', label: 'Customer record', cells: [{ text: 'One', images: [shot('form')] }, { text: '-' }, { text: 'Not included' }] },
+          { id: 'r2', label: 'Follow-up', cells: [{ text: 'A' }, { text: 'B' }, { text: 'C' }] },
+        ],
+      })
+      expect(html2).toMatch(/\.ncx-cmp td\.is-placeholder\{text-align:center\}/)
+      expect(html2).toContain('<td class="is-placeholder">')
+      // A real answer, even a short one or one that also says there is
+      // nothing here, keeps the table's ordinary left alignment: only the
+      // bare mark itself is matched, not anything that merely reads short.
+      expect(html2).not.toMatch(/is-placeholder[^>]*>(?:(?!<\/td>).)*Not included/)
+      expect(html2).toContain('<td><div class="cmp-cell">Not included</div></td>')
+    })
+
+    it('leaves a highlighted column highlighted even when its cell is a placeholder', () => {
+      const html2 = withShots({
+        rows: [
+          { id: 'r1', label: 'Customer record', cells: [{ text: '-', images: [shot('form')] }, { text: 'Two' }, { text: 'Three' }] },
+          { id: 'r2', label: 'Follow-up', cells: [{ text: 'A' }, { text: 'B' }, { text: 'C' }] },
+        ],
+      })
+      // The highlighted column's own class and the placeholder class are
+      // independent: a cell can be both at once.
+      expect(html2).toContain('<td class="is-lit is-placeholder">')
     })
 
     it('wraps nothing when the table has no screens', () => {
