@@ -241,16 +241,26 @@ export const ComparisonTableBlock: React.FC<Props> = ({
                   </>,
                 )}
               </th>
-              {cols.map((c, i) => (
-                <td key={c.id || i} className={i === lit ? 'is-lit' : undefined}>
-                  {cell(
-                    <>
-                      {r.cells?.[i]?.text || ''}
-                      {drawShots(`r${ri}c${i}`)}
-                    </>,
-                  )}
-                </td>
-              ))}
+              {cols.map((c, i) => {
+                const text = r.cells?.[i]?.text || ''
+                // A lone hyphen stands for nothing to report, not an
+                // answer, so it reads better centered than hugging the
+                // left edge the way a real sentence does.
+                const isPlaceholder = text.trim() === '-'
+                const className = [i === lit ? 'is-lit' : null, isPlaceholder ? 'is-placeholder' : null]
+                  .filter(Boolean)
+                  .join(' ') || undefined
+                return (
+                  <td key={c.id || i} className={className}>
+                    {cell(
+                      <>
+                        {text}
+                        {drawShots(`r${ri}c${i}`)}
+                      </>,
+                    )}
+                  </td>
+                )
+              })}
             </tr>
           ))}
         </tbody>
@@ -362,6 +372,12 @@ const css = `
   .ncx-cmp th[scope="row"]{font-family:var(--font-display),Arial,sans-serif;font-weight:500;font-size:15px;line-height:1.4;color:var(--ncx-ink)}
   .ncx-cmp td{font-size:15px;line-height:1.55;color:var(--ncx-body);background:var(--ncx-white)}
   .ncx-cmp td.is-lit{background:var(--ncx-paper)}
+  /* A lone hyphen for nothing to report reads better centered than left
+     aligned, which is right for a real sentence but leaves a single
+     character looking stranded against the edge of the cell. Matched on
+     the cell's own text, not its length, so a short real answer such as
+     "Yes" or "$10" keeps the same alignment as every other cell. */
+  .ncx-cmp td.is-placeholder{text-align:center}
   .ncx-cmp .cmp-note{margin:14px 0 0;font-size:14px;line-height:1.55;color:var(--ncx-muted);max-width:80ch}
   /* At 720px and up: the header row stays in view while the page scrolls
      past a table that can run to 24 rows.
