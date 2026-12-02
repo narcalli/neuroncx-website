@@ -430,7 +430,18 @@ const screensCss = `
      the cell would stop reserving height for the screens, and in a short
      row the text of the row below would run over them. */
   .ncx-cmp table[data-has-screens] tbody th,.ncx-cmp table[data-has-screens] tbody td{height:1px}
-  .ncx-cmp .cmp-cell{display:flex;flex-direction:column;height:100%}
+  /* A cell with no screens of its own still gets this column (every cell in
+     a table that carries any screens does), and centering it vertically is
+     what keeps a short answer, or a bare "-" for nothing to report, from
+     reading as pinned to the top of a row that is tall because of other
+     cells' screens or longer text.
+
+     This is safe alongside the screens strip below: a flex item with its
+     own margin-top:auto (.cmp-shots) always claims the row's free space
+     before justify-content gets a say, so a cell that does carry screens
+     keeps them at the foot of the row exactly as before. Only a cell with
+     no strip, just text, is actually affected by the centering. */
+  .ncx-cmp .cmp-cell{display:flex;flex-direction:column;justify-content:center;height:100%}
 
   /* Screens inside a cell: up to three, under the cell's own text. A cell
      with none draws nothing here and keeps the row's height. Each is its

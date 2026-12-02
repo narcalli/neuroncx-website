@@ -268,10 +268,27 @@ describe('the table', () => {
       expect(html2).toContain('<td class="is-lit"><div class="cmp-cell">One<span class="cmp-shots">')
       expect(html2).toContain('<td><div class="cmp-cell">Two</div></td>')
       expect(html2).toMatch(/table\[data-has-screens\] tbody th,[^{]*tbody td\{height:1px\}/)
-      expect(html2).toMatch(/\.cmp-cell\{display:flex;flex-direction:column;height:100%\}/)
+      expect(html2).toMatch(/\.cmp-cell\{display:flex;flex-direction:column;justify-content:center;height:100%\}/)
       expect(html2).toMatch(/\.cmp-shots\{[^}]*margin-top:auto/)
       // The cells still align to the top, which the height trick must not undo.
       expect(html2).toMatch(/\.ncx-cmp th,\.ncx-cmp td\{[^}]*vertical-align:top/)
+    })
+
+    it('centers a cell with no screens of its own, without disturbing a strip at the foot of the row', () => {
+      const html2 = withShots({
+        rows: [
+          { id: 'r1', label: 'Customer record', cells: [{ text: 'One', images: [shot('form')] }, { text: '-' }, { text: 'Three' }] },
+          { id: 'r2', label: 'Follow-up', cells: [{ text: 'A' }, { text: 'B' }, { text: 'C' }] },
+        ],
+      })
+      // A short answer, or a bare "-" for nothing to report, used to sit
+      // pinned to the top of a row that is tall because of a neighbouring
+      // cell's screens. The rule is shared by every .cmp-cell: it has no
+      // effect on a cell that has its own .cmp-shots strip, since that
+      // child's own margin-top:auto always claims the row's free space
+      // before justify-content is ever considered.
+      expect(html2).toMatch(/\.cmp-cell\{display:flex;flex-direction:column;justify-content:center;height:100%\}/)
+      expect(html2).toContain('<td><div class="cmp-cell">-</div></td>')
     })
 
     it('wraps nothing when the table has no screens', () => {
