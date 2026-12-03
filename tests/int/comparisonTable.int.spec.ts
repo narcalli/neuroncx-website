@@ -367,11 +367,38 @@ describe('the table', () => {
       expect(shown).toContain('<table data-has-screens="true">')
       expect(shown).toMatch(/table\[data-has-screens\]\{min-width:calc\(170px \+ var\(--cmp-cols\) \* 200px\)\}/)
       expect(shown).toMatch(/table\[data-has-screens\][^{]*th\[scope="row"\]\{width:170px;min-width:170px\}/)
-      // The screens divide the cell rather than sitting at a fixed width:
-      // a floor of 40px, a ceiling of 96px, and 72px on a phone.
-      expect(shown).toMatch(/\.cmp-shot\{[^}]*flex:1 1 0;min-width:40px;max-width:96px;\s*aspect-ratio:16\/10/)
+      // Three fixed tracks divide the row, so a screen is always sized as
+      // the third of three would be, never stretched to fill a cell with
+      // fewer: a floor of 40px, a ceiling of 96px, and 72px on a phone.
+      expect(shown).toMatch(/\.cmp-shots\{display:grid;grid-template-columns:repeat\(3,1fr\)/)
+      expect(shown).toMatch(/\.cmp-shot\{[^}]*justify-self:start;width:100%;min-width:40px;max-width:96px;\s*aspect-ratio:16\/10/)
       expect(shown).toMatch(/@media \(max-width:719\.98px\)\{[^@]*\.cmp-shot\{max-width:72px\}/)
       expect(shown).not.toMatch(/\.cmp-shot\{[^}]*width:52px/)
+      expect(shown).not.toContain('flex:1 1 0')
+    })
+
+    it('sizes one or two screens the same as three would, never stretched to fill the cell', () => {
+      // A single screen in the row name column used to grow to fill the
+      // whole cell. The grid gives it only the first of three equal
+      // tracks, the same width a three-screen cell's first screen gets.
+      const one = withShots({
+        rows: [
+          { id: 'r1', label: 'Customer record', labelImages: [shot('row')], cells: [{ text: 'One' }, { text: 'Two' }, { text: 'Three' }] },
+          { id: 'r2', label: 'Follow-up', cells: [{ text: 'A' }, { text: 'B' }, { text: 'C' }] },
+        ],
+      })
+      const three = withShots({
+        rows: [
+          { id: 'r1', label: 'Customer record', labelImages: [shot('row'), shot('two'), shot('three')], cells: [{ text: 'One' }, { text: 'Two' }, { text: 'Three' }] },
+          { id: 'r2', label: 'Follow-up', cells: [{ text: 'A' }, { text: 'B' }, { text: 'C' }] },
+        ],
+      })
+      // Both renders carry the identical grid and sizing rule; the only
+      // thing that changes between one screen and three is how many
+      // buttons occupy the three tracks, not the CSS governing their size.
+      const gridRule = /\.cmp-shots\{display:grid;grid-template-columns:repeat\(3,1fr\)[^}]*\}/
+      expect(one.match(gridRule)?.[0]).toBe(three.match(gridRule)?.[0])
+      expect(one).toMatch(/\.cmp-shot\{[^}]*justify-self:start;width:100%/)
     })
 
     it('puts an expand chip on every thumbnail, in ink at 72 per cent', () => {
