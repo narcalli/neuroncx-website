@@ -112,15 +112,34 @@ test.describe('the gallery opens on the image that was clicked', () => {
 test.describe('how the screens sit in the table', () => {
   test.use({ viewport: { width: 1280, height: 900 } })
 
-  test('a screen in the wide first column grows to fill it', async ({ page }) => {
+  /**
+   * A lone screen used to grow to fill its cell, up to the 96px ceiling.
+   * It no longer does: it sits in the first of three fixed tracks, the same
+   * width a third screen would have there, with the other two left empty.
+   */
+  test('a lone screen sits in one of three fixed tracks, not stretched to fill the cell', async ({ page }) => {
     await openFixture(page)
-    const width = await page.evaluate(() => {
+    const info = await page.evaluate(() => {
       const th = document.querySelector('[data-fixture-table="with-screens"] tbody th[scope="row"]')!
-      return Math.round(th.querySelector('button.cmp-shot')!.getBoundingClientRect().width)
+      const strip = th.querySelector('.cmp-shots') as HTMLElement
+      const shots = Array.from(th.querySelectorAll('button.cmp-shot'))
+      const cs = getComputedStyle(strip)
+      return {
+        shotCount: shots.length,
+        shotWidth: Math.round(shots[0].getBoundingClientRect().width),
+        // The browser's own resolved track list: proof that three equal
+        // columns exist in the grid even though only one is occupied.
+        columns: cs.gridTemplateColumns.split(' ').map((v) => Math.round(parseFloat(v))),
+      }
     })
-    // Room for 96px here, where the old fixed 52px looked lost.
-    expect(width, 'a screen in the row name column is at least 80px wide').toBeGreaterThanOrEqual(80)
-    expect(width, 'and stops at the 96px ceiling').toBeLessThanOrEqual(96)
+    expect(info.shotCount, 'this cell carries one screen').toBe(1)
+    expect(info.columns, 'three equal tracks exist regardless of how many screens fill them').toHaveLength(3)
+    expect(new Set(info.columns).size, 'all three tracks are the same width').toBe(1)
+    // The one screen fills its track, same as a third screen would.
+    expect(info.shotWidth, 'the screen matches the width of its track').toBe(info.columns[0])
+    // Bounded by the same floor and ceiling as any screen, phone included.
+    expect(info.shotWidth).toBeGreaterThanOrEqual(40)
+    expect(info.shotWidth).toBeLessThanOrEqual(96)
   })
 
   /**

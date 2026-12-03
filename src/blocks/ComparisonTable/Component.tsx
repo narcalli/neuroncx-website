@@ -463,14 +463,19 @@ const screensCss = `
      with none draws nothing here and keeps the row's height. Each is its
      own button, so it opens the gallery on its own image.
 
-     They divide the cell between them rather than sitting at a fixed size,
-     so a wide first column gets large ones and a narrow value column gets
-     small ones with no breakpoint to keep in step. The floor stops them
-     becoming unreadable, the ceiling stops one screen in a wide cell
-     blowing up to the width of the column. padding-top rather than margin
+     Three fixed tracks, always, however many screens a given cell actually
+     has: the field itself caps a cell at three (cellImages, maxRows: 3), so
+     one screen or two sit at the same size three would, in the first third
+     of the row, rather than stretching to fill the space the way a flexed
+     row would. A wide first column still gives every screen more room than
+     a narrow value column does, since the tracks divide that cell's own
+     width; what no longer varies is a screen's size within one cell merely
+     because its neighbours are fewer. The floor stops a narrow column's
+     third becoming unreadable, the ceiling stops a wide column's third
+     blowing up past a sensible screen size. padding-top rather than margin
      so the gap above survives margin-top:auto. */
-  .ncx-cmp .cmp-shots{display:flex;gap:8px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
-  .ncx-cmp .cmp-shot{position:relative;display:block;flex:1 1 0;min-width:40px;max-width:96px;
+  .ncx-cmp .cmp-shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;padding-top:10px}
+  .ncx-cmp .cmp-shot{position:relative;display:block;justify-self:start;width:100%;min-width:40px;max-width:96px;
     aspect-ratio:16/10;padding:0;cursor:pointer;overflow:hidden;
     background:var(--ncx-cloud);border:1px solid var(--ncx-rule);border-radius:7px;box-shadow:var(--ncx-shadow);
     transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease}
