@@ -21,8 +21,9 @@ type Props = {
 
 /**
  * Company industry banner: one wide photo with a dark wash over it, a line
- * of copy and the industries served as chips. The wash is what keeps the
- * white copy readable over any photo, so it is not optional.
+ * of copy and the industries served as chips, all sitting at the foot of the
+ * photo. The wash is what keeps the white heading readable over any photo, so
+ * it is not optional. The chips carry their own light ground instead.
  */
 export const CompanyIndustryBannerBlock: React.FC<Props> = ({
   eyebrow,
@@ -47,28 +48,41 @@ export const CompanyIndustryBannerBlock: React.FC<Props> = ({
           line-height:1.18;max-width:22ch;margin:0;color:var(--ncx-ink)}
         .ncx-cib .lede{margin:16px 0 0;max-width:60ch;font-size:16.5px;line-height:1.6;color:var(--ncx-muted)}
 
-        .ncx-cib .banner{position:relative;margin-top:44px;aspect-ratio:16/7.2;border-radius:24px;
-          overflow:hidden}
+        /* The copy sits at the foot of the banner, and the shape comes from a
+           spacer sharing its grid cell rather than aspect-ratio on the banner
+           itself. aspect-ratio would give the box a definite height, and copy
+           taller than it (chips wrapping to four rows at 390px, with a heading
+           above them) would be clipped by the overflow rather than growing it.
+           Sharing one cell makes the ratio a floor: the row takes whichever of
+           the two is taller. */
+        .ncx-cib .banner{position:relative;display:grid;grid-template-areas:'banner';
+          margin-top:44px;border-radius:24px;overflow:hidden}
+        .ncx-cib .banner::before{content:'';grid-area:banner;aspect-ratio:16/7.2;min-height:260px}
         .ncx-cib .banner img{object-fit:cover}
+        /* The wash runs top to bottom, darkest where the copy sits. A wash that
+           thinned out sideways left whichever chip wrapped to the light end on
+           bare photo. */
         .ncx-cib .wash{position:absolute;inset:0;
-          background:linear-gradient(100deg,rgba(26,32,53,.88) 0%,rgba(26,32,53,.55) 45%,rgba(26,32,53,.15) 100%)}
+          background:linear-gradient(180deg,rgba(26,32,53,.05) 0%,rgba(26,32,53,.78) 100%)}
 
-        .ncx-cib .copy{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
-          gap:18px;padding:clamp(28px,5vw,56px)}
+        .ncx-cib .copy{grid-area:banner;align-self:end;position:relative;display:flex;
+          flex-direction:column;gap:18px;padding:clamp(28px,5vw,56px)}
         .ncx-cib .banner-heading{margin:0;max-width:20ch;font-family:var(--font-display),Arial,sans-serif;
-          font-weight:600;font-size:clamp(20px,2.4vw,26px);line-height:1.2;color:#fff}
+          font-weight:600;font-size:clamp(20px,2.4vw,26px);line-height:1.2;color:var(--ncx-on-navy)}
 
-        .ncx-cib .chips{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
-        /* The fill is dark, not a white tint. The wash thins out towards the
-           right, so a chip that lands there sits on bare photo; a white tint
-           lightens that backdrop and white labels disappear into a bright
-           picture. Carrying their own dark ground keeps the labels readable
-           wherever they wrap, whatever the photo. */
-        .ncx-cib .chips li{padding:9px 18px;border:1px solid rgba(255,255,255,.3);border-radius:999px;
-          background:rgba(26,32,53,.62);font-size:13.5px;color:#fff}
+        .ncx-cib .chips{display:flex;flex-wrap:wrap;gap:12px;margin:0;padding:0;list-style:none}
+        /* A near-opaque white chip with navy label, so legibility comes from the
+           chip itself and not from how dark the photo happens to be underneath.
+           Surface and ink tokens remap together inside a highlight: the fill
+           becomes the raise surface and the label goes light, so the pairing
+           holds in both states. */
+        .ncx-cib .chips li{padding:10px 18px;border-radius:999px;
+          background:color-mix(in srgb, var(--ncx-white) 93%, transparent);
+          font-family:var(--font-display),Arial,sans-serif;font-weight:600;font-size:13.5px;
+          color:var(--ncx-ink)}
 
         @media(max-width:767px){
-          .ncx-cib .banner{aspect-ratio:4/3}
+          .ncx-cib .banner::before{aspect-ratio:4/3}
         }
       `}</style>
 
