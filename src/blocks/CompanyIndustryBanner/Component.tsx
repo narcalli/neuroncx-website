@@ -83,6 +83,12 @@ export const CompanyIndustryBannerBlock: React.FC<Props> = ({
 
         @media(max-width:767px){
           .ncx-cib .banner::before{aspect-ratio:4/3}
+          /* Narrow widths stack the chips into several rows, which pushes a
+             banner heading up into the thin end of the wash where a bright
+             photo would wash it out. Raise the floor here only, so the wider
+             view keeps the reference gradient. */
+          .ncx-cib .wash{
+            background:linear-gradient(180deg,rgba(26,32,53,.45) 0%,rgba(26,32,53,.82) 100%)}
         }
       `}</style>
 
