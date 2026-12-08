@@ -59,8 +59,13 @@ export const CompanyIndustryBannerBlock: React.FC<Props> = ({
           font-weight:600;font-size:clamp(20px,2.4vw,26px);line-height:1.2;color:#fff}
 
         .ncx-cib .chips{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+        /* The fill is dark, not a white tint. The wash thins out towards the
+           right, so a chip that lands there sits on bare photo; a white tint
+           lightens that backdrop and white labels disappear into a bright
+           picture. Carrying their own dark ground keeps the labels readable
+           wherever they wrap, whatever the photo. */
         .ncx-cib .chips li{padding:9px 18px;border:1px solid rgba(255,255,255,.3);border-radius:999px;
-          background:rgba(255,255,255,.14);font-size:13.5px;color:#fff}
+          background:rgba(26,32,53,.62);font-size:13.5px;color:#fff}
 
         @media(max-width:767px){
           .ncx-cib .banner{aspect-ratio:4/3}

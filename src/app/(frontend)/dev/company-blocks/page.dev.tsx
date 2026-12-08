@@ -4,12 +4,13 @@ import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { MotionPage } from '@/motion/MotionProvider'
+import { getPayloadURL } from '@/utilities/getURL'
 
 /**
  * A preview of the eight company page blocks with the approved company page
- * copy, for developers checking layout and motion before the photos are
- * uploaded. Image fields are empty here, as they are on the draft page, so
- * every photo area shows as a gap.
+ * copy, for developers checking layout and motion. The photos are read from
+ * the CMS by filename, so the preview shows the blocks as they stand; with
+ * no CMS reachable it still draws, with the photo areas empty.
  *
  * Add ?motion=on, reduced or off to draw it at that motion level.
  *
@@ -150,18 +151,63 @@ const layout = [
   },
 ]
 
+/** Which uploaded photo belongs in which field, by the name it was given. */
+const PHOTOS: { key: string; block: string; field: string; array?: string; index?: number }[] = [
+  { key: 'about-hero-team', block: 'companyRecordHero', field: 'image' },
+  { key: 'about-statement-team', block: 'companyStatementPanel', field: 'image' },
+  { key: 'about-pillar-crm', block: 'companyPillarCards', array: 'cards', index: 0, field: 'image' },
+  { key: 'about-pillar-cx', block: 'companyPillarCards', array: 'cards', index: 1, field: 'image' },
+  { key: 'about-pillar-marketing', block: 'companyPillarCards', array: 'cards', index: 2, field: 'image' },
+  { key: 'about-pillar-quality', block: 'companyPillarCards', array: 'cards', index: 3, field: 'image' },
+  { key: 'about-approach-grounded', block: 'companyApproachRows', array: 'rows', index: 0, field: 'image' },
+  { key: 'about-approach-unified', block: 'companyApproachRows', array: 'rows', index: 1, field: 'image' },
+  { key: 'about-approach-cloud', block: 'companyApproachRows', array: 'rows', index: 2, field: 'image' },
+  { key: 'about-industries-banner', block: 'companyIndustryBanner', field: 'image' },
+  { key: 'about-case-diagnostics', block: 'companyCaseCards', array: 'cards', index: 0, field: 'image' },
+  { key: 'about-case-university', block: 'companyCaseCards', array: 'cards', index: 1, field: 'image' },
+  { key: 'about-case-hospitality', block: 'companyCaseCards', array: 'cards', index: 2, field: 'image' },
+  { key: 'about-founder-placeholder', block: 'companyFounderCard', field: 'photo' },
+  { key: 'about-careers-team', block: 'companyCareersSplit', field: 'image' },
+]
+
+/**
+ * Reads the company photos out of the CMS and drops each into its field, so
+ * this preview shows the page as it stands rather than with empty photo
+ * areas. Returns the layout untouched when the CMS is not reachable.
+ */
+const withPhotos = async () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const copy: any[] = JSON.parse(JSON.stringify(layout))
+  try {
+    const res = await fetch(`${getPayloadURL()}/api/media?limit=300&depth=0`, { cache: 'no-store' })
+    if (!res.ok) return copy
+    const docs: { filename?: string }[] = (await res.json())?.docs ?? []
+    for (const spot of PHOTOS) {
+      const doc = docs.find((d) => (d.filename ?? '').includes(spot.key))
+      if (!doc) continue
+      const block = copy.find((b) => b.blockType === spot.block)
+      const holder = spot.array ? block?.[spot.array]?.[spot.index!] : block
+      if (holder) holder[spot.field] = doc
+    }
+  } catch {
+    // Preview still draws without photos.
+  }
+  return copy
+}
+
 type Props = { searchParams: Promise<{ motion?: string }> }
 
 export default async function CompanyBlocksPreview({ searchParams }: Props) {
   if (process.env.NODE_ENV === 'production') notFound()
   const { motion } = await searchParams
   const level = motion === 'reduced' || motion === 'off' ? motion : 'on'
+  const blocks = await withPhotos()
 
   return (
     <MotionPage page={level}>
       <article>
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        <RenderBlocks blocks={layout as any} pageId="dev-company-blocks" />
+        <RenderBlocks blocks={blocks as any} pageId="dev-company-blocks" />
       </article>
     </MotionPage>
   )
