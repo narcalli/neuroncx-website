@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuronCx | Company</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#ffffff}
+  *,*::before,*::after{box-sizing:border-box}
+  h1,h2,h3,h4,p,figure{margin:0}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+
+  .page-shell{background-color:#F5F5F7;color:#1A1A2E;font-size:16px;line-height:1.7;font-family:Inter}
+  .site-header{position:sticky;z-index:50;padding-top:18px;padding-bottom:18px;border-bottom-style:solid;border-bottom-width:1px;border-bottom-color:#E4E6ED;background-color:#ffffffdd;top:0;padding-right:0;padding-left:0}
+  .wrap-1{margin-right:auto;margin-left:auto;width:min(1180px,100% - 48px)}
+  .brand{display:flex;align-items:center;grid-column-gap:10px;grid-row-gap:10px;color:#1A2035;font-size:17px;font-weight:600;font-family:Poppins}
+  .brand-mark{width:28px;height:28px;flex-grow:0;flex-shrink:0;flex-basis:auto;border-top-left-radius:8px;border-top-right-radius:8px;border-bottom-left-radius:8px;border-bottom-right-radius:8px;background-color:#C62828}
+  .navlinks{display:flex;grid-column-gap:30px;grid-row-gap:30px;color:#1A1A2E;font-size:14.5px;font-weight:500}
+  .nav-link{color:#1A1A2E}
+  .btn{display:inline-flex;padding-top:14px;padding-right:24px;padding-bottom:14px;padding-left:24px;align-items:center;grid-column-gap:8px;grid-row-gap:8px;border-top-left-radius:999px;border-top-right-radius:999px;border-bottom-left-radius:999px;border-bottom-right-radius:999px;font-size:15px;font-weight:600;font-family:Poppins}
+  .hero-section{padding-top:72px;padding-bottom:64px;overflow-x:hidden;overflow-y:hidden}
+  .wrap{width:100%;max-width:1260px;margin-right:auto;margin-left:auto;padding-right:28px;padding-left:28px}
+  .hero-grid{display:grid;align-items:center;grid-column-gap:48px;grid-row-gap:48px;grid-template-columns:1.05fr .95fr;grid-template-rows:auto}
+  .hero-heading{max-width:17ch;color:#1A2035;font-size:50px;line-height:1.08;letter-spacing:-.03em;font-family:Poppins, sans-serif}
+  .hero-accent{color:#C62828}
+  .hero-lede{max-width:52ch;margin-top:22px;color:#6B7280;font-size:18px}
+  .hero-media{position:relative;aspect-ratio:1/1.1;border-top-left-radius:24px;border-top-right-radius:24px;border-bottom-left-radius:24px;border-bottom-right-radius:24px;box-shadow:0 24px 60px -24px rgba(26,32,53,.3);overflow-x:hidden;overflow-y:hidden}
+  .img-cover{display:block;width:100%;height:100%;object-fit:cover}
+  .hero-float{position:absolute;left:20px;right:20px;bottom:20px;display:flex;padding-top:18px;padding-right:20px;padding-bottom:18px;padding-left:20px;align-items:center;grid-column-gap:14px;grid-row-gap:14px;border-top-left-radius:16px;border-top-right-radius:16px;border-bottom-left-radius:16px;border-bottom-right-radius:16px;background-color:#ffffffF5}
+  .hero-dot{width:10px;height:10px;flex-grow:0;flex-shrink:0;flex-basis:auto;border-top-left-radius:50%;border-top-right-radius:50%;border-bottom-left-radius:50%;border-bottom-right-radius:50%;background-color:#1FAE6B}
+  .hero-float-text{color:#1A1A2E;font-size:13.5px;line-height:1.4}
+  .hero-float-title{display:block;color:#1A2035;font-size:14.5px;font-weight:600;font-family:Poppins}
+  .fact-strip{display:grid;margin-top:48px;grid-column-gap:1px;grid-row-gap:1px;grid-template-rows:auto;border-top-style:solid;border-top-width:1px;border-top-color:#E4E6ED;border-right-style:solid;border-right-width:1px;border-right-color:#E4E6ED;border-bottom-style:solid;border-bottom-width:1px;border-bottom-color:#E4E6ED;border-left-style:solid;border-left-width:1px;border-left-color:#E4E6ED;border-top-left-radius:16px;border-top-right-radius:16px;border-bottom-left-radius:16px;border-bottom-right-radius:16px;background-color:#E4E6ED;grid-template-columns:repeat(4,1fr);overflow-x:hidden;overflow-y:hidden}
+  .fact{padding-top:22px;padding-right:22px;padding-bottom:22px;padding-left:22px;background-color:#ffffff}
+  .fact-k{color:#6B7280;font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+  .fact-v{margin-top:8px;color:#1A2035;font-size:17px;font-weight:600;font-family:Poppins}
+  .statement-section{padding-top:64px;padding-bottom:64px;background-color:#F5F5F7}
+  .statement-panel{border-top-left-radius:24px;border-top-right-radius:24px;border-bottom-left-radius:24px;border-bottom-right-radius:24px;background-color:#1A2035;overflow-x:hidden;overflow-y:hidden}
+  .statement-split{display:grid;min-height:420px;align-items:stretch;grid-template-columns:1.1fr .9fr;grid-template-rows:auto}
+  .statement-copy{display:flex;padding-top:48px;padding-right:48px;padding-bottom:48px;padding-left:48px;flex-direction:column;justify-content:center}
+  .eyebrow{display:flex;margin-bottom:16px;align-items:center;grid-column-gap:8px;grid-row-gap:8px;color:#C62828;font-size:12.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;font-family:Poppins}
+  .eyebrow-dash-light{display:block;width:16px;height:1.5px;background-color:#FF8A80}
+  .statement-heading{max-width:none;color:#ffffff;font-size:32px;line-height:1.18;font-family:Poppins}
+  .statement-lede{max-width:62ch;margin-top:16px;color:#ffffffb8;font-size:17px}
+  .statement-media{position:relative;min-height:260px}
+  .build-section{padding-top:72px;padding-bottom:72px}
+  .section-heading{max-width:22ch;color:#1A2035;font-size:34px;line-height:1.18;font-family:Poppins, sans-serif}
+  .pillar-grid{display:grid;margin-top:48px;grid-column-gap:20px;grid-row-gap:20px;grid-template-rows:auto;grid-template-columns:repeat(4,1fr)}
+  .pillar-card{border-top-style:solid;border-top-width:1px;border-top-color:#E4E6ED;border-right-style:solid;border-right-width:1px;border-right-color:#E4E6ED;border-bottom-style:solid;border-bottom-width:1px;border-bottom-color:#E4E6ED;border-left-style:solid;border-left-width:1px;border-left-color:#E4E6ED;border-top-left-radius:16px;border-top-right-radius:16px;border-bottom-left-radius:16px;border-bottom-right-radius:16px;background-color:#ffffff;overflow-x:hidden;overflow-y:hidden}
+  .pillar-media{position:relative;aspect-ratio:16/11}
+  .pillar-num{position:absolute;left:14px;top:14px;padding-top:5px;padding-right:11px;padding-bottom:5px;padding-left:11px;border-top-left-radius:999px;border-top-right-radius:999px;border-bottom-left-radius:999px;border-bottom-right-radius:999px;background-color:#1A2035AA;color:#ffffff;font-size:12.5px;font-weight:600;font-family:Poppins}
+  .pillar-body{display:flex;padding-top:20px;padding-right:22px;padding-bottom:24px;padding-left:22px;flex-direction:column;grid-column-gap:10px;grid-row-gap:10px}
+  .pillar-title{color:#1A2035;font-size:17px;font-family:Poppins, sans-serif}
+  .pillar-text{color:#6B7280;font-size:14.5px;line-height:1.6}
+  .approach-section{padding-top:72px;padding-bottom:72px;background-color:#F5F5F7}
+  .approach-row{display:grid;padding-top:40px;padding-bottom:40px;align-items:center;grid-column-gap:48px;grid-row-gap:48px;grid-template-columns:1fr 1fr;grid-template-rows:auto;border-bottom-style:solid;border-bottom-width:1px;border-bottom-color:#E4E6ED;padding-right:0;padding-left:0}
+  .approach-media{aspect-ratio:5/3.6;border-top-left-radius:16px;border-top-right-radius:16px;border-bottom-left-radius:16px;border-bottom-right-radius:16px;box-shadow:0 1px 2px rgba(26,32,53,.05);overflow-x:hidden;overflow-y:hidden}
+  .approach-idx{display:block;margin-bottom:10px;color:#C62828;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-family:Poppins}
+  .approach-title{margin-bottom:10px;color:#1A2035;font-size:21px;font-family:Poppins, sans-serif}
+  .approach-text{max-width:50ch;color:#6B7280;font-size:15.5px}
+  .industries-section{padding-top:72px;padding-bottom:72px}
+  .eyebrow-dash{display:block;width:16px;height:1.5px;background-color:#C62828}
+  .industry-banner{position:relative;display:flex;min-height:260px;padding-top:36px;padding-right:36px;padding-bottom:36px;padding-left:36px;align-items:flex-end;border-top-left-radius:24px;border-top-right-radius:24px;border-bottom-left-radius:24px;border-bottom-right-radius:24px;overflow-x:hidden;overflow-y:hidden}
+  .industry-overlay{position:absolute;background-image:linear-gradient(180deg,rgba(26,32,53,.05) 0%,rgba(26,32,53,.78) 100%);top:0;right:0;bottom:0;left:0}
+  .chip-row{position:relative;display:flex;flex-wrap:wrap;grid-column-gap:12px;grid-row-gap:12px}
+  .chip{padding-top:10px;padding-right:18px;padding-bottom:10px;padding-left:18px;border-top-left-radius:999px;border-top-right-radius:999px;border-bottom-left-radius:999px;border-bottom-right-radius:999px;background-color:#ffffffEE;color:#1A2035;font-size:13.5px;font-weight:600;font-family:Poppins}
+  .case-section{padding-top:72px;padding-bottom:72px;background-color:#F5F5F7}
+  .case-grid{display:grid;margin-top:48px;grid-column-gap:20px;grid-row-gap:20px;grid-template-rows:auto;grid-template-columns:repeat(3,1fr)}
+  .case-card{display:flex;flex-direction:column;border-top-style:solid;border-top-width:1px;border-top-color:#E4E6ED;border-right-style:solid;border-right-width:1px;border-right-color:#E4E6ED;border-bottom-style:solid;border-bottom-width:1px;border-bottom-color:#E4E6ED;border-left-style:solid;border-left-width:1px;border-left-color:#E4E6ED;border-top-left-radius:16px;border-top-right-radius:16px;border-bottom-left-radius:16px;border-bottom-right-radius:16px;background-color:#ffffff;overflow-x:hidden;overflow-y:hidden}
+  .case-media{aspect-ratio:16/10}
+  .case-body{display:flex;padding-top:24px;padding-right:24px;padding-bottom:24px;padding-left:24px;flex-direction:column;flex-grow:1;flex-shrink:1;flex-basis:0%;grid-column-gap:12px;grid-row-gap:12px}
+  .case-tag{color:#C62828;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-family:Poppins}
+  .case-title{color:#1A2035;font-size:18px;font-family:Poppins}
+  .case-text{color:#6B7280;font-size:14.5px;line-height:1.6}
+  .case-link{margin-top:auto;padding-top:8px;color:#1A2035;font-size:14px;font-weight:600;font-family:Poppins}
+  .case-footer{display:flex;margin-top:28px;justify-content:space-between;flex-wrap:wrap;align-items:center;grid-column-gap:16px;grid-row-gap:16px}
+  .case-disclosure{max-width:60ch;color:#6B7280;font-size:13px}
+  .case-all-link{color:#1A2035;font-size:14.5px;font-weight:600;font-family:Poppins}
+  .leader-section{padding-top:72px;padding-bottom:72px}
+  .leader-card{display:grid;overflow-x:hidden;overflow-y:hidden;grid-template-columns:.8fr 1.2fr;grid-template-rows:auto;border:1px solid #E4E6ED;border-top-style:solid;border-top-width:4px;border-top-color:#C62828;border-top-left-radius:24px;border-top-right-radius:24px;border-bottom-left-radius:24px;border-bottom-right-radius:24px;background-color:#F5F5F7}
+  .leader-photo-wrap{position:relative;display:flex;padding-top:48px;padding-right:48px;padding-bottom:48px;padding-left:48px;justify-content:center;align-items:center;background-image:linear-gradient(145deg, #F5F5F7 0%, #FFEBEE 100%)}
+  .leader-photo-img{display:block;width:220px;height:260px;border:3px solid #ffffff;box-shadow:0 8px 24px -8px rgba(26,32,53,.3);object-fit:cover;border-radius:20px}
+  .founder-badge{position:absolute;left:50%;bottom:40px;background-color:#C62828;box-shadow:0 6px 16px -4px rgba(198,40,40,.5);transform:translate(-120px, 50%);color:#ffffff;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-family:'Poppins', sans-serif;padding:6px 14px;border-radius:999px}
+  .leader-copy{display:flex;padding-top:48px;padding-right:48px;padding-bottom:48px;flex-direction:column;justify-content:center;padding-left:0}
+  .leader-name{font-family:Poppins;color:#1A2035;font-size:26px}
+  .leader-role{margin-top:6px;font-family:Poppins;color:#C62828;font-size:14px;font-weight:600}
+  .quick-facts{display:flex;margin-top:10px;flex-wrap:wrap;align-items:center;gap:10px}
+  .fact-item{color:#6B7280;font-size:12.5px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;font-family:'Poppins', sans-serif}
+  .fact-dot{display:inline-block;width:4px;height:4px;background-color:#C62828;border-radius:50%}
+  .leader-bio{max-width:58ch;margin-top:18px;color:#6B7280;font-size:15.5px;line-height:1.7}
+  .pull-quote{position:relative;max-width:54ch;margin-top:22px;padding-left:28px}
+  .quote-mark{position:absolute;left:-4px;top:-18px;opacity:.35;color:#C62828;font-size:56px;line-height:1;font-weight:700;font-family:'Poppins', sans-serif}
+  .quote-text{color:#1A2035;font-size:17px;line-height:1.6;font-style:italic}
+  .quote-attr{display:block;margin-top:10px;color:#6B7280;font-size:13px;font-weight:600;font-family:'Poppins', sans-serif}
+  .leader-contact{display:flex;margin-top:24px;flex-wrap:wrap;grid-column-gap:12px;grid-row-gap:12px}
+  .leader-pill{display:inline-flex;padding-top:11px;padding-right:20px;padding-bottom:11px;padding-left:20px;align-items:center;border:1px solid #E4E6ED;border-top-style:solid;border-top-width:1px;border-top-color:#ffffff33;border-right-style:solid;border-right-width:1px;border-right-color:#ffffff33;border-bottom-style:solid;border-bottom-width:1px;border-bottom-color:#ffffff33;border-left-style:solid;border-left-width:1px;border-left-color:#ffffff33;border-top-left-radius:999px;border-top-right-radius:999px;border-bottom-left-radius:999px;border-bottom-right-radius:999px;background-color:#ffffff;font-family:Poppins;color:#1A2035;font-size:13.5px;font-weight:600;gap:8px}
+  .leader-pill-icon{width:16px;height:16px}
+  .careers-section{padding-top:72px;padding-bottom:72px;background-color:#F5F5F7}
+  .careers-split{display:grid;align-items:center;grid-column-gap:48px;grid-row-gap:48px;grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .lede{max-width:62ch;margin-top:16px;color:#6B7280;font-size:17px}
+  .btn-row{display:flex;margin-top:32px;flex-wrap:wrap;grid-column-gap:14px;grid-row-gap:14px}
+  .careers-media{aspect-ratio:5/4;border-top-left-radius:24px;border-top-right-radius:24px;border-bottom-left-radius:24px;border-bottom-right-radius:24px;overflow-x:hidden;overflow-y:hidden}
+  .cta-section{padding-top:72px;padding-bottom:88px}
+  .cta-panel{display:flex;padding-top:64px;padding-right:40px;padding-bottom:64px;padding-left:40px;flex-direction:column;align-items:center;border-top-left-radius:24px;border-top-right-radius:24px;border-bottom-left-radius:24px;border-bottom-right-radius:24px;background-color:#C62828;text-align:center}
+  .cta-heading{max-width:22ch;color:#ffffff;font-size:32px;font-family:Poppins}
+  .cta-lede{max-width:52ch;margin-top:14px;color:#ffffffd0;font-size:16.5px}
+  .cta-btn-row{display:flex;margin-top:30px;justify-content:center;flex-wrap:wrap;grid-column-gap:14px;grid-row-gap:14px}
+  .site-footer{padding-top:40px;padding-bottom:40px;border-top-style:solid;border-top-width:1px;border-top-color:#E4E6ED}
+  .footer-copy{color:#6B7280;font-size:13.5px}
+  .footer-links{display:flex;grid-column-gap:24px;grid-row-gap:24px}
+  .footer-link{color:#6B7280;font-size:13.5px}
+  .wrap-1.nav-row{display:flex;justify-content:space-between;align-items:center}
+  .btn.btn-primary{background-color:#C62828;color:#ffffff}
+  .eyebrow.statement-eyebrow{color:#FF8A80}
+  .approach-row.approach-row-first{margin-top:48px;border-top-style:solid;border-top-width:1px;border-top-color:#E4E6ED}
+  .img-cover.inline-imgraw-0{position:absolute;top:0;right:0;bottom:0;left:0}
+  .eyebrow.careers-copy-eyebrow{margin-bottom:16px}
+  .btn.cta-btn-white{background-color:#ffffff;color:#C62828}
+  .btn.cta-btn-outline{border-top-style:solid;border-top-width:1.5px;border-top-color:#ffffff66;border-right-style:solid;border-right-width:1.5px;border-right-color:#ffffff66;border-bottom-style:solid;border-bottom-width:1.5px;border-bottom-color:#ffffff66;border-left-style:solid;border-left-width:1.5px;border-left-color:#ffffff66;background-color:transparent;color:#ffffff}
+  .wrap.footer-row{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;grid-column-gap:16px;grid-row-gap:16px}
+
+  .nav-link:hover{color:#C62828}
+  .pillar-card:hover{box-shadow:0 24px 60px -24px rgba(26,32,53,.3)}
+  .case-card:hover{box-shadow:0 24px 60px -24px rgba(26,32,53,.3)}
+  .case-link:hover{color:#C62828}
+  .case-all-link:hover{color:#C62828}
+  .leader-pill:hover{background-color:#F5F5F7;border:1px solid #1A2035}
+  .footer-link:hover{color:#1A2035}
+  .btn.btn-primary:hover{background-color:#AD2222}
+  .btn.cta-btn-white:hover{background-color:#F5F5F7}
+  .btn.cta-btn-outline:hover{border-top-style:solid;border-top-width:1.5px;border-top-color:#ffffff;border-right-style:solid;border-right-width:1.5px;border-right-color:#ffffff;border-bottom-style:solid;border-bottom-width:1.5px;border-bottom-color:#ffffff;border-left-style:solid;border-left-width:1.5px;border-left-color:#ffffff}
+
+  @media (max-width:991px){
+    .navlinks{display:none}
+    .hero-grid{grid-template-columns:1fr;grid-template-rows:auto}
+    .statement-split{grid-template-columns:1fr;grid-template-rows:auto;min-height:0}
+    .pillar-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+    .approach-row{grid-column-gap:24px;grid-row-gap:24px;grid-template-columns:1fr;grid-template-rows:auto}
+    .case-grid{grid-template-columns:1fr;grid-template-rows:auto}
+    .leader-card{grid-template-columns:1fr;grid-template-rows:auto}
+    .leader-copy{padding-right:48px;padding-bottom:48px;padding-left:48px;padding-top:0}
+    .careers-split{grid-template-columns:1fr;grid-template-rows:auto}
+  }
+
+  @media (max-width:767px){
+    .wrap-1{width:min(1180px,100% - 32px)}
+    .hero-heading{font-size:36px}
+    .fact-strip{grid-template-rows:auto;grid-template-columns:repeat(2,1fr)}
+    .statement-heading{font-size:25px}
+    .section-heading{font-size:26px}
+    .cta-heading{font-size:25px}
+  }
+
+  @media (max-width:479px){
+    .pillar-grid{grid-template-columns:1fr;grid-template-rows:auto}
+  }
+</style>
+</head>
+<body>
+
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="wrap-1 nav-row">
+        <div class="brand"><span class="brand-mark"></span>NeuronCx
+        </div>
+        <nav class="navlinks"><a class="nav-link" href="#overview">Company</a><a class="nav-link" href="#build">Platform</a><a class="nav-link" href="#approach">Approach</a><a class="nav-link" href="#case-studies">Case studies</a><a class="nav-link" href="#leadership">Leadership</a><a class="nav-link" href="#careers">Careers</a>
+        </nav><a class="btn btn-primary" href="#contact">Book a demo</a>
+      </div>
+    </header>
+    <section class="hero-section" id="overview">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div><span></span>About NeuronCx
+            </div><h1 class="hero-heading">An agentic CRM harness, <span class="hero-accent">built around one customer record.</span></h1><p class="hero-lede">NeuronCx brings CRM, omnichannel customer engagement and marketing automation onto a single record, so every channel, agent and campaign works from the same facts instead of its own silo.</p>
+            <div><a href="#build">Explore the platform</a><a href="#approach">How it works</a>
+            </div>
+          </div>
+          <div class="hero-media"><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d2ecb303ba6e1d282c4_about-hero-team.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d2ecb303ba6e1d282c4_about-hero-team.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d2ecb303ba6e1d282c4_about-hero-team.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d2ecb303ba6e1d282c4_about-hero-team.jpg" alt="Team reviewing customer data together" loading="lazy" referrerpolicy="no-referrer">
+            <div class="hero-float"><span class="hero-dot"></span>
+              <div class="hero-float-text"><span class="hero-float-title">Record synced</span>Same data, every channel
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fact-strip">
+          <div class="fact">
+            <div class="fact-k">Entity
+            </div>
+            <div class="fact-v">Neuron Cognitive OPC Pvt Ltd
+            </div>
+          </div>
+          <div class="fact">
+            <div class="fact-k">Founded
+            </div>
+            <div class="fact-v">2018
+            </div>
+          </div>
+          <div class="fact">
+            <div class="fact-k">Headquarters
+            </div>
+            <div class="fact-v">India
+            </div>
+          </div>
+          <div class="fact">
+            <div class="fact-k">Category
+            </div>
+            <div class="fact-v">AI-native CRM &amp; CX platform
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="statement-section">
+      <div class="wrap">
+        <div class="statement-panel">
+          <div class="statement-split">
+            <div class="statement-copy">
+              <div class="eyebrow statement-eyebrow"><span class="eyebrow-dash-light"></span>What we are
+              </div><h2 class="statement-heading">CRM, customer experience and marketing automation, run from the same record.</h2><p class="statement-lede">Most platforms make you stitch a CRM, a chat tool and a campaign engine together after the fact. NeuronCx starts from one customer record and builds outward: the same data a service agent sees on a call is what a WhatsApp bot answers from and what a campaign targets on next.</p>
+            </div>
+            <div class="statement-media"><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d3286b744b8a4c92c35_about-statement-team.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d3286b744b8a4c92c35_about-statement-team.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d3286b744b8a4c92c35_about-statement-team.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d3286b744b8a4c92c35_about-statement-team.jpg" alt="Team working from a shared customer record" loading="lazy" referrerpolicy="no-referrer">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="build-section" id="build">
+      <div class="wrap">
+        <div><span></span>What we build
+        </div><h2 class="section-heading">One platform, four ways of acting on your customer data</h2><p>Each pillar reads and writes to the same record, so a conversation started on one channel continues correctly on the next.</p>
+        <div class="pillar-grid">
+          <div class="pillar-card">
+            <div class="pillar-media"><span class="pillar-num">01</span><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d35bce73a9a9a6ced69_about-pillar-crm.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d35bce73a9a9a6ced69_about-pillar-crm.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d35bce73a9a9a6ced69_about-pillar-crm.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d35bce73a9a9a6ced69_about-pillar-crm.jpg" alt="Customer data dashboard" loading="lazy" referrerpolicy="no-referrer">
+            </div>
+            <div class="pillar-body"><h3 class="pillar-title">CRM</h3><p class="pillar-text">A customer record built for B2C operations, holding multiple concurrent prospects and transactions per customer.</p>
+            </div>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-media"><span class="pillar-num">02</span><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d38de9a383136b02a77_about-pillar-cx.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d38de9a383136b02a77_about-pillar-cx.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d38de9a383136b02a77_about-pillar-cx.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d38de9a383136b02a77_about-pillar-cx.jpg" alt="Support agent on a call" loading="lazy" referrerpolicy="no-referrer">
+            </div>
+            <div class="pillar-body"><h3 class="pillar-title">Omnichannel CX</h3><p class="pillar-text">WhatsApp, voice and web chat handled by the same conversational layer, each writing back to the one record.</p>
+            </div>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-media"><span class="pillar-num">03</span><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d3a3a8f3e4318e5d5be_about-pillar-marketing.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d3a3a8f3e4318e5d5be_about-pillar-marketing.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d3a3a8f3e4318e5d5be_about-pillar-marketing.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d3a3a8f3e4318e5d5be_about-pillar-marketing.jpg" alt="Marketing analytics on screen" loading="lazy" referrerpolicy="no-referrer">
+            </div>
+            <div class="pillar-body"><h3 class="pillar-title">Marketing automation</h3><p class="pillar-text">Segments, consent and campaign timing driven from live customer data, not a separate export that goes stale.</p>
+            </div>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-media"><span class="pillar-num">04</span><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d3d9f96d3729bc590c7_about-pillar-quality.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d3d9f96d3729bc590c7_about-pillar-quality.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d3d9f96d3729bc590c7_about-pillar-quality.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d3d9f96d3729bc590c7_about-pillar-quality.jpg" alt="Team reviewing call quality scores" loading="lazy" referrerpolicy="no-referrer">
+            </div>
+            <div class="pillar-body"><h3 class="pillar-title">Call quality &amp; agent skills</h3><p class="pillar-text">Every call assessed against your own quality rubric, surfacing coaching points instead of a manually sampled few.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="approach-section" id="approach">
+      <div class="wrap">
+        <div><span></span>How we work
+        </div><h2 class="section-heading">Three decisions that shape every deployment</h2>
+        <div class="approach-row approach-row-first">
+          <div class="approach-media"><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d40932f1e7460eb87e9_about-approach-grounded.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d40932f1e7460eb87e9_about-approach-grounded.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d40932f1e7460eb87e9_about-approach-grounded.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d40932f1e7460eb87e9_about-approach-grounded.jpg" alt="Structured data and architecture on screen" loading="lazy" referrerpolicy="no-referrer">
+          </div>
+          <div><span class="approach-idx">01 · Grounded</span><h3 class="approach-title">Grounded in your operating model</h3><p class="approach-text">We map your services, locations and rules into a structured model specific to your business, so agents act with real authority instead of a generic script.</p>
+          </div>
+        </div>
+        <div class="approach-row">
+          <div><span class="approach-idx">02 · Unified</span><h3 class="approach-title">One record, every channel</h3><p class="approach-text">A customer's history, consent and open transactions follow them across WhatsApp, voice, web chat and your own team's screens, with no channel holding its own separate truth.</p>
+          </div>
+          <div class="approach-media"><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d470fd9a4fb8cad5447_about-approach-unified.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d470fd9a4fb8cad5447_about-approach-unified.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d470fd9a4fb8cad5447_about-approach-unified.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d470fd9a4fb8cad5447_about-approach-unified.jpg" alt="Customer messaging on a phone" loading="lazy" referrerpolicy="no-referrer">
+          </div>
+        </div>
+        <div class="approach-row">
+          <div class="approach-media"><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d4ce01fe715704d4ec7_about-approach-cloud.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d4ce01fe715704d4ec7_about-approach-cloud.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d4ce01fe715704d4ec7_about-approach-cloud.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d4ce01fe715704d4ec7_about-approach-cloud.jpg" alt="Private cloud server infrastructure" loading="lazy" referrerpolicy="no-referrer">
+          </div>
+          <div><span class="approach-idx">03 · Beyond SaaS</span><h3 class="approach-title">Start on SaaS, extend into your own cloud</h3><p class="approach-text">Go live quickly on our platform, then move custom workflows and your data layer into your own private cloud as your requirements grow, under your own security and data rules.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="industries-section">
+      <div class="wrap">
+        <div class="eyebrow"><span class="eyebrow-dash"></span>Who we work with
+        </div><h2 class="section-heading">Built for B2C operations with high enquiry volume</h2>
+        <div class="industry-banner"><img class="img-cover inline-imgraw-0" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d53028c0a924f54cf46_about-industries-banner.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d53028c0a924f54cf46_about-industries-banner.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d53028c0a924f54cf46_about-industries-banner.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d53028c0a924f54cf46_about-industries-banner.jpg" alt="Front desk team assisting customers" loading="lazy" referrerpolicy="no-referrer">
+          <div class="industry-overlay"></div>
+          <div class="chip-row"><span class="chip">Diagnostics &amp; healthcare</span><span class="chip">Higher education</span><span class="chip">Hospitality</span><span class="chip">Wellness &amp; specialty clinics</span><span class="chip">Multi-location B2C services</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="case-section" id="case-studies">
+      <div class="wrap">
+        <div class="eyebrow"><span class="eyebrow-dash"></span>Case studies
+        </div><h2 class="section-heading">Deployments across diagnostics, education and hospitality</h2>
+        <div class="case-grid">
+          <div class="case-card">
+            <div class="case-media"><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d583cf96e71e685c0d1_about-case-diagnostics.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d583cf96e71e685c0d1_about-case-diagnostics.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d583cf96e71e685c0d1_about-case-diagnostics.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d583cf96e71e685c0d1_about-case-diagnostics.jpg" alt="Diagnostic chain front desk" loading="lazy" referrerpolicy="no-referrer">
+            </div>
+            <div class="case-body"><span class="case-tag">Diagnostics</span><h3 class="case-title">A multi-centre diagnostic chain</h3><p class="case-text"><strong>Challenge:</strong> appointment enquiries arriving across WhatsApp, phone and walk-in, each handled separately.<strong>Outcome:</strong> one record per patient across every channel, with call quality scored on every call. Full metrics pending client clearance for publication.</p><a class="case-link" href="/case-studies/diagnostic-chain">Read the case study →</a>
+            </div>
+          </div>
+          <div class="case-card">
+            <div class="case-media"><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d5b1d93e7d19af5af86_about-case-university.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d5b1d93e7d19af5af86_about-case-university.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d5b1d93e7d19af5af86_about-case-university.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d5b1d93e7d19af5af86_about-case-university.jpg" alt="University campus admissions" loading="lazy" referrerpolicy="no-referrer">
+            </div>
+            <div class="case-body"><span class="case-tag">Higher education</span><h3 class="case-title">A private university's admissions office</h3><p class="case-text"><strong>Challenge:</strong> admissions enquiries spread across a call centre, email and a campus visit desk.<strong>Outcome:</strong> a single applicant record from first enquiry to enrolment, with campaign follow-up driven by live status. Full metrics pending client clearance for publication.</p><a class="case-link" href="/case-studies/university-admissions">Read the case study →</a>
+            </div>
+          </div>
+          <div class="case-card">
+            <div class="case-media"><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d5e028c0a924f54d320_about-case-hospitality.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d5e028c0a924f54d320_about-case-hospitality.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d5e028c0a924f54d320_about-case-hospitality.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d5e028c0a924f54d320_about-case-hospitality.jpg" alt="Hotel front desk hospitality" loading="lazy" referrerpolicy="no-referrer">
+            </div>
+            <div class="case-body"><span class="case-tag">Hospitality</span><h3 class="case-title">A multi-property hospitality group</h3><p class="case-text"><strong>Challenge:</strong> booking enquiries and guest requests split across properties with no shared guest history.<strong>Outcome:</strong> a shared guest record across properties, with concierge requests routed and tracked centrally. Full metrics pending client clearance for publication.</p><a class="case-link" href="/case-studies/hospitality-group">Read the case study →</a>
+            </div>
+          </div>
+        </div>
+        <div class="case-footer"><p class="case-disclosure">Client names withheld pending publication clearance; outcomes described reflect deployed capability.</p><a class="case-all-link" href="/case-studies">View all case studies →</a>
+        </div>
+      </div>
+    </section>
+    <section class="leader-section" id="leadership">
+      <div class="wrap">
+        <div class="eyebrow"><span class="eyebrow-dash"></span>Leadership
+        </div><h2 class="section-heading">Founder-led, and close to every deployment</h2>
+        <div class="leader-card">
+          <div class="leader-photo-wrap"><img class="leader-photo-img" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168ec525c290c9c406a92c_about-founder-placeholder.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168ec525c290c9c406a92c_about-founder-placeholder.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168ec525c290c9c406a92c_about-founder-placeholder.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168ec525c290c9c406a92c_about-founder-placeholder.jpg" alt="Placeholder photo - swap for James Prince&#x27;s actual photo" loading="lazy" referrerpolicy="no-referrer">
+            <div class="founder-badge">Founder
+            </div>
+          </div>
+          <div class="leader-copy"><h3 class="leader-name">James Prince</h3>
+            <div class="leader-role">Founder, NeuronCx
+            </div>
+            <div class="quick-facts"><span class="fact-item">Founded 2018</span><span class="fact-dot"></span><span class="fact-item">Bengaluru, India</span><span class="fact-dot"></span><span class="fact-item">Founder-led</span>
+            </div><p class="leader-bio">James founded NeuronCx in 2018 to bring CRM, customer engagement and marketing automation onto a single customer record for B2C operations. He stays directly involved in deployment design across the client roster.</p>
+            <div class="pull-quote"><span class="quote-mark">“</span><p class="quote-text">Most platforms stitch three tools together after the sale. We started from one customer record and built outward, so every channel finally agrees on the same facts.</p><span class="quote-attr">— James Prince, Founder</span>
+            </div>
+            <div class="leader-contact"><a class="leader-pill" rel="noopener" href="https://linkedin.com/in/james-neuroncx">
+                <svg class="leader-pill-icon" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"><polyline points="15 3 21 3 21 9"><line y2="3" x2="21" y1="14" x1="10">
+                </svg><span>LinkedIn</span></a><a class="leader-pill" href="mailto:support@neuroncx.in">
+                <svg class="leader-pill-icon" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" stroke="currentColor" fill="none" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"><polyline points="22 6 12 13 2 6">
+                </svg><span>Email</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="careers-section" id="careers">
+      <div class="wrap">
+        <div class="careers-split">
+          <div>
+            <div class="eyebrow careers-copy-eyebrow"><span class="eyebrow-dash"></span>Careers
+            </div><h2 class="section-heading">Build the layer every channel runs on</h2><p class="lede">We're a small team working close to real deployments, across prompt engineering, platform architecture, and client-facing solution design. If you'd rather build the system of record than bolt another tool onto one, we'd like to hear from you.</p>
+            <div class="btn-row"><a class="btn btn-primary" href="mailto:support@neuroncx.in">See open roles</a>
+            </div>
+          </div>
+          <div class="careers-media"><img class="img-cover" src="https://cdn.prod.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d61294a274d0b19e8bf_about-careers-team.jpg" data-fallback="https://assets-global.website-files.com/6b166f6b0250726c4a7b0a8f/6b168d61294a274d0b19e8bf_about-careers-team.jpg|https://uploads-ssl.webflow.com/6b166f6b0250726c4a7b0a8f/6b168d61294a274d0b19e8bf_about-careers-team.jpg|https://s3.amazonaws.com/webflow-prod-assets/6b166f6b0250726c4a7b0a8f/6b168d61294a274d0b19e8bf_about-careers-team.jpg" alt="Team collaborating in the office" loading="lazy" referrerpolicy="no-referrer">
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cta-section" id="contact">
+      <div class="wrap">
+        <div class="cta-panel"><h2 class="cta-heading">See NeuronCx on your own customer data</h2><p class="cta-lede">A working session on how CRM, omnichannel CX and marketing automation run from one record for your business.</p>
+          <div class="cta-btn-row"><a class="btn cta-btn-white" href="mailto:support@neuroncx.in">Book a demo</a><a class="btn cta-btn-outline" href="#build">Explore the platform</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer class="site-footer">
+      <div class="wrap footer-row">
+        <div class="footer-copy">© 2026 Neuron Cognitive OPC Pvt Ltd. All rights reserved.
+        </div>
+        <nav class="footer-links"><a class="footer-link" href="mailto:support@neuroncx.in">support@neuroncx.in</a><a class="footer-link" rel="noopener" href="https://linkedin.com/in/james-neuroncx">LinkedIn</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+<script>
+/* Webflow serves the same asset from several hosts. If one is unreachable from
+   where this file is opened, fall through to the next one. */
+(function () {
+  document.querySelectorAll('img[data-fallback]').forEach(function (img) {
+    var queue = (img.getAttribute('data-fallback') || '').split('|').filter(Boolean);
+    img.addEventListener('error', function next() {
+      var url = queue.shift();
+      if (url) { img.src = url; } else { img.removeEventListener('error', next); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

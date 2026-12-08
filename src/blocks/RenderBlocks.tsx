@@ -36,6 +36,14 @@ import { HeroFullBackgroundBlock } from '@/blocks/HeroFullBackground/Component'
 import { HeroRightPlacementBlock } from '@/blocks/HeroRightPlacement/Component'
 import { HeroCustomBlock } from '@/blocks/HeroCustom/Component'
 import { HeroHarnessBlock } from '@/blocks/HeroHarness/Component'
+import { CompanyRecordHeroBlock } from '@/blocks/CompanyRecordHero/Component'
+import { CompanyStatementPanelBlock } from '@/blocks/CompanyStatementPanel/Component'
+import { CompanyPillarCardsBlock } from '@/blocks/CompanyPillarCards/Component'
+import { CompanyApproachRowsBlock } from '@/blocks/CompanyApproachRows/Component'
+import { CompanyIndustryBannerBlock } from '@/blocks/CompanyIndustryBanner/Component'
+import { CompanyCaseCardsBlock } from '@/blocks/CompanyCaseCards/Component'
+import { CompanyFounderCardBlock } from '@/blocks/CompanyFounderCard/Component'
+import { CompanyCareersSplitBlock } from '@/blocks/CompanyCareersSplit/Component'
 import { ComparisonTableBlock } from '@/blocks/ComparisonTable/Component'
 import { ClusterLinksBlock } from '@/blocks/ClusterLinks/Component'
 import { closingSlot } from '@/blocks/closingSlot'
@@ -94,6 +102,14 @@ const blockComponents = {
   heroRightPlacement: HeroRightPlacementBlock,
   heroCustom: HeroCustomBlock,
   heroHarness: HeroHarnessBlock,
+  companyRecordHero: CompanyRecordHeroBlock,
+  companyStatementPanel: CompanyStatementPanelBlock,
+  companyPillarCards: CompanyPillarCardsBlock,
+  companyApproachRows: CompanyApproachRowsBlock,
+  companyIndustryBanner: CompanyIndustryBannerBlock,
+  companyCaseCards: CompanyCaseCardsBlock,
+  companyFounderCard: CompanyFounderCardBlock,
+  companyCareersSplit: CompanyCareersSplitBlock,
   comparisonTable: ComparisonTableBlock,
   clusterLinks: ClusterLinksBlock,
   audienceTabs: AudienceTabsBlock,
@@ -138,6 +154,7 @@ const noMargin = [
   'heroRightPlacement',
   'heroCustom',
   'heroHarness',
+  'companyRecordHero',
   'heroWorkforceGrid',
   'statHero',
   'closingCta',
@@ -152,6 +169,7 @@ const noMargin = [
   'platformLayersTwo',
   'productInAction',
   'trustPanel',
+  'companyStatementPanel',
   'statBand',
   'integrationsLanding',
 ]
