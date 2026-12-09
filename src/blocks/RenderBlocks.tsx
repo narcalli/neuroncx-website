@@ -19,6 +19,7 @@ import {
   FAQBlock,
   HowItWorks2Block,
   JourneyEngineBlock,
+  MilestonesBlock,
   PlatformLayersBlock,
   RecordAnatomyBlock,
 } from '@/components/lazyClient'
@@ -117,6 +118,7 @@ const blockComponents = {
   heroWorkforceGrid: HeroWorkforceGridBlock,
   howItWorks: HowItWorksBlock,
   howItWorks2: HowItWorks2Block,
+  milestones: MilestonesBlock,
   integrations: IntegrationsBlock,
   integrationsLanding: IntegrationsLandingBlock,
   integrationsMarquee: IntegrationsMarqueeBlock,

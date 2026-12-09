@@ -48,6 +48,9 @@ export const JourneyEngineBlock = dynamic(() =>
 export const AudienceTabsBlock = dynamic(() =>
   import('@/blocks/AudienceTabs/Component').then((m) => m.AudienceTabsBlock),
 )
+export const MilestonesBlock = dynamic(() =>
+  import('@/blocks/Milestones/Component').then((m) => m.MilestonesBlock),
+)
 export const FAQBlock = dynamic(() => import('@/blocks/FAQ/Component').then((m) => m.FAQBlock))
 export const FlowDemo = dynamic(() =>
   import('@/blocks/AgenticFlowDemo/FlowDemo').then((m) => m.FlowDemo),
