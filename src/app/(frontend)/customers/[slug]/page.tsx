@@ -18,6 +18,9 @@ import {
   sectorIds,
 } from '@/utilities/customers'
 import { pickMedia, type MediaValue } from '@/utilities/media'
+import { Reveal } from '@/motion/Reveal'
+import { SplitHeading } from '@/motion/SplitHeading'
+import { Toc } from './Toc'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { previewedVersionOf } from '@/utilities/versionPreview'
 import type { Customer, Integration, Product, Sector } from '@/payload-types'
@@ -128,7 +131,6 @@ export default async function CustomerPage({ params }: Args) {
 
   // Details card rows; a row with no value is left out.
   const rows: { label: string; value: React.ReactNode }[] = []
-  if (sectors.length) rows.push({ label: 'Sector', value: sectors.map((s) => s.name).join(', ') })
   if (c.city) rows.push({ label: 'City', value: c.city })
   if (typeof c.locations === 'number')
     rows.push({ label: 'Sites', value: new Intl.NumberFormat('en-IN').format(c.locations) })
@@ -191,12 +193,15 @@ export default async function CustomerPage({ params }: Args) {
   return (
     <article className="ncx-cust">
       <style>{`
-        .ncx-cust{font-family:var(--font-body),Arial,sans-serif;color:var(--ncx-body)}
+        /* The page's two section steps, named here and used everywhere below,
+           so the rhythm is one decision rather than six separate numbers. */
+        .ncx-cust{font-family:var(--font-body),Arial,sans-serif;color:var(--ncx-body);
+          --sec:clamp(56px,7vw,80px);--sec-lg:clamp(72px,9vw,112px)}
 
         /* Hero: the same stage, breadcrumb pill and spacing as the Stat Hero
            on /integrations. */
         .ncx-cust__hero{position:relative;overflow:hidden;isolation:isolate;
-          background:var(--wash);padding:0 0 clamp(48px,6vw,72px)}
+          background:var(--wash);padding:0 0 var(--sec)}
         .ncx-cust__hero::before{content:"";position:absolute;inset:-35%;z-index:0;
           background:
             radial-gradient(38% 46% at 18% 28%, var(--g1), transparent 66%),
@@ -217,10 +222,10 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust .sectors{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
         .ncx-cust .sector{font-size:12px;font-weight:500;color:var(--ncx-ink);background:var(--ncx-white);
           border:1px solid var(--ncx-rule);border-radius:999px;padding:5px 12px}
-        .ncx-cust h1{font-family:var(--font-display),Arial,sans-serif;font-weight:500;
-          font-size:clamp(36px,4.6vw,56px);line-height:1.06;letter-spacing:-.035em;
+        .ncx-cust h1{font-family:var(--font-display),Arial,sans-serif;font-weight:600;
+          font-size:clamp(32px,4.6vw,56px);line-height:1.1;letter-spacing:-.021em;
           margin:0;max-width:var(--ncx-heading-max);text-wrap:balance;color:var(--ncx-ink)}
-        .ncx-cust .sub{margin:24px 0 0;max-width:52ch;font-size:19px;line-height:1.65;color:var(--ncx-muted)}
+        .ncx-cust .sub{margin:24px 0 0;max-width:52ch;font-size:18px;line-height:1.56;color:var(--ncx-muted)}
         .ncx-cust .cta{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}
         .ncx-cust .btn{font-family:var(--font-display),Arial,sans-serif;font-size:15px;font-weight:500;
           padding:13px 24px;border-radius:8px;text-decoration:none;display:inline-block;
@@ -238,39 +243,62 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__row{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr);gap:16px;
           padding:13px 0;border-bottom:1px solid var(--ncx-rule-soft)}
         .ncx-cust__row:last-child{border-bottom:0;padding-bottom:0}
-        .ncx-cust__row dt{font-size:13px;color:var(--ncx-muted)}
-        .ncx-cust__row dd{margin:0;font-size:15px;color:var(--ncx-ink);font-weight:500}
+        .ncx-cust__row dt{font-size:12px;color:var(--ncx-muted)}
+        .ncx-cust__row dd{margin:0;font-size:16px;color:var(--ncx-ink);font-weight:500}
         .ncx-cust .pills{display:flex;flex-wrap:wrap;gap:6px}
         .ncx-cust .tag{padding:3px 10px;border-radius:999px;background:var(--ncx-cloud);
           border:1px solid var(--ncx-rule-soft);font-size:12px;font-weight:500;color:var(--ncx-ink)}
 
         /* Results */
-        .ncx-cust__results{background:var(--ncx-white);border-block:1px solid var(--ncx-rule);padding:44px 0}
+        .ncx-cust__results{background:var(--ncx-white);border-block:1px solid var(--ncx-rule);padding:var(--sec) 0}
         .ncx-cust__metrics{list-style:none;margin:0;padding:0;display:grid;
           grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:32px}
-        .ncx-cust__value{font-family:var(--font-display),Arial,sans-serif;font-weight:700;
-          font-size:clamp(34px,3.6vw,46px);line-height:1;letter-spacing:-.03em;color:var(--ncx-ink)}
+        /* One hairline per gutter. There are exactly as many columns here as
+           there are results, so every item but the first starts one. */
+        .ncx-cust__metrics > li + li{border-left:1px solid var(--ncx-rule-soft);padding-left:32px}
+        /* The mono face, at its own size rather than as a shrunken headline.
+           A value is often a short phrase and not a figure, and words set at
+           the old 46px display weight read as a slogan. */
+        .ncx-cust__value{font-family:var(--font-label),monospace;font-weight:600;
+          font-size:28px;line-height:1.21;letter-spacing:-.018em;color:var(--ncx-ink)}
         .ncx-cust__metric{margin:12px 0 0;font-size:15px;color:var(--ncx-ink)}
         .ncx-cust__metric sup,.ncx-cust__sources sup{font-size:11px;color:var(--ncx-muted);margin-left:2px}
         .ncx-cust__meta{margin:6px 0 0;font-size:13px;color:var(--ncx-muted)}
-        .ncx-cust__sources{margin:0;padding-top:14px;font-size:12px;color:var(--ncx-faint);
-          display:flex;flex-wrap:wrap;gap:4px 18px}
+        .ncx-cust__sources{margin:32px 0 0;padding-top:16px;border-top:1px solid var(--ncx-rule-soft);
+          font-size:12px;color:var(--ncx-faint);display:flex;flex-wrap:wrap;gap:4px 18px}
 
         /* Story */
-        .ncx-cust__story{padding:72px 0 80px}
+        .ncx-cust__story{padding:var(--sec-lg) 0}
         .ncx-cust__storygrid{display:grid;grid-template-columns:200px minmax(0,52ch);gap:64px;align-items:start}
         .ncx-cust__storygrid.is-single{grid-template-columns:minmax(0,52ch)}
-        .ncx-cust__toc{position:sticky;top:104px}
-        .ncx-cust__toc p{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ncx-muted)}
+        .ncx-cust__toc{position:sticky;top:calc(var(--ncx-nav-offset) + 40px)}
+        .ncx-cust__toc p{margin:0 0 12px;font-size:12px;font-weight:500;line-height:1.33;letter-spacing:.033em;
+          text-transform:uppercase;color:var(--ncx-muted)}
         .ncx-cust__toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--ncx-rule)}
         .ncx-cust__toc a{display:block;padding:6px 0 6px 14px;margin-left:-1px;border-left:1px solid transparent;
           font-size:14px;line-height:1.4;color:var(--ncx-muted);text-decoration:none}
         .ncx-cust__toc a:hover{color:var(--ncx-ink);border-left-color:var(--ncx-hover-line)}
-        .ncx-cust__part{scroll-margin-top:104px}
-        .ncx-cust__part + .ncx-cust__part{margin-top:56px}
-        .ncx-cust__part h2{font-family:var(--font-display),Arial,sans-serif;font-weight:700;font-size:26px;
-          letter-spacing:-.01em;color:var(--ncx-ink);margin:0 0 16px}
-        .ncx-cust__eyebrow{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ncx-crimson-ink)}
+        /* The mark is 2px and sits over the rail, so the label does not move. */
+        .ncx-cust__toc a.on{color:var(--ncx-crimson-ink);font-weight:600;
+          border-left:2px solid var(--ncx-crimson);margin-left:-2px;padding-left:13px}
+        .ncx-cust__toc a:focus-visible,
+        .ncx-cust__toc-mobile a:focus-visible{outline:2px solid var(--ncx-focus);outline-offset:2px}
+
+        /* The same list as a box above the story, on screens with no room beside it. */
+        .ncx-cust__toc-mobile{display:none;margin:0 0 28px;padding:0 16px;background:var(--ncx-white);
+          border:1px solid var(--ncx-rule);border-radius:var(--ncx-r-card)}
+        .ncx-cust__toc-mobile summary{padding:14px 0;font-size:14px;font-weight:600;color:var(--ncx-ink);cursor:pointer}
+        .ncx-cust__toc-mobile summary:focus-visible{outline:2px solid var(--ncx-focus);outline-offset:2px}
+        .ncx-cust__toc-mobile ol{list-style:none;margin:0 0 10px;padding:0}
+        .ncx-cust__toc-mobile a{display:block;padding:7px 0;font-size:14px;line-height:1.4;
+          color:var(--ncx-muted);text-decoration:none}
+        .ncx-cust__toc-mobile a.on{color:var(--ncx-crimson-ink);font-weight:600}
+        .ncx-cust__part{scroll-margin-top:calc(var(--ncx-nav-offset) + 40px)}
+        .ncx-cust__part + .ncx-cust__part{margin-top:var(--sec)}
+        .ncx-cust__part h2{font-family:var(--font-display),Arial,sans-serif;font-weight:600;font-size:24px;
+          line-height:1.25;letter-spacing:-.013em;color:var(--ncx-ink);margin:0 0 16px}
+        .ncx-cust__eyebrow{margin:0 0 8px;font-size:12px;font-weight:500;line-height:1.33;letter-spacing:.033em;
+          text-transform:uppercase;color:var(--ncx-crimson-ink)}
         .ncx-cust__part .payload-richtext h3{font-family:var(--font-display),Arial,sans-serif}
         .ncx-cust__pull{margin:48px 0;padding:2px 0 2px 24px;border-left:2px solid var(--ncx-crimson)}
         .ncx-cust__pull blockquote{margin:0}
@@ -281,9 +309,11 @@ export default async function CustomerPage({ params }: Args) {
 
         /* What they use */
         .ncx-cust__uses{padding:0 0 24px}
-        .ncx-cust__uses h2{font-family:var(--font-display),Arial,sans-serif;font-weight:700;
-          font-size:clamp(1.6rem,3vw,2rem);color:var(--ncx-ink);margin:0 0 28px}
-        .ncx-cust__uses h3{margin:0 0 14px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ncx-muted)}
+        .ncx-cust__uses h2{font-family:var(--font-display),Arial,sans-serif;font-weight:600;
+          font-size:clamp(26px,3vw,32px);line-height:1.19;letter-spacing:-.016em;
+          color:var(--ncx-ink);margin:0 0 28px}
+        .ncx-cust__uses h3{margin:0 0 14px;font-size:12px;font-weight:500;line-height:1.33;letter-spacing:.033em;
+          text-transform:uppercase;color:var(--ncx-muted)}
         .ncx-cust__uses section + section{margin-top:32px}
         .ncx-cust__cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
         .ncx-cust__small{display:flex;gap:12px;align-items:flex-start;background:var(--ncx-white);
@@ -300,12 +330,16 @@ export default async function CustomerPage({ params }: Args) {
           .ncx-cust__grid{grid-template-columns:minmax(0,1fr);gap:36px}
           .ncx-cust__metrics{grid-template-columns:repeat(var(--cols-tablet),minmax(0,1fr))}
           .ncx-cust__storygrid{grid-template-columns:minmax(0,52ch);gap:28px}
-          .ncx-cust__toc{position:static;background:var(--ncx-white);border:1px solid var(--ncx-rule);
-            border-radius:var(--ncx-r-card);padding:18px 20px}
-          .ncx-cust__story{padding:56px 0}
+          .ncx-cust__toc{display:none}
+          .ncx-cust__toc-mobile{display:block}
+          /* Two columns, so the rule falls between a pair and never at a row start. */
+          .ncx-cust__metrics > li + li{border-left:0;padding-left:0}
+          .ncx-cust__metrics > li:nth-child(even){border-left:1px solid var(--ncx-rule-soft);padding-left:32px}
+          .ncx-cust__story{padding:var(--sec) 0}
         }
         @media(max-width:600px){
           .ncx-cust__metrics{grid-template-columns:minmax(0,1fr);gap:24px}
+          .ncx-cust__metrics > li:nth-child(even){border-left:0;padding-left:0}
           .ncx-cust__row{grid-template-columns:minmax(0,1fr);gap:4px}
           .ncx-cust__card{padding:20px}
         }
@@ -367,43 +401,40 @@ export default async function CustomerPage({ params }: Args) {
       </header>
 
       {results.length ? (
-        <>
-          <section
-            className="ncx-cust__results"
-            aria-label="Results"
-            style={
-              {
-                '--cols': Math.min(results.length, 4),
-                '--cols-tablet': Math.min(results.length, 2),
-              } as React.CSSProperties
-            }
-          >
-            <div className="ncx-container">
-              <ul className="ncx-cust__metrics">
-                {results.slice(0, 4).map((r, i) => {
-                  const n = sourceNumber(r)
-                  return (
-                    <li key={r.id || i}>
-                      <div className="ncx-cust__value">{r.value}</div>
-                      <p className="ncx-cust__metric">
-                        {r.metric}
-                        {n ? <sup>{n}</sup> : null}
+        <section
+          className="ncx-cust__results"
+          aria-label="Results"
+          style={
+            {
+              '--cols': Math.min(results.length, 4),
+              '--cols-tablet': Math.min(results.length, 2),
+            } as React.CSSProperties
+          }
+        >
+          <div className="ncx-container">
+            <Reveal as="ul" stagger className="ncx-cust__metrics">
+              {results.slice(0, 4).map((r, i) => {
+                const n = sourceNumber(r)
+                return (
+                  <li key={r.id || i}>
+                    <div className="ncx-cust__value">{r.value}</div>
+                    <p className="ncx-cust__metric">
+                      {r.metric}
+                      {n ? <sup>{n}</sup> : null}
+                    </p>
+                    {r.baseline || r.period ? (
+                      <p className="ncx-cust__meta">
+                        {[r.baseline ? `Baseline ${r.baseline}` : null, r.period]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </p>
-                      {r.baseline || r.period ? (
-                        <p className="ncx-cust__meta">
-                          {[r.baseline ? `Baseline ${r.baseline}` : null, r.period]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </p>
-                      ) : null}
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          </section>
-          {sources.length ? (
-            <div className="ncx-container">
+                    ) : null}
+                  </li>
+                )
+              })}
+            </Reveal>
+            {/* On the band itself, next to the superscripts it explains. */}
+            {sources.length ? (
               <p className="ncx-cust__sources">
                 {oneSource ? (
                   <span>Source: {sources[0]}</span>
@@ -415,9 +446,9 @@ export default async function CustomerPage({ params }: Args) {
                   ))
                 )}
               </p>
-            </div>
-          ) : null}
-        </>
+            ) : null}
+          </div>
+        </section>
       ) : null}
 
       {flow.length ? (
@@ -425,40 +456,35 @@ export default async function CustomerPage({ params }: Args) {
           <div
             className={`ncx-cust__storygrid ncx-container${parts.length > 1 ? '' : ' is-single'}`}
           >
-            {parts.length > 1 ? (
-              <nav className="ncx-cust__toc" aria-label="On this page">
-                <p>On this page</p>
-                <ol>
-                  {parts.map((p) => (
-                    <li key={p.id}>
-                      <a href={`#${p.id}`}>{p.title}</a>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-            ) : null}
+            {parts.length > 1 ? <Toc items={parts.map(({ id, title }) => ({ id, title }))} /> : null}
             <div>
               {flow.map((item, i) =>
                 item.kind === 'part' ? (
                   <section className="ncx-cust__part" id={item.part.id} key={item.part.id}>
                     {item.part.eyebrow && item.part.eyebrow !== item.part.title ? (
-                      <p className="ncx-cust__eyebrow">{item.part.eyebrow}</p>
+                      <Reveal as="p" from="left" className="ncx-cust__eyebrow">
+                        {item.part.eyebrow}
+                      </Reveal>
                     ) : null}
-                    <h2>{item.part.title}</h2>
+                    <SplitHeading as="h2">{item.part.title}</SplitHeading>
                     {hasText(item.part.body) ? (
-                      <RichText data={item.part.body as any} enableGutter={false} />
+                      <Reveal>
+                        <RichText data={item.part.body as any} enableGutter={false} />
+                      </Reveal>
                     ) : null}
                   </section>
                 ) : (
-                  <figure className="ncx-cust__pull" key={item.quote.id || `q${i}`}>
-                    <blockquote>
-                      <p>&ldquo;{item.quote.quote}&rdquo;</p>
-                    </blockquote>
-                    <figcaption>
-                      <b>{item.quote.person}</b>
-                      {item.quote.role ? `, ${item.quote.role}` : ''}
-                    </figcaption>
-                  </figure>
+                  <Reveal key={item.quote.id || `q${i}`}>
+                    <figure className="ncx-cust__pull">
+                      <blockquote>
+                        <p>&ldquo;{item.quote.quote}&rdquo;</p>
+                      </blockquote>
+                      <figcaption>
+                        <b>{item.quote.person}</b>
+                        {item.quote.role ? `, ${item.quote.role}` : ''}
+                      </figcaption>
+                    </figure>
+                  </Reveal>
                 ),
               )}
             </div>
@@ -469,11 +495,13 @@ export default async function CustomerPage({ params }: Args) {
       {products.length || integrations.length ? (
         <section className="ncx-cust__uses" aria-labelledby="what-they-use">
           <div className="ncx-container">
-            <h2 id="what-they-use">What they use</h2>
+            <SplitHeading as="h2" id="what-they-use">
+              What they use
+            </SplitHeading>
             {products.length ? (
               <section aria-label="Products">
                 <h3>Products</h3>
-                <ul className="ncx-cust__cards">
+                <Reveal as="ul" stagger className="ncx-cust__cards">
                   {products.map((p) => (
                     <li key={p.id}>
                       <div className="ncx-cust__small">
@@ -489,13 +517,13 @@ export default async function CustomerPage({ params }: Args) {
                       </div>
                     </li>
                   ))}
-                </ul>
+                </Reveal>
               </section>
             ) : null}
             {integrations.length ? (
               <section aria-label="Integrations">
                 <h3>Integrations</h3>
-                <ul className="ncx-cust__cards">
+                <Reveal as="ul" stagger className="ncx-cust__cards">
                   {/* Not linked: there is no /integrations/[slug] route, and
                       integrations have no own page yet. */}
                   {integrations.map((it) => {
@@ -519,7 +547,7 @@ export default async function CustomerPage({ params }: Args) {
                       </li>
                     )
                   })}
-                </ul>
+                </Reveal>
               </section>
             ) : null}
           </div>
