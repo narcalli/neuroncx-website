@@ -98,7 +98,11 @@ export async function GET(request: Request) {
     },
     {
       heading: 'Customer stories',
-      links: customers.map((c) => ({ title: c.name, url: urlOf(customerEntries([c], origin)) || '', description: c.summary })),
+      links: customers.map((c) => ({
+        title: c.meta?.title || c.name,
+        url: urlOf(customerEntries([c], origin)) || '',
+        description: c.meta?.description || c.summary,
+      })),
     },
     {
       heading: 'Articles',
