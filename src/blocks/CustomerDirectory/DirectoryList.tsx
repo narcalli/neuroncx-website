@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 
-import { CardMotion } from '@/components/cards/CardMotion'
+import { CaseCard } from '@/blocks/CaseStudyGrid/CaseCard'
 import type { MotionSetting } from '@/motion/levels'
 
 export type DirectoryRow = {
@@ -13,6 +13,9 @@ export type DirectoryRow = {
   name: string
   summary: string
   sectors: { id: string; name: string }[]
+  /** The customer's logo. Dropped by the CMS for a customer who is not named,
+      and the card then draws its placeholder art instead. */
+  logo?: { src: string; width?: number | null; height?: number | null; unoptimized?: boolean } | null
 }
 
 type Props = {
@@ -85,15 +88,24 @@ export const DirectoryList: React.FC<Props> = ({
           className="ncx-dir__cards"
           style={columns ? ({ '--dir-cols': columns } as React.CSSProperties) : undefined}
         >
+          {/* The same card as the case study grid, so the two read as one thing.
+              The sector becomes the eyebrow, the name the label and the summary
+              the title; nothing else survives for a customer who is not named. */}
           {visible.map((r, i) => (
             <li key={r.id}>
-              <CardMotion index={i} motion={motion} tilt={Boolean(r.href)}>
-                <div className="ncx-dir__card">
-                  <Name row={r} />
-                  <p className="ncx-dir__summary">{r.summary}</p>
-                  <Tags sectors={r.sectors} />
-                </div>
-              </CardMotion>
+              <CaseCard
+                item={{
+                  id: r.id,
+                  eyebrow: r.sectors[0]?.name,
+                  label: r.name,
+                  title: r.summary,
+                  logo: r.logo,
+                  href: r.href,
+                }}
+                index={i}
+                tilt={Boolean(r.href)}
+                motion={motion}
+              />
             </li>
           ))}
         </ul>

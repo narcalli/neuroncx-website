@@ -18,6 +18,7 @@ export const directoryListCss = `        .ncx-dir__pills{display:flex;flex-wrap:
         .ncx-dir__tag{padding:4px 12px;border-radius:999px;background:var(--ncx-cloud);font-weight:500;font-size:12px;color:var(--ncx-ink)}
         .ncx-dir__cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:20px}
         @media(min-width:860px){.ncx-dir__cards{grid-template-columns:repeat(var(--dir-cols,3),minmax(0,1fr))}}
-        .ncx-dir__card{background:var(--ncx-white);border:1px solid var(--ncx-rule);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:10px}
+        /* The grid draws the shared case card (CaseStudyGrid/CaseCard.tsx); only
+           the list layout has a card of its own now. */
         .ncx-dir__empty{margin:0;padding:32px 0;text-align:center;font-style:italic;font-size:14px;color:var(--ncx-muted)}
       `

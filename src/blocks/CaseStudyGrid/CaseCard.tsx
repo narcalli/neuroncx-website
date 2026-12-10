@@ -22,6 +22,8 @@ export const caseArtVars =
 
 export type CaseCardItem = {
   id: string
+  /** A small label over the client's name, such as the sector. Optional. */
+  eyebrow?: string | null
   /** The name: on the placeholder art, or as a small label above the title when there is a logo. */
   label: string
   title: string
@@ -83,6 +85,7 @@ export const CaseCard = ({
     <>
       {frame}
       <div className="ncx-cs__body">
+        {item.eyebrow ? <span className="ncx-cs__eyebrow">{item.eyebrow}</span> : null}
         {/* The placeholder art already shows the name; a logo card needs it in text. */}
         {logo ? <span className="ncx-cs__client">{item.label}</span> : null}
         <span className="ncx-cs__title">{item.title}</span>
@@ -130,6 +133,7 @@ export const caseCardCss = `        .ncx-cs__card{display:flex;flex-direction:co
         .ncx-cs__body:has(.ncx-keypts){flex:1}
         .ncx-cs__body:has(.ncx-keypts) .ncx-cs__more{margin-top:auto;padding-top:6px}
         .ncx-cs__client{font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ncx-muted)}
+        .ncx-cs__eyebrow{font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ncx-crimson-ink)}
         .ncx-cs__card--static:hover .ncx-cs__img{transform:none}
         .ncx-cs__card--static:hover .ncx-cs__title{color:var(--ncx-ink)}
       `
