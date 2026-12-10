@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import React from 'react'
 
-import { ClosingCtaBlock, FAQBlock, LivePreviewListener } from '@/components/lazyClient'
+import { ExpandingCardCtaBlock, FAQBlock, LivePreviewListener } from '@/components/lazyClient'
 import { Breadcrumbs, buildTrail } from '@/components/Breadcrumbs'
 import { CONTENT_COLLECTIONS, fillHeading, SECTION_HEADINGS, type ContentCollectionSlug } from '@/content/registry'
 import type { Hub } from '@/payload-types'
 import { hrefOf, paragraph, type LinkValue } from '@/utilities/cmsValues'
+import { ctaDescription, splitCtaHeading } from '@/utilities/ctaHeading'
 import { isLocalHost, showsClosing, siteOrigin } from '@/utilities/content'
 import { pickMedia, type MediaValue } from '@/utilities/media'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -32,13 +33,15 @@ export const HubPage: React.FC<{ hub: Hub; collection: ContentCollectionSlug; dr
   const tokens = { name: hub.name }
   const close = hub.closing
   const closing = showsClosing(hub) ? (
-    <ClosingCtaBlock
-      heading={fillHeading(close?.heading || SECTION_HEADINGS.closing, tokens)}
-      subhead={close?.subheading || null}
-      primaryLabel={close?.cta?.label || 'Talk to our team'}
-      primaryLink={(close?.cta?.label && hrefOf(close.cta as LinkValue)) || '/contact'}
-      secondaryLabel={close?.secondaryCta?.label || null}
-      secondaryLink={close?.secondaryCta?.label ? hrefOf(close.secondaryCta as LinkValue) : null}
+    // The card takes one action only, so a second call to action set in the
+    // CMS is not drawn here.
+    <ExpandingCardCtaBlock
+      blockType="expandingCardCta"
+      {...splitCtaHeading(fillHeading(close?.heading || SECTION_HEADINGS.closing, tokens))}
+      description={ctaDescription(close?.subheading)}
+      ctaLabel={close?.cta?.label || 'Talk to our team'}
+      ctaUrl={(close?.cta?.label && hrefOf(close.cta as LinkValue)) || '/contact'}
+      startShape="square"
     />
   ) : null
   // The grouping sections go where the layout's Grouping sections block is,

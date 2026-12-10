@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
-import { ClosingCtaBlock, FAQBlock } from '@/components/lazyClient'
+import { ExpandingCardCtaBlock, FAQBlock } from '@/components/lazyClient'
 import { IntegrationsBlock } from '@/blocks/Integrations/Component'
 import { IntegrationsMarqueeBlock } from '@/components/blocks/IntegrationsMarquee/IntegrationsMarquee'
 import type { SavedCardDesign } from '@/components/cards/defaults'
@@ -10,6 +10,7 @@ import { Reveal } from '@/motion/Reveal'
 import { SplitHeading } from '@/motion/SplitHeading'
 import { CMS_TAG, getMany } from '@/utilities/cms'
 import { hrefOf, paragraph, type LinkValue } from '@/utilities/cmsValues'
+import { ctaDescription, splitCtaHeading } from '@/utilities/ctaHeading'
 import { pickMedia, type MediaValue } from '@/utilities/media'
 import type {
   Integration,
@@ -378,14 +379,16 @@ export const IntegrationsLandingBlock: React.FC<
       />
     ) : null,
 
-    integrationsClosingSection: (
-      <ClosingCtaBlock
-        heading={m.closing?.heading || null}
-        subhead={m.closing?.subheading || null}
-        primaryLabel={m.cta?.label || null}
-        primaryLink={primaryHref || '/contact'}
+    integrationsClosingSection: m.closing?.heading ? (
+      <ExpandingCardCtaBlock
+        blockType="expandingCardCta"
+        {...splitCtaHeading(m.closing.heading)}
+        description={ctaDescription(m.closing?.subheading)}
+        ctaLabel={m.cta?.label || 'Talk to our team'}
+        ctaUrl={primaryHref || '/contact'}
+        startShape="square"
       />
-    ),
+    ) : null,
   }
 
   // The standard page.

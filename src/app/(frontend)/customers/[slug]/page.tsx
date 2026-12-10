@@ -5,7 +5,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import { CaseStudyGridBlock } from '@/blocks/CaseStudyGrid/Component'
-import { ClosingCtaBlock } from '@/components/lazyClient'
+import { ExpandingCardCtaBlock } from '@/components/lazyClient'
 import { BlockIcon } from '@/components/BlockIcon'
 import { Breadcrumbs, buildTrail } from '@/components/Breadcrumbs'
 import RichText from '@/components/RichText'
@@ -567,10 +567,14 @@ export default async function CustomerPage({ params }: Args) {
         />
       ) : null}
 
-      <ClosingCtaBlock
-        heading="See how this would work for your team"
-        primaryLabel="Book a 20-minute demo"
-        primaryLink="/contact"
+      {/* The heading is set in two lines because the card opens around them. */}
+      <ExpandingCardCtaBlock
+        blockType="expandingCardCta"
+        headingLine1="See how this would work"
+        headingLine2="for your team"
+        ctaLabel="Book a 20-minute demo"
+        ctaUrl="/contact"
+        startShape="square"
       />
     </article>
   )
