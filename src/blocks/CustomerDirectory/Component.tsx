@@ -13,29 +13,61 @@ import { SplitHeading } from '@/motion/SplitHeading'
 import { Reveal } from '@/motion/Reveal'
 
 const MAX_ROWS = 100
+/** The cap on a hand-picked row, matching maxRows on the field. */
+const MAX_PICKED = 6
 
 export const CustomerDirectoryBlock: React.FC<CustomerDirectoryProps> = async ({
   eyebrow,
   heading,
   intro,
+  populateBy,
   sectors,
+  selectedDocs,
   showFilters,
   layout,
   emptyStateText,
 }) => {
-  const ids = sectorIds(sectors)
+  const picked = populateBy === 'selection'
+
+  // Hand-picked customers are read back by id rather than taken from the
+  // page's own relationship payload. That way their sectors are populated
+  // whatever depth the page was fetched at, and the CMS strips the ones who
+  // are not named, exactly as it does for the whole collection.
+  const pickedIds = picked
+    ? (selectedDocs || [])
+        .map((d) => (typeof d === 'object' && d ? d.id : d))
+        .filter((id): id is string => Boolean(id))
+        .slice(0, MAX_PICKED)
+    : []
+
   const query: Record<string, string | number | boolean | undefined> = {
     ...publicCustomerQuery,
-    sort: 'order',
-    limit: MAX_ROWS,
     depth: 1,
   }
-  if (ids.length) query['where[sectors][in]'] = ids.join(',')
+  if (picked) {
+    query['where[id][in]'] = pickedIds.join(',')
+    query.limit = MAX_PICKED
+  } else {
+    query.sort = 'order'
+    query.limit = MAX_ROWS
+    const ids = sectorIds(sectors)
+    if (ids.length) query['where[sectors][in]'] = ids.join(',')
+  }
 
-  const docs = await getMany<Customer>('customers', query, { tags: [CMS_TAG, 'customers'] })
+  const docs =
+    picked && !pickedIds.length
+      ? []
+      : await getMany<Customer>('customers', query, { tags: [CMS_TAG, 'customers'] })
+
+  const found = publicCustomers(docs)
+  // Hand-picked keeps the order they were added in; the whole collection
+  // keeps the order set on each customer.
+  const ordered = picked
+    ? pickedIds.map((id) => found.find((c) => c.id === id)).filter((c): c is Customer => Boolean(c))
+    : found.sort(byOrderThenName)
 
   // name is already anonymised by the CMS for customers with Show real name off.
-  const rows: DirectoryRow[] = publicCustomers(docs).sort(byOrderThenName).map((c) => ({
+  const rows: DirectoryRow[] = ordered.map((c) => ({
     id: c.id,
     href: customerHref(c),
     name: c.name,
