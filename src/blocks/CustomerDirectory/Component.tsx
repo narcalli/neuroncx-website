@@ -6,7 +6,8 @@ import type { Customer, CustomerDirectoryBlock as CustomerDirectoryProps, Sector
 
 import type { DirectoryRow } from './DirectoryList'
 import { DirectoryList } from '@/components/lazyClient'
-import { caseArtVars, caseCardCss } from '@/blocks/CaseStudyGrid/CaseCard'
+import { caseArtVars } from '@/blocks/CaseStudyGrid/CaseCard'
+import { storyCardCss } from './StoryCard'
 import { directoryListCss } from './styles'
 import { pickMedia, type MediaValue } from '@/utilities/media'
 import { SplitHeading } from '@/motion/SplitHeading'
@@ -23,6 +24,8 @@ export const CustomerDirectoryBlock: React.FC<CustomerDirectoryProps> = async ({
   populateBy,
   sectors,
   selectedDocs,
+  challengeLabel,
+  outcomeLabel,
   showFilters,
   layout,
   emptyStateText,
@@ -75,8 +78,13 @@ export const CustomerDirectoryBlock: React.FC<CustomerDirectoryProps> = async ({
     sectors: ((c.sectors || []) as (string | Sector)[])
       .filter((s): s is Sector => typeof s === 'object' && s !== null)
       .map((s) => ({ id: s.id, name: s.name })),
-    // Only a named customer still has one: the CMS drops it for the rest.
-    logo: pickMedia(c.image as MediaValue),
+    // The story card's own photo, which unlike the logo is kept for a
+    // customer who is not named.
+    photo: pickMedia(c.cardPhoto as MediaValue, 'wide'),
+    photoAlt: c.cardPhotoAlt,
+    cardTitle: c.cardTitle,
+    cardChallenge: c.cardChallenge,
+    cardOutcome: c.cardOutcome,
   }))
 
   return (
@@ -89,7 +97,7 @@ export const CustomerDirectoryBlock: React.FC<CustomerDirectoryProps> = async ({
         .ncx-dir__heading{font-family:var(--font-display),Arial,sans-serif;font-weight:700;font-size:clamp(1.5rem,3vw,2rem);color:var(--ncx-ink);margin:0}
         .ncx-dir__intro{font-size:15px;line-height:1.6;color:var(--ncx-muted);margin:10px 0 0}
 ${directoryListCss}
-${caseCardCss}`}</style>
+${storyCardCss}`}</style>
       <div className="ncx-dir__wrap ncx-container">
         {eyebrow || heading || intro ? (
           <header>
@@ -103,6 +111,8 @@ ${caseCardCss}`}</style>
           showFilters={showFilters !== false}
           layout={layout === 'grid' ? 'grid' : 'list'}
           emptyStateText={emptyStateText || 'More stories coming soon.'}
+          challengeWord={challengeLabel || 'Challenge'}
+          outcomeWord={outcomeLabel || 'Outcome'}
         />
       </div>
     </section>

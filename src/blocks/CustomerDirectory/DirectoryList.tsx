@@ -3,7 +3,8 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 
-import { CaseCard } from '@/blocks/CaseStudyGrid/CaseCard'
+import { CardMotion } from '@/components/cards/CardMotion'
+import { StoryCard } from './StoryCard'
 import type { MotionSetting } from '@/motion/levels'
 
 export type DirectoryRow = {
@@ -13,9 +14,13 @@ export type DirectoryRow = {
   name: string
   summary: string
   sectors: { id: string; name: string }[]
-  /** The customer's logo. Dropped by the CMS for a customer who is not named,
-      and the card then draws its placeholder art instead. */
-  logo?: { src: string; width?: number | null; height?: number | null; unoptimized?: boolean } | null
+  /** The story card's photo. Without one the card draws its placeholder art. */
+  photo?: { src: string; alt?: string; unoptimized?: boolean } | null
+  photoAlt?: string | null
+  /** The headline on the card, falling back to the name. */
+  cardTitle?: string | null
+  cardChallenge?: string | null
+  cardOutcome?: string | null
 }
 
 type Props = {
@@ -23,6 +28,9 @@ type Props = {
   showFilters: boolean
   layout: 'list' | 'grid'
   emptyStateText: string
+  /** The labels on the card's two lines. Default to Challenge and Outcome. */
+  challengeWord?: string
+  outcomeWord?: string
   /** Cards per row on wide screens in the grid layout; 3 when not set. */
   columns?: 2 | 3 | 4
   /** The accessible name of the filter pills. */
@@ -42,6 +50,8 @@ export const DirectoryList: React.FC<Props> = ({
   showFilters,
   layout,
   emptyStateText,
+  challengeWord = 'Challenge',
+  outcomeWord = 'Outcome',
   columns,
   filterLabel = 'Filter by sector',
   motion,
@@ -88,24 +98,29 @@ export const DirectoryList: React.FC<Props> = ({
           className="ncx-dir__cards"
           style={columns ? ({ '--dir-cols': columns } as React.CSSProperties) : undefined}
         >
-          {/* The same card as the case study grid, so the two read as one thing.
-              The sector becomes the eyebrow, the name the label and the summary
-              the title; nothing else survives for a customer who is not named. */}
+          {/* The photo card: sector, headline, then the challenge and the
+              outcome. A record with neither falls back to its summary line. */}
           {visible.map((r, i) => (
             <li key={r.id}>
-              <CaseCard
-                item={{
-                  id: r.id,
-                  eyebrow: r.sectors[0]?.name,
-                  label: r.name,
-                  title: r.summary,
-                  logo: r.logo,
-                  href: r.href,
-                }}
-                index={i}
-                tilt={Boolean(r.href)}
-                motion={motion}
-              />
+              <CardMotion index={i} motion={motion} tilt={Boolean(r.href)}>
+                <StoryCard
+                  item={{
+                    id: r.id,
+                    tag: r.sectors[0]?.name,
+                    name: r.name,
+                    title: r.cardTitle,
+                    challenge: r.cardChallenge,
+                    outcome: r.cardOutcome,
+                    photo: r.photo,
+                    photoAlt: r.photoAlt,
+                    fallback: r.summary,
+                    href: r.href,
+                  }}
+                  index={i}
+                  challengeWord={challengeWord}
+                  outcomeWord={outcomeWord}
+                />
+              </CardMotion>
             </li>
           ))}
         </ul>
