@@ -2762,6 +2762,17 @@ export interface Customer {
    */
   image?: (string | null) | Media;
   logoScale?: number | null;
+  /**
+   * Not the logo. A general photograph, never the premises, the staff or anything else that would say who this is.
+   */
+  cardPhoto?: (string | null) | Media;
+  cardPhotoAlt?: string | null;
+  /**
+   * What changed, in a few words, such as: One record across every branch.
+   */
+  cardTitle?: string | null;
+  cardChallenge?: string | null;
+  cardOutcome?: string | null;
   description?: {
     root: {
       type: string;
@@ -5442,9 +5453,19 @@ export interface CustomerDirectoryBlock {
   heading?: string | null;
   intro?: string | null;
   /**
+   * Every customer suits the customers page. Hand-picked suits a section on another page, where a short row is enough.
+   */
+  populateBy?: ('collection' | 'selection') | null;
+  /**
    * Leave empty to show every sector.
    */
   sectors?: (string | Sector)[] | null;
+  /**
+   * Up to six, drawn in the order you add them.
+   */
+  selectedDocs?: (string | Customer)[] | null;
+  challengeLabel?: string | null;
+  outcomeLabel?: string | null;
   showFilters?: boolean | null;
   layout?: ('list' | 'grid') | null;
   emptyStateText?: string | null;
@@ -12901,7 +12922,11 @@ export interface CustomerDirectoryBlockSelect<T extends boolean = true> {
   eyebrow?: T;
   heading?: T;
   intro?: T;
+  populateBy?: T;
   sectors?: T;
+  selectedDocs?: T;
+  challengeLabel?: T;
+  outcomeLabel?: T;
   showFilters?: T;
   layout?: T;
   emptyStateText?: T;
@@ -15448,6 +15473,11 @@ export interface CustomersSelect<T extends boolean = true> {
   summary?: T;
   image?: T;
   logoScale?: T;
+  cardPhoto?: T;
+  cardPhotoAlt?: T;
+  cardTitle?: T;
+  cardChallenge?: T;
+  cardOutcome?: T;
   description?: T;
   city?: T;
   locations?: T;
