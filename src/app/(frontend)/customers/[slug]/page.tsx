@@ -219,6 +219,9 @@ export default async function CustomerPage({ params }: Args) {
           --crumb-top:calc(28px - clamp(44px,6vw,76px))}
         .ncx-cust__grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:56px;align-items:start}
         .ncx-cust__grid.is-single{grid-template-columns:minmax(0,1fr)}
+        /* With no card beside it the heading has the whole row, which is far
+           too long a line to read. Hold it to the measure it has with one. */
+        .ncx-cust__grid.is-single h1{max-width:min(100%,20ch)}
         .ncx-cust .sectors{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
         .ncx-cust .sector{font-size:12px;font-weight:500;color:var(--ncx-ink);background:var(--ncx-white);
           border:1px solid var(--ncx-rule);border-radius:999px;padding:5px 12px}
@@ -285,7 +288,7 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__toc-mobile a:focus-visible{outline:2px solid var(--ncx-focus);outline-offset:2px}
 
         /* The same list as a box above the story, on screens with no room beside it. */
-        .ncx-cust__toc-mobile{display:none;margin:0 0 28px;padding:0 16px;background:var(--ncx-white);
+        .ncx-cust__toc-mobile{display:none;margin:0;padding:0 16px;background:var(--ncx-white);
           border:1px solid var(--ncx-rule);border-radius:var(--ncx-r-card)}
         .ncx-cust__toc-mobile summary{padding:14px 0;font-size:14px;font-weight:600;color:var(--ncx-ink);cursor:pointer}
         .ncx-cust__toc-mobile summary:focus-visible{outline:2px solid var(--ncx-focus);outline-offset:2px}
