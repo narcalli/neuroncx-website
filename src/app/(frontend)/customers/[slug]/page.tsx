@@ -23,6 +23,7 @@ import { SplitHeading } from '@/motion/SplitHeading'
 import { Toc } from './Toc'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { previewedVersionOf } from '@/utilities/versionPreview'
+import { robotsFor } from '@/utilities/searchVisibility'
 import type { Customer, Integration, Product, Sector } from '@/payload-types'
 
 type Args = { params: Promise<{ slug: string }> }
@@ -76,16 +77,23 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const c = await loadCustomer(slug)
   if (!c) return {}
   const canonical = siteUrlFor(`/customers/${slug}`)
-  const title = c.heroHeading || c.name
+  // The SEO tab wins where it is filled; the page's own heading and summary
+  // are the fallback, as they were before the tab existed.
+  const title = c.meta?.title || c.heroHeading || c.name
+  const description = c.meta?.description || c.summary
+  const shareImage = pickMedia(c.meta?.image as MediaValue)
   return {
     title,
-    description: c.summary,
+    description,
     ...(canonical ? { alternates: { canonical } } : {}),
-    // No share image of its own: the drawn card with the customer's title.
+    // "Hide from search engines" on the SEO tab: noindex, follow.
+    ...robotsFor(c),
     openGraph: mergeOpenGraph({
       title,
-      ...(c.summary ? { description: c.summary } : {}),
+      ...(description ? { description } : {}),
       ...(canonical ? { url: canonical } : {}),
+      // Without one the site falls back to the drawn card.
+      ...(shareImage ? { images: [{ url: shareImage.src }] } : {}),
     }),
   }
 }

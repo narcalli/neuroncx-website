@@ -22,7 +22,7 @@ export const integrationEntries = (docs: Integration[], origin: string): Sitemap
 
 /** Customers with a page of their own: a name, Own page on and a slug. */
 export const customerEntries = (docs: Customer[], origin: string): SitemapEntry[] =>
-  docs.flatMap((c) => entry(origin, customerHref(c), c.updatedAt))
+  docs.flatMap((c) => (hiddenFromSearch(c) ? [] : entry(origin, customerHref(c), c.updatedAt)))
 
 /** Published posts at /posts/{slug}. */
 export const postEntries = (docs: Post[], origin: string): SitemapEntry[] =>
