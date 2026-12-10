@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import React from 'react'
 
-import { ClosingCtaBlock, LivePreviewListener } from '@/components/lazyClient'
+import { ExpandingCardCtaBlock, LivePreviewListener } from '@/components/lazyClient'
 import { isClosingCta } from '@/blocks/closingSlot'
 import { ClusterFooter } from '@/components/ClusterFooter'
 import type { Crumb } from '@/components/Breadcrumbs'
@@ -10,6 +10,7 @@ import { endsPage, RenderSections, type SectionContext } from '@/components/sect
 import { fillHeading, SECTION_HEADINGS, sectionKeyOf } from '@/content/registry'
 import type { IndustryTopic, MicroApp, Sector } from '@/payload-types'
 import { hrefOf, type LinkValue } from '@/utilities/cmsValues'
+import { splitCtaHeading } from '@/utilities/ctaHeading'
 import type { ClusterPage } from '@/utilities/clusters'
 import { isLocalHost, showsClosing, siteOrigin } from '@/utilities/content'
 import { getIndustryTopicPages, industryHref, type IndustryCollection } from '@/utilities/industries'
@@ -198,13 +199,12 @@ export const IndustryEntryPage = ({
   const ctaBlock = rows.some((b) => isClosingCta(b.blockType))
   const closing =
     showsClosing(entry) && !ctaBlock ? (
-      <ClosingCtaBlock
-        heading={fillHeading(SECTION_HEADINGS.closing, tokens)}
-        subhead={null}
-        primaryLabel={ctaLabel}
-        primaryLink={ctaHref}
-        secondaryLabel={null}
-        secondaryLink={null}
+      <ExpandingCardCtaBlock
+        blockType="expandingCardCta"
+        {...splitCtaHeading(fillHeading(SECTION_HEADINGS.closing, tokens))}
+        ctaLabel={ctaLabel}
+        ctaUrl={ctaHref}
+        startShape="square"
       />
     ) : null
   // The footer goes just before the row that ends the page; without one, after the sections.

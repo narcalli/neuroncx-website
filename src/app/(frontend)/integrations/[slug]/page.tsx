@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import React from 'react'
 
-import { ClosingCtaBlock, FAQBlock } from '@/components/lazyClient'
+import { ExpandingCardCtaBlock, FAQBlock } from '@/components/lazyClient'
 import { loadMaster } from '@/blocks/IntegrationsLanding/Component'
 import { Breadcrumbs, buildTrail } from '@/components/Breadcrumbs'
 import { EdgeCases, type EdgeRow } from '@/components/integrations/EdgeCases'
@@ -11,6 +11,7 @@ import { SetupLanes, type SetupRow } from '@/components/integrations/SetupLanes'
 import { StatusFlow, type FlowRow } from '@/components/integrations/StatusFlow'
 import { CMS_TAG, getGlobal, getMany, notFoundUnlessCmsDown } from '@/utilities/cms'
 import { hrefOf, paragraph, type LinkValue } from '@/utilities/cmsValues'
+import { ctaDescription, splitCtaHeading } from '@/utilities/ctaHeading'
 import { getServerSideURL } from '@/utilities/getURL'
 import { integrationHref } from '@/utilities/integrations'
 import { jsonLdHtml, softwareApplication } from '@/utilities/jsonLd'
@@ -428,11 +429,13 @@ export default async function IntegrationPage({ params }: Args) {
       {/* Shown unless the item's "Show closing panel" is switched off. Items
           saved before the switch existed have no value, so they keep it. */}
       {d.showClosing !== false ? (
-        <ClosingCtaBlock
-          heading={master?.closing?.heading || 'Connect the systems you already use'}
-          subhead={master?.closing?.subheading || null}
-          primaryLabel={ctaLabel}
-          primaryLink={ctaHref}
+        <ExpandingCardCtaBlock
+          blockType="expandingCardCta"
+          {...splitCtaHeading(master?.closing?.heading || 'Connect the systems you already use')}
+          description={ctaDescription(master?.closing?.subheading)}
+          ctaLabel={ctaLabel}
+          ctaUrl={ctaHref}
+          startShape="square"
         />
       ) : null}
     </article>

@@ -2,13 +2,14 @@ import type { Metadata } from 'next'
 import { notFoundUnlessCmsDown } from '@/utilities/cms'
 import React from 'react'
 
-import { ClosingCtaBlock, LivePreviewListener } from '@/components/lazyClient'
+import { ExpandingCardCtaBlock, LivePreviewListener } from '@/components/lazyClient'
 import { buildTrail } from '@/components/Breadcrumbs'
 import { EntryHero, EntryHeroBar } from '@/components/sections/EntryHero'
 import { heroDesignOf } from '@/components/sections/entryHeroAdapters'
 import { RenderSections, type SectionContext } from '@/components/sections/RenderSections'
 import { CONTENT_COLLECTIONS, fillHeading, SECTION_HEADINGS, sectionKeyOf } from '@/content/registry'
 import { hrefOf, type LinkValue } from '@/utilities/cmsValues'
+import { ctaDescription, splitCtaHeading } from '@/utilities/ctaHeading'
 import { getServerSideURL } from '@/utilities/getURL'
 import { jsonLdHtml, softwareApplication } from '@/utilities/jsonLd'
 import {
@@ -127,16 +128,17 @@ export default async function AgentPage({ params }: Args) {
     />
   )
 
-  const secondary = hub?.closing?.secondaryCta
   const closingOn = showsClosing(d)
+  // The card takes one action only, so a second call to action set in the CMS
+  // is not drawn here.
   const closing = closingOn ? (
-    <ClosingCtaBlock
-      heading={fillHeading(hub?.closing?.heading || SECTION_HEADINGS.closing, tokens)}
-      subhead={hub?.closing?.subheading || null}
-      primaryLabel={ctaLabel}
-      primaryLink={ctaHref}
-      secondaryLabel={secondary?.label || null}
-      secondaryLink={secondary?.label ? hrefOf(secondary as LinkValue) : null}
+    <ExpandingCardCtaBlock
+      blockType="expandingCardCta"
+      {...splitCtaHeading(fillHeading(hub?.closing?.heading || SECTION_HEADINGS.closing, tokens))}
+      description={ctaDescription(hub?.closing?.subheading)}
+      ctaLabel={ctaLabel}
+      ctaUrl={ctaHref}
+      startShape="square"
     />
   ) : null
   // The hero no longer shows what the customer sees, so the panel always may.
