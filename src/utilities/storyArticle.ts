@@ -20,12 +20,12 @@ const textOf = (n: Node): string => n.text ?? (n.children || []).map(textOf).joi
 const hasWords = (n: Node) => textOf(n).trim().length > 0
 
 /**
- * Body text: a paragraph with words, a list, an image, a Quote or a Results
- * block. Headings and Section headings alone are not, so a story that only
- * has its headings typed in does not replace the old story fields yet.
+ * Body text: a paragraph, list or table with words, an image, a Quote or a
+ * Results block. Headings and Section headings alone are not, so a story
+ * that only has its headings typed in is not shown yet.
  */
 const isBody = (n: Node): boolean => {
-  if (n.type === 'paragraph' || n.type === 'list') return hasWords(n)
+  if (n.type === 'paragraph' || n.type === 'list' || n.type === 'table') return hasWords(n)
   if (n.type === 'upload') return Boolean(n.value)
   if (n.type !== 'block') return false
   const f = n.fields || {}
