@@ -65,6 +65,24 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     if (node.fields.linkType === 'internal' && !linkedSlug(node)) return <>{nodesToJSX({ nodes: node.children })}</>
     return typeof links.link === 'function' ? links.link(args) : links.link
   },
+  // As the default, minus the grey border and padding it writes onto every
+  // cell, so the page's own table styling applies. A cell background set in
+  // the editor still comes through. Header cells keep their class:
+  // header-1 the top row, header-2 the first column, header-3 both.
+  tablecell: ({ node, nodesToJSX }) => {
+    const cell = node as { headerState?: number; backgroundColor?: string | null; colSpan?: number; rowSpan?: number }
+    const Tag = (cell.headerState ?? 0) > 0 ? 'th' : 'td'
+    return (
+      <Tag
+        className={`lexical-table-cell lexical-table-cell-header-${cell.headerState ?? 0}`}
+        colSpan={cell.colSpan && cell.colSpan > 1 ? cell.colSpan : undefined}
+        rowSpan={cell.rowSpan && cell.rowSpan > 1 ? cell.rowSpan : undefined}
+        style={cell.backgroundColor ? { backgroundColor: cell.backgroundColor } : undefined}
+      >
+        {nodesToJSX({ nodes: node.children })}
+      </Tag>
+    )
+  },
   // As the default, plus the anchor id the legal document layout gives its sections (blocks/Content/legalOutline.ts).
   heading: ({ node, nodesToJSX }) => {
     const Tag = node.tag

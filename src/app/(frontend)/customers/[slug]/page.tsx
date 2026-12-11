@@ -199,16 +199,21 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__article > .ncx-story-section{margin-top:var(--sec)}
         .ncx-cust__article > .ncx-story-section:first-child{margin-top:0}
         .ncx-cust__article h3{font-family:var(--font-display),Arial,sans-serif;color:var(--ncx-ink)}
-        /* Tables: a mono header row, hairlines between rows, figures lined up.
-           A wide table scrolls sideways inside the column, not the page. */
+        /* Tables: hairlines between rows, no vertical lines, figures lined up.
+           Column titles (the header row) are mono capitals; row labels (a
+           header column) are semibold ink. A wide table scrolls sideways
+           inside the column, not the page. */
         .ncx-cust__article .lexical-table-container{margin:32px 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
         .ncx-cust__article .lexical-table{width:100%;margin:0;border-collapse:collapse;font-size:15px;line-height:1.45;
           font-variant-numeric:tabular-nums}
-        .ncx-cust__article .lexical-table th,.ncx-cust__article .lexical-table td{padding:12px 16px 12px 0;
-          border:0;border-bottom:1px solid var(--ncx-rule);text-align:left;vertical-align:top;color:var(--ncx-ink)}
-        .ncx-cust__article .lexical-table th{font-family:var(--font-label),monospace;font-size:12px;font-weight:500;
+        .ncx-cust__article .lexical-table-cell{padding:12px 20px 12px 0;border:0;border-bottom:1px solid var(--ncx-rule);
+          text-align:left;vertical-align:top;font-family:var(--font-body),Arial,sans-serif;font-weight:400;color:var(--ncx-ink)}
+        .ncx-cust__article .lexical-table-cell:last-child{padding-right:0}
+        .ncx-cust__article .lexical-table-cell-header-1,
+        .ncx-cust__article .lexical-table-cell-header-3{font-family:var(--font-label),monospace;font-size:12px;font-weight:500;
           letter-spacing:.06em;text-transform:uppercase;color:var(--ncx-muted);border-bottom-color:var(--ncx-rule-strong)}
-        .ncx-cust__article .lexical-table th p,.ncx-cust__article .lexical-table td p{margin:0}
+        .ncx-cust__article .lexical-table-cell-header-2{font-weight:600}
+        .ncx-cust__article .lexical-table-cell p{margin:0}
         .ncx-cust__toc{position:sticky;top:calc(var(--ncx-nav-offset) + 40px)}
         .ncx-cust__toc p{margin:0 0 20px;font-family:var(--font-label),monospace;font-size:13px;font-weight:400;
           line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--ncx-muted)}

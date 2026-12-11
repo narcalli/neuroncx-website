@@ -41,17 +41,27 @@ const isBody = (n: Node): boolean => {
   }
 }
 
-const sectionTitle = (n: Node): string | null => {
-  if (n.type === 'heading' && n.tag === 'h2') return textOf(n).trim() || null
-  if (n.type === 'block' && n.fields?.blockType === 'storySection') return String(n.fields.heading ?? '').trim() || null
-  return null
+/** A heading the contents list can use: its level (2 for H2 and Section headings, 3 for H3) and title. */
+const headingOf = (n: Node): { level: 2 | 3; title: string } | null => {
+  let level: 2 | 3 | null = null
+  let title = ''
+  if (n.type === 'heading' && (n.tag === 'h2' || n.tag === 'h3')) {
+    level = n.tag === 'h2' ? 2 : 3
+    title = textOf(n).trim()
+  } else if (n.type === 'block' && n.fields?.blockType === 'storySection') {
+    level = 2
+    title = String(n.fields.heading ?? '').trim()
+  }
+  return level && title ? { level, title } : null
 }
 
 /**
- * Prepares a customer story for the page. Every plain H2 and every Section
- * heading gets an anchor (read by the heading and Section heading converters
- * in components/RichText) and an entry in the "On this page" list, in order.
- * H3s are not listed. Anchors never repeat each other or the ids in
+ * Prepares a customer story for the page. Every H2, H3 and Section heading
+ * gets an anchor (read by the heading and Section heading converters in
+ * components/RichText). The "On this page" list is the H2s and Section
+ * headings, in order, when the story has at least two of them. A story with
+ * fewer, whose sections are H3s, lists its H2s and H3s together, in order,
+ * so it still gets a list. Anchors never repeat each other or the ids in
  * `reserved`. Returns a copy, so the CMS data is never changed.
  */
 export const prepareStory = (
@@ -61,16 +71,20 @@ export const prepareStory = (
   const nodes = (story?.root?.children || []) as Node[]
   if (!story?.root || !nodes.length) return { story: null, outline: [], hasBody: false }
 
+  const headings = nodes.map(headingOf)
+  const sections = headings.filter((h) => h?.level === 2).length
+  const listed = (level: 2 | 3) => sections >= 2 ? level === 2 : true
+
   const used = new Set(reserved)
   const outline: StoryOutlineItem[] = []
-  const children = nodes.map((n) => {
-    const title = sectionTitle(n)
-    if (!title) return n
-    const base = slugify(title)
+  const children = nodes.map((n, i) => {
+    const heading = headings[i]
+    if (!heading) return n
+    const base = slugify(heading.title)
     let id = base
-    for (let i = 2; used.has(id); i++) id = `${base}-${i}`
+    for (let k = 2; used.has(id); k++) id = `${base}-${k}`
     used.add(id)
-    outline.push({ id, title })
+    if (listed(heading.level)) outline.push({ id, title: heading.title })
     return { ...n, anchorId: id }
   })
 
