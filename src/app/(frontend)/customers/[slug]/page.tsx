@@ -132,6 +132,11 @@ export default async function CustomerPage({ params }: Args) {
   const article = prepareStory(c.story, ['story', 'what-they-use'])
   const story = article.hasBody ? article.story : null
 
+  // "What they use": on unless switched off in the CMS, and only with
+  // something to list. Empty headings fall back to the defaults below.
+  const uses = c.whatTheyUse
+  const showUses = uses?.show !== false && Boolean(products.length || integrations.length)
+
   return (
     <article className="ncx-cust">
       <style>{`
@@ -256,6 +261,8 @@ export default async function CustomerPage({ params }: Args) {
 
         /* What they use */
         .ncx-cust__uses{padding:0 0 24px}
+        .ncx-cust__uses-eyebrow{margin:0 0 10px;font-size:12px;font-weight:500;line-height:1.33;letter-spacing:.06em;
+          text-transform:uppercase;color:var(--ncx-crimson-ink)}
         .ncx-cust__uses h2{font-family:var(--font-display),Arial,sans-serif;font-weight:600;
           font-size:clamp(26px,3vw,32px);line-height:1.19;letter-spacing:-.016em;
           color:var(--ncx-ink);margin:0 0 28px}
@@ -355,15 +362,16 @@ export default async function CustomerPage({ params }: Args) {
         </section>
       ) : null}
 
-      {products.length || integrations.length ? (
+      {showUses ? (
         <section className="ncx-cust__uses" aria-labelledby="what-they-use">
           <div className="ncx-container">
+            {uses?.eyebrow?.trim() ? <p className="ncx-cust__uses-eyebrow">{uses.eyebrow.trim()}</p> : null}
             <SplitHeading as="h2" id="what-they-use">
-              What they use
+              {uses?.heading?.trim() || 'What they use'}
             </SplitHeading>
             {products.length ? (
               <section aria-label="Products">
-                <h3>Products</h3>
+                <h3>{uses?.productsHeading?.trim() || 'Products'}</h3>
                 <Reveal as="ul" stagger className="ncx-cust__cards">
                   {products.map((p) => (
                     <li key={p.id}>
@@ -385,7 +393,7 @@ export default async function CustomerPage({ params }: Args) {
             ) : null}
             {integrations.length ? (
               <section aria-label="Integrations">
-                <h3>Integrations</h3>
+                <h3>{uses?.integrationsHeading?.trim() || 'Integrations'}</h3>
                 <Reveal as="ul" stagger className="ncx-cust__cards">
                   {/* Not linked: there is no /integrations/[slug] route, and
                       integrations have no own page yet. */}
