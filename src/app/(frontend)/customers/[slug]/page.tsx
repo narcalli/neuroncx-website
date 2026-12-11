@@ -210,7 +210,7 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__facts li:nth-child(1){border-top-color:var(--ncx-crimson)}
         .ncx-cust__facts li:nth-child(2){border-top-color:var(--ncx-teal)}
         .ncx-cust__fact-value{font-family:var(--font-display),Arial,sans-serif;font-weight:700;
-          font-size:clamp(36px,4vw,52px);line-height:1.08;letter-spacing:-.025em;color:var(--ncx-ink);overflow-wrap:anywhere}
+          font-size:clamp(30px,3.4vw,44px);line-height:1.1;letter-spacing:-.02em;color:var(--ncx-ink);overflow-wrap:anywhere}
         .ncx-cust__fact-label{margin:14px 0 0;font-size:17px;line-height:1.45;color:var(--ncx-muted)}
 
         /* Story: the article beside its "On this page" list. The list column is
