@@ -137,7 +137,10 @@ export default async function CustomerPage({ params }: Args) {
       <style>{`
         /* The page's two section steps, named here and used everywhere below,
            so the rhythm is one decision rather than six separate numbers. */
-        .ncx-cust{font-family:var(--font-body),Arial,sans-serif;color:var(--ncx-body);
+        /* One face for the whole page, story blocks included: headings and
+           labels take the body face (Inter) instead of Poppins and Plex Mono. */
+        .ncx-cust{--font-display:var(--font-body);--font-label:var(--font-body);
+          font-family:var(--font-body),Arial,sans-serif;color:var(--ncx-body);
           --sec:clamp(56px,7vw,80px);--sec-lg:clamp(72px,9vw,112px)}
         /* Small capitals in the mono face: breadcrumb, eyebrows, labels, meta lines. */
         .ncx-cust .mono{font-family:var(--font-label),monospace;font-weight:400;
