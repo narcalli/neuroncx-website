@@ -112,16 +112,6 @@ const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'section'
 
-// "since" is a full date; the page shows month and year. Read in India time,
-// so a date picked as midnight IST does not slip into the previous month.
-const monthYear = (iso?: string | null) => {
-  if (!iso) return null
-  const d = new Date(iso)
-  return Number.isNaN(d.getTime())
-    ? null
-    : d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' })
-}
-
 type Part = { id: string; title: string; eyebrow?: string | null; body: unknown }
 type Quote = NonNullable<Customer['quotes']>[number]
 
@@ -135,7 +125,8 @@ export default async function CustomerPage({ params }: Args) {
   const products = populated<Product>(c.products)
   const integrations = populated<Integration>(c.integrations)
   const photo = pickMedia(c.cardPhoto as MediaValue)
-  const since = monthYear(c.since)
+  // "Customer since" is a year, typed in the CMS.
+  const since = typeof c.since === 'number' ? String(c.since) : null
 
   // The facts strip under the hero; a fact with no value is left out.
   const facts: { label: string; value: string }[] = [{ label: 'Customer', value: c.name }]
