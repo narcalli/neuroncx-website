@@ -2793,18 +2793,18 @@ export interface Customer {
   heroHeading?: string | null;
   heroSubheading?: string | null;
   /**
-   * The labelled facts under the hero, in this order. A number on its own is shown with commas (1200 shows as 1,200); a year is left as typed. A row with no value is not shown, and with none the strip is not shown.
+   * The figures under the hero, in this order: each number large, with its description under it. A number on its own is shown with commas (1200 shows as 1,200); anything else, such as 93%, 4x or 2014, is shown as typed. A row with no number is not shown, and with none the strip is not shown.
    */
   facts?:
     | {
         /**
-         * Such as Beds.
-         */
-        label: string;
-        /**
-         * Such as 400, or 10 branches.
+         * Short, such as 93%, 4x or 1,200.
          */
         value?: string | null;
+        /**
+         * What the number counts, such as Calls answered, up from 70%.
+         */
+        label: string;
         id?: string | null;
       }[]
     | null;
