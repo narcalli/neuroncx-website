@@ -104,18 +104,6 @@ const populated = <T extends { id: string }>(
   list?: (string | T | null | undefined)[] | null,
 ): T[] => (list || []).filter((x): x is T => Boolean(x && typeof x === 'object'))
 
-const hasText = (rich: unknown) =>
-  Boolean(rich && typeof rich === 'object' && (rich as any).root?.children?.length)
-
-const slugify = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'section'
-
-type Part = { id: string; title: string; eyebrow?: string | null; body: unknown }
-type Quote = NonNullable<Customer['quotes']>[number]
-
 export default async function CustomerPage({ params }: Args) {
   const { slug } = await params
   const c = await loadCustomer(slug)
@@ -139,53 +127,10 @@ export default async function CustomerPage({ params }: Args) {
   if (since) facts.push({ label: 'Customer since', value: since })
   if (products.length) facts.push({ label: 'Products', value: products.map((p) => p.name).join(' · ') })
 
-  // Results, with each source numbered once and listed under the band. When
-  // every result shares one source, the line just names it.
-  const results = (c.results || []).filter((r) => r && r.value && r.metric)
-  const sources = Array.from(
-    new Set(results.map((r) => r.source?.trim()).filter((s): s is string => Boolean(s))),
-  )
-  const oneSource = sources.length === 1 && results.every((r) => r.source?.trim() === sources[0])
-  const sourceNumber = (r: (typeof results)[number]) =>
-    !oneSource && r.source?.trim() ? sources.indexOf(r.source.trim()) + 1 : null
-
-  // Story sections, in order, with unique anchors for "On this page". The
-  // story itself and "What they use" already have their own ids.
-  const parts: Part[] = []
-  const used = new Set<string>(['story', 'what-they-use'])
-  const addPart = (title: string, body: unknown, eyebrow?: string | null) => {
-    let id = slugify(title)
-    for (let n = 2; used.has(id); n++) id = `${slugify(title)}-${n}`
-    used.add(id)
-    parts.push({ id, title, body, eyebrow })
-  }
-  if (hasText(c.challenge)) addPart('The challenge', c.challenge, c.challengeEyebrow)
-  if (hasText(c.approach)) addPart('What we set up', c.approach, c.approachEyebrow)
-  for (const s of c.storySections || []) {
-    if (!s || (!s.heading && !hasText(s.body))) continue
-    const product = s.product && typeof s.product === 'object' ? (s.product as Product) : null
-    // An empty eyebrow falls back to the section's product name, unless that
-    // name is already standing in for a missing heading.
-    addPart(s.heading || product?.name || 'More detail', s.body, s.eyebrow || (s.heading ? product?.name : null))
-  }
-  // "01 · Context": the number is the section's place in the story; the word is the editor's.
-  const partNumber = new Map(parts.map((p, i) => [p.id, String(i + 1).padStart(2, '0')]))
-  // Quotes sit between sections; any left over follow the last one.
-  const quotes = (c.quotes || []).filter((q): q is Quote => Boolean(q && q.quote && q.person))
-  const between = Math.max(0, parts.length - 1)
-  const flow: ({ kind: 'part'; part: Part } | { kind: 'quote'; quote: Quote })[] = []
-  parts.forEach((part, i) => {
-    flow.push({ kind: 'part', part })
-    if (i < between && quotes[i]) flow.push({ kind: 'quote', quote: quotes[i] })
-  })
-  quotes
-    .slice(Math.min(between, quotes.length))
-    .forEach((quote) => flow.push({ kind: 'quote', quote }))
-
-  // The story as one article. It replaces the old story fields and the
-  // results band only once it has body text; headings alone do not count.
+  // The story, as one article. It is shown once it has body text: a story
+  // with only its headings typed in is not.
   const article = prepareStory(c.story, ['story', 'what-they-use'])
-  const useArticle = Boolean(article.hasBody && article.story)
+  const story = article.hasBody ? article.story : null
 
   return (
     <article className="ncx-cust">
@@ -236,37 +181,14 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__facts dt{color:var(--ncx-muted)}
         .ncx-cust__facts dd{margin:10px 0 0;font-size:clamp(16px,1.3vw,19px);line-height:1.35;font-weight:600;color:var(--ncx-ink)}
 
-        /* Results */
-        .ncx-cust__results{background:var(--wash);padding:var(--sec-lg) 0}
-        .ncx-cust__metrics{list-style:none;margin:0;padding:0;display:grid;
-          grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:40px}
-        /* The rule over each result: crimson, then teal, then grey. */
-        .ncx-cust__metrics > li{border-top:2px solid var(--ncx-rule-strong);padding-top:28px}
-        .ncx-cust__metrics > li:nth-child(1){border-top-color:var(--ncx-crimson)}
-        .ncx-cust__metrics > li:nth-child(2){border-top-color:var(--ncx-teal)}
-        .ncx-cust__value{font-family:var(--font-display),Arial,sans-serif;font-weight:700;
-          font-size:clamp(36px,4vw,52px);line-height:1.08;letter-spacing:-.025em;color:var(--ncx-ink)}
-        .ncx-cust__metric{margin:20px 0 0;font-size:18px;line-height:1.5;color:var(--ncx-ink)}
-        .ncx-cust__metric sup,.ncx-cust__sources sup{font-size:12px;color:var(--ncx-crimson-ink);margin-left:2px}
-        /* Mono, but in sentence case: these are phrases, not labels. */
-        .ncx-cust .ncx-cust__meta{margin:14px 0 0;color:var(--ncx-muted);text-transform:none;letter-spacing:.04em}
-        .ncx-cust .ncx-cust__sources{margin:48px 0 0;color:var(--ncx-muted);text-transform:none;letter-spacing:.04em;
-          display:flex;flex-wrap:wrap;gap:4px 18px}
-
-        /* Story */
+        /* Story: the article beside its "On this page" list. The list column is
+           a fixed width, so a Results band can widen by exactly that column and
+           the gap (--story-shift) to reach the page container. */
         .ncx-cust__story{padding:var(--sec-lg) 0;scroll-margin-top:var(--ncx-nav-offset)}
-        .ncx-cust__storygrid{display:grid;grid-template-columns:minmax(200px,330px) minmax(0,1fr);gap:clamp(40px,4vw,60px);align-items:start}
-        .ncx-cust__storygrid.is-single{grid-template-columns:minmax(0,1fr)}
-        .ncx-cust__flow{max-width:760px}
-
-        /* The story as one article. The contents column is a fixed width here,
-           so a Results band can widen by exactly that column and the gap
-           (--story-shift) to reach the page container. */
-        .ncx-cust__storygrid--article{--toc-w:330px;--story-gap:clamp(40px,4vw,60px);
-          --story-shift:calc(var(--toc-w) + var(--story-gap));
-          grid-template-columns:var(--toc-w) minmax(0,1fr);gap:var(--story-gap)}
-        .ncx-cust__storygrid--article.is-single{--story-shift:0px;grid-template-columns:minmax(0,1fr)}
-        .ncx-cust__flow--article{max-width:none}
+        .ncx-cust__storygrid{--toc-w:330px;--story-gap:clamp(40px,4vw,60px);
+          --story-shift:calc(var(--toc-w) + var(--story-gap));display:grid;
+          grid-template-columns:var(--toc-w) minmax(0,1fr);gap:var(--story-gap);align-items:start}
+        .ncx-cust__storygrid.is-single{--story-shift:0px;grid-template-columns:minmax(0,1fr)}
         .ncx-cust__article > *{max-width:760px}
         .ncx-cust__article > :first-child{margin-top:0}
         .ncx-cust__article > .ncx-story-results{max-width:none;width:calc(100% + var(--story-shift));
@@ -299,19 +221,6 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__toc-mobile a{display:block;padding:7px 0;font-size:14px;line-height:1.4;
           color:var(--ncx-muted);text-decoration:none}
         .ncx-cust__toc-mobile a.on{color:var(--ncx-crimson-ink);font-weight:600}
-        .ncx-cust__part{scroll-margin-top:calc(var(--ncx-nav-offset) + 40px)}
-        .ncx-cust__part + .ncx-cust__part{margin-top:var(--sec)}
-        .ncx-cust__part h2{font-family:var(--font-display),Arial,sans-serif;font-weight:700;
-          font-size:clamp(30px,3.4vw,44px);line-height:1.15;letter-spacing:-.02em;color:var(--ncx-ink);margin:0 0 24px}
-        .ncx-cust__eyebrow{margin:0 0 18px;color:var(--ncx-crimson-ink)}
-        .ncx-cust__part .payload-richtext{max-width:65ch}
-        .ncx-cust__part .payload-richtext h3{font-family:var(--font-display),Arial,sans-serif}
-        .ncx-cust__pull{margin:48px 0;padding:2px 0 2px 24px;border-left:2px solid var(--ncx-crimson)}
-        .ncx-cust__pull blockquote{margin:0}
-        .ncx-cust__pull p{margin:0;font-family:var(--font-display),Arial,sans-serif;font-weight:500;
-          font-size:clamp(20px,2.1vw,24px);line-height:1.45;letter-spacing:-.01em;color:var(--ncx-ink)}
-        .ncx-cust__pull figcaption{margin-top:14px;font-size:14px;color:var(--ncx-muted)}
-        .ncx-cust__pull figcaption b{color:var(--ncx-ink);font-weight:600}
 
         /* What they use */
         .ncx-cust__uses{padding:0 0 24px}
@@ -335,16 +244,13 @@ export default async function CustomerPage({ params }: Args) {
         @media(max-width:960px){
           .ncx-cust__grid{grid-template-columns:minmax(0,1fr);gap:36px}
           .ncx-cust__facts{grid-template-columns:repeat(3,minmax(0,1fr))}
-          .ncx-cust__metrics{grid-template-columns:repeat(var(--cols-tablet),minmax(0,1fr))}
-          .ncx-cust__storygrid{grid-template-columns:minmax(0,1fr);gap:28px}
-          .ncx-cust__storygrid--article{--story-shift:0px}
+          .ncx-cust__storygrid{--story-shift:0px;grid-template-columns:minmax(0,1fr);gap:28px}
           .ncx-cust__toc{display:none}
           .ncx-cust__toc-mobile{display:block}
           .ncx-cust__story{padding:var(--sec) 0}
         }
         @media(max-width:600px){
           .ncx-cust__facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-          .ncx-cust__metrics{grid-template-columns:minmax(0,1fr);gap:32px}
         }
       `}</style>
 
@@ -369,7 +275,7 @@ export default async function CustomerPage({ params }: Args) {
                   Book a demo
                   <ArrowRight size={18} aria-hidden="true" />
                 </Link>
-                {useArticle || flow.length ? (
+                {story ? (
                   <a className="read" href="#story">
                     Read the story
                   </a>
@@ -406,103 +312,12 @@ export default async function CustomerPage({ params }: Args) {
         </div>
       </header>
 
-      {!useArticle && results.length ? (
-        <section
-          className="ncx-cust__results"
-          aria-label="Results"
-          style={
-            {
-              '--cols': Math.min(results.length, 4),
-              '--cols-tablet': Math.min(results.length, 2),
-            } as React.CSSProperties
-          }
-        >
-          <div className="ncx-container">
-            <Reveal as="ul" stagger className="ncx-cust__metrics">
-              {results.slice(0, 4).map((r, i) => {
-                const n = sourceNumber(r)
-                return (
-                  <li key={r.id || i}>
-                    <div className="ncx-cust__value">{r.value}</div>
-                    <p className="ncx-cust__metric">
-                      {r.metric}
-                      {n ? <sup>{n}</sup> : null}
-                    </p>
-                    {r.baseline || r.period ? (
-                      <p className="ncx-cust__meta mono">
-                        {[r.baseline ? `Baseline: ${r.baseline}` : null, r.period]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
-                    ) : null}
-                  </li>
-                )
-              })}
-            </Reveal>
-            {/* On the band itself, next to the superscripts it explains. */}
-            {sources.length ? (
-              <p className="ncx-cust__sources mono">
-                {oneSource ? (
-                  <span>Source: {sources[0]}</span>
-                ) : (
-                  sources.map((s, i) => (
-                    <span key={s}>
-                      <sup>{i + 1}</sup> {s}
-                    </span>
-                  ))
-                )}
-              </p>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
-
-      {useArticle && article.story ? (
+      {story ? (
         <section className="ncx-cust__story" id="story">
-          <div
-            className={`ncx-cust__storygrid ncx-cust__storygrid--article ncx-container${article.outline.length > 1 ? '' : ' is-single'}`}
-          >
+          <div className={`ncx-cust__storygrid ncx-container${article.outline.length > 1 ? '' : ' is-single'}`}>
             {article.outline.length > 1 ? <Toc items={article.outline} /> : null}
-            <div className="ncx-cust__flow ncx-cust__flow--article">
-              <RichText data={article.story} enableGutter={false} className="ncx-cust__article" />
-            </div>
-          </div>
-        </section>
-      ) : flow.length ? (
-        <section className="ncx-cust__story" id="story">
-          <div
-            className={`ncx-cust__storygrid ncx-container${parts.length > 1 ? '' : ' is-single'}`}
-          >
-            {parts.length > 1 ? <Toc items={parts.map(({ id, title }) => ({ id, title }))} /> : null}
             <div className="ncx-cust__flow">
-              {flow.map((item, i) =>
-                item.kind === 'part' ? (
-                  <section className="ncx-cust__part" id={item.part.id} key={item.part.id}>
-                    <Reveal as="p" from="left" className="ncx-cust__eyebrow mono">
-                      {partNumber.get(item.part.id)}
-                      {item.part.eyebrow ? ` · ${item.part.eyebrow}` : null}
-                    </Reveal>
-                    <SplitHeading as="h2">{item.part.title}</SplitHeading>
-                    {hasText(item.part.body) ? (
-                      <Reveal>
-                        <RichText data={item.part.body as any} enableGutter={false} />
-                      </Reveal>
-                    ) : null}
-                  </section>
-                ) : (
-                  <Reveal key={item.quote.id || `q${i}`}>
-                    <figure className="ncx-cust__pull">
-                      <blockquote>
-                        <p>&ldquo;{item.quote.quote}&rdquo;</p>
-                      </blockquote>
-                      <figcaption>
-                        <b>{item.quote.person}</b>
-                        {item.quote.role ? `, ${item.quote.role}` : ''}
-                      </figcaption>
-                    </figure>
-                  </Reveal>
-                ),
-              )}
+              <RichText data={story} enableGutter={false} className="ncx-cust__article" />
             </div>
           </div>
         </section>
