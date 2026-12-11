@@ -124,8 +124,9 @@ export default async function CustomerPage({ params }: Args) {
   const integrations = populated<Integration>(c.integrations)
   const photo = pickMedia(c.cardPhoto as MediaValue)
 
-  // The facts strip under the hero, as typed in the CMS. A row with no value
-  // is left out, and with none the strip is not drawn.
+  // The figures under the hero, as typed in the CMS: the number (value) and
+  // what it counts (label). A row with no number is left out, and with none
+  // the strip is not drawn.
   const facts = (c.facts || [])
     .map((f) => ({ id: f.id, label: f.label?.trim() || '', value: factValue(f.value) }))
     .filter((f) => f.label && f.value)
@@ -156,7 +157,7 @@ export default async function CustomerPage({ params }: Args) {
 
         /* Hero */
         .ncx-cust__hero{position:relative;overflow:hidden;isolation:isolate;
-          background:var(--wash);padding:0 0 40px}
+          background:var(--wash);padding:0 0 clamp(48px,6vw,64px)}
         .ncx-cust__hero::before{content:"";position:absolute;inset:-35%;z-index:0;
           background:
             radial-gradient(38% 46% at 18% 28%, var(--g1), transparent 66%),
@@ -200,11 +201,17 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__photo{margin:0;aspect-ratio:3/2;border-radius:var(--ncx-r-card);overflow:hidden;background:var(--ncx-rule-soft)}
         .ncx-cust__photo img{width:100%;height:100%;object-fit:cover;display:block}
 
-        /* Facts strip */
-        .ncx-cust__facts{margin:40px 0 0;padding-top:32px;border-top:1px solid var(--ncx-rule);display:grid;
-          grid-template-columns:repeat(var(--facts),minmax(0,1fr));gap:24px 32px}
-        .ncx-cust__facts dt{color:var(--ncx-muted)}
-        .ncx-cust__facts dd{margin:10px 0 0;font-size:clamp(16px,1.3vw,19px);line-height:1.35;font-weight:600;color:var(--ncx-ink)}
+        /* Figures: in the look of the story's Results band (blocks/StoryResults),
+           a coloured rule over each (crimson, teal, then grey), the number
+           large and what it counts under it. Up to four to a row. */
+        .ncx-cust__facts{list-style:none;margin:clamp(48px,6vw,64px) 0 0;padding:0;display:grid;
+          grid-template-columns:repeat(var(--facts),minmax(0,1fr));gap:40px}
+        .ncx-cust__facts li{margin:0;padding:24px 0 0;border-top:2px solid var(--ncx-rule-strong)}
+        .ncx-cust__facts li:nth-child(1){border-top-color:var(--ncx-crimson)}
+        .ncx-cust__facts li:nth-child(2){border-top-color:var(--ncx-teal)}
+        .ncx-cust__fact-value{font-family:var(--font-display),Arial,sans-serif;font-weight:700;
+          font-size:clamp(36px,4vw,52px);line-height:1.08;letter-spacing:-.025em;color:var(--ncx-ink);overflow-wrap:anywhere}
+        .ncx-cust__fact-label{margin:14px 0 0;font-size:17px;line-height:1.45;color:var(--ncx-muted)}
 
         /* Story: the article beside its "On this page" list. The list column is
            a fixed width, so a Results band can widen by exactly that column and
@@ -224,6 +231,12 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__article > .ncx-story-section{margin-top:var(--sec)}
         .ncx-cust__article > .ncx-story-section:first-child{margin-top:0}
         .ncx-cust__article h3{font-family:var(--font-display),Arial,sans-serif;color:var(--ncx-ink)}
+        /* H4 and H5: smaller headings inside a section, sized from the text
+           around them, so they step down from H3 and stay above body text. */
+        .ncx-cust__article h4,.ncx-cust__article h5{font-family:var(--font-display),Arial,sans-serif;
+          font-weight:600;color:var(--ncx-ink);letter-spacing:-.005em}
+        .ncx-cust__article h4{font-size:1.125em;line-height:1.4;margin:1.8em 0 .5em}
+        .ncx-cust__article h5{font-size:1em;line-height:1.45;margin:1.6em 0 .4em}
         /* Tables: hairlines between rows, no vertical lines, figures lined up.
            Column titles (the header row) are mono capitals; row labels (a
            header column) are semibold ink. A wide table scrolls sideways
@@ -285,14 +298,14 @@ export default async function CustomerPage({ params }: Args) {
 
         @media(max-width:960px){
           .ncx-cust__grid{grid-template-columns:minmax(0,1fr);gap:36px}
-          .ncx-cust__facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+          .ncx-cust__facts{grid-template-columns:repeat(2,minmax(0,1fr))}
           .ncx-cust__storygrid{--story-shift:0px;grid-template-columns:minmax(0,1fr);gap:28px}
           .ncx-cust__toc{display:none}
           .ncx-cust__toc-mobile{display:block}
           .ncx-cust__story{padding:var(--sec) 0}
         }
         @media(max-width:600px){
-          .ncx-cust__facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+          .ncx-cust__facts{grid-template-columns:minmax(0,1fr);gap:32px}
         }
       `}</style>
 
@@ -341,17 +354,18 @@ export default async function CustomerPage({ params }: Args) {
           </div>
 
           {facts.length ? (
-            <dl
+            <ul
               className="ncx-cust__facts"
-              style={{ '--facts': facts.length } as React.CSSProperties}
+              aria-label="Key figures"
+              style={{ '--facts': Math.min(facts.length, 4) } as React.CSSProperties}
             >
               {facts.map((f, i) => (
-                <div key={f.id || i}>
-                  <dt className="mono">{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </div>
+                <li key={f.id || i}>
+                  <div className="ncx-cust__fact-value">{f.value}</div>
+                  <p className="ncx-cust__fact-label">{f.label}</p>
+                </li>
               ))}
-            </dl>
+            </ul>
           ) : null}
         </div>
       </header>
