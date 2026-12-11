@@ -2788,19 +2788,6 @@ export interface Customer {
     };
     [k: string]: unknown;
   } | null;
-  city?: string | null;
-  /**
-   * Number of sites. Hidden when Show real name is off.
-   */
-  locations?: number | null;
-  /**
-   * The word after the number, such as branches, clinics or campuses. Empty shows the number alone.
-   */
-  locationsLabel?: string | null;
-  /**
-   * The year they became a customer, such as 2024.
-   */
-  since?: number | null;
   products?: (string | Product)[] | null;
   integrations?: (string | Integration)[] | null;
   heroHeading?: string | null;
