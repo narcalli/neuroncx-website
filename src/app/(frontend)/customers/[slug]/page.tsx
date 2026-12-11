@@ -144,8 +144,22 @@ export default async function CustomerPage({ params }: Args) {
           font-size:13px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase}
 
         /* Hero */
-        .ncx-cust__hero{background:var(--ncx-paper);padding:0 0 40px}
-        .ncx-cust__hero .inner{padding-block:calc(64px + clamp(44px,6vw,76px)) 0;
+        .ncx-cust__hero{position:relative;overflow:hidden;isolation:isolate;
+          background:var(--wash);padding:0 0 40px}
+        .ncx-cust__hero::before{content:"";position:absolute;inset:-35%;z-index:0;
+          background:
+            radial-gradient(38% 46% at 18% 28%, var(--g1), transparent 66%),
+            radial-gradient(44% 52% at 78% 16%, var(--g2), transparent 66%),
+            radial-gradient(46% 54% at 62% 88%, var(--g3), transparent 66%),
+            radial-gradient(42% 50% at 8% 86%, var(--g4), transparent 66%);
+          animation:ncxDrift 26s ease-in-out infinite alternate;will-change:transform}
+        @keyframes ncxDrift{
+          0%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}
+          50%{transform:translate3d(5%,-4%,0) scale(1.16) rotate(4deg)}
+          100%{transform:translate3d(-4%,5%,0) scale(1.06) rotate(-3deg)}
+        }
+        @media(prefers-reduced-motion:reduce){.ncx-cust__hero::before{animation:none}}
+        .ncx-cust__hero .inner{position:relative;z-index:1;padding-block:calc(64px + clamp(44px,6vw,76px)) 0;
           --crumb-top:calc(28px - clamp(44px,6vw,76px))}
         .ncx-cust .ncx-crumbs{font-family:var(--font-label),monospace;font-weight:400;margin-bottom:32px}
         .ncx-cust .ncx-crumbs__current{font-weight:400}
@@ -185,7 +199,7 @@ export default async function CustomerPage({ params }: Args) {
            a fixed width, so a Results band can widen by exactly that column and
            the gap (--story-shift) to reach the page container. */
         .ncx-cust__story{padding:var(--sec-lg) 0;scroll-margin-top:var(--ncx-nav-offset)}
-        .ncx-cust__storygrid{--toc-w:330px;--story-gap:clamp(40px,4vw,60px);
+        .ncx-cust__storygrid{--toc-w:210px;--story-gap:clamp(40px,4vw,64px);
           --story-shift:calc(var(--toc-w) + var(--story-gap));display:grid;
           grid-template-columns:var(--toc-w) minmax(0,1fr);gap:var(--story-gap);align-items:start}
         .ncx-cust__storygrid.is-single{--story-shift:0px;grid-template-columns:minmax(0,1fr)}
@@ -215,15 +229,15 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__article .lexical-table-cell-header-2{font-weight:600}
         .ncx-cust__article .lexical-table-cell p{margin:0}
         .ncx-cust__toc{position:sticky;top:calc(var(--ncx-nav-offset) + 40px)}
-        .ncx-cust__toc p{margin:0 0 20px;font-family:var(--font-label),monospace;font-size:13px;font-weight:400;
+        .ncx-cust__toc p{margin:0 0 12px;font-family:var(--font-label),monospace;font-size:12px;font-weight:400;
           line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--ncx-muted)}
         .ncx-cust__toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--ncx-rule)}
-        .ncx-cust__toc a{display:block;padding:8px 0 8px 20px;margin-left:-1px;border-left:1px solid transparent;
-          font-size:16px;line-height:1.4;color:var(--ncx-muted);text-decoration:none}
+        .ncx-cust__toc a{display:block;padding:6px 0 6px 14px;margin-left:-1px;border-left:1px solid transparent;
+          font-size:14px;line-height:1.4;color:var(--ncx-muted);text-decoration:none}
         .ncx-cust__toc a:hover{color:var(--ncx-ink);border-left-color:var(--ncx-hover-line)}
         /* The mark is 3px and sits over the rail, so the label does not move. */
         .ncx-cust__toc a.on{color:var(--ncx-crimson-ink);font-weight:600;
-          border-left:3px solid var(--ncx-crimson);margin-left:-2px;padding-left:19px}
+          border-left:3px solid var(--ncx-crimson);margin-left:-2px;padding-left:13px}
         .ncx-cust__toc a:focus-visible,
         .ncx-cust__toc-mobile a:focus-visible{outline:2px solid var(--ncx-focus);outline-offset:2px}
 
