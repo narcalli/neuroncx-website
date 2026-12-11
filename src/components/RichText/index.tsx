@@ -17,14 +17,28 @@ import type {
   BannerBlock as BannerBlockProps,
   CallToActionBlock as CTABlockProps,
   MediaBlock as MediaBlockProps,
+  StoryQuoteBlock as StoryQuoteProps,
+  StoryResultsBlock as StoryResultsProps,
+  StorySectionBlock as StorySectionProps,
 } from '@/payload-types'
 import { BannerBlock } from '@/blocks/Banner/Component'
+import { StoryQuoteBlock } from '@/blocks/StoryQuote/Component'
+import { StoryResultsBlock } from '@/blocks/StoryResults/Component'
+import { StorySectionBlock } from '@/blocks/StorySection/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { cn } from '@/utilities/ui'
 
 type NodeTypes =
   | DefaultNodeTypes
-  | SerializedBlockNode<CTABlockProps | MediaBlockProps | BannerBlockProps | CodeBlockProps>
+  | SerializedBlockNode<
+      | CTABlockProps
+      | MediaBlockProps
+      | BannerBlockProps
+      | CodeBlockProps
+      | StorySectionProps
+      | StoryQuoteProps
+      | StoryResultsProps
+    >
 
 // The linked entry arrives populated only when it exists and visitors may
 // read it. A deleted, unpublished or hidden target comes back as a bare id,
@@ -70,6 +84,12 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     ),
     code: ({ node }) => <CodeBlock className="col-start-2" {...node.fields} />,
     cta: ({ node }) => <CallToActionBlock {...node.fields} />,
+    // Customer story blocks. The anchor is added by utilities/storyArticle.ts.
+    storySection: ({ node }) => (
+      <StorySectionBlock {...node.fields} anchorId={(node as { anchorId?: string }).anchorId} />
+    ),
+    storyQuote: ({ node }) => <StoryQuoteBlock {...node.fields} />,
+    storyResults: ({ node }) => <StoryResultsBlock {...node.fields} />,
   },
 })
 

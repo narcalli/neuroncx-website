@@ -22,6 +22,7 @@ import { pickMedia, type MediaValue } from '@/utilities/media'
 import { Reveal } from '@/motion/Reveal'
 import { SplitHeading } from '@/motion/SplitHeading'
 import { Toc } from './Toc'
+import { prepareStory } from '@/utilities/storyArticle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { previewedVersionOf } from '@/utilities/versionPreview'
 import { robotsFor } from '@/utilities/searchVisibility'
@@ -181,6 +182,11 @@ export default async function CustomerPage({ params }: Args) {
     .slice(Math.min(between, quotes.length))
     .forEach((quote) => flow.push({ kind: 'quote', quote }))
 
+  // The story as one article. It replaces the old story fields and the
+  // results band only once it has body text; headings alone do not count.
+  const article = prepareStory(c.story, ['story', 'what-they-use'])
+  const useArticle = Boolean(article.hasBody && article.story)
+
   return (
     <article className="ncx-cust">
       <style>{`
@@ -252,6 +258,25 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__storygrid{display:grid;grid-template-columns:minmax(200px,330px) minmax(0,1fr);gap:clamp(40px,4vw,60px);align-items:start}
         .ncx-cust__storygrid.is-single{grid-template-columns:minmax(0,1fr)}
         .ncx-cust__flow{max-width:760px}
+
+        /* The story as one article. The contents column is a fixed width here,
+           so a Results band can widen by exactly that column and the gap
+           (--story-shift) to reach the page container. */
+        .ncx-cust__storygrid--article{--toc-w:330px;--story-gap:clamp(40px,4vw,60px);
+          --story-shift:calc(var(--toc-w) + var(--story-gap));
+          grid-template-columns:var(--toc-w) minmax(0,1fr);gap:var(--story-gap)}
+        .ncx-cust__storygrid--article.is-single{--story-shift:0px;grid-template-columns:minmax(0,1fr)}
+        .ncx-cust__flow--article{max-width:none}
+        .ncx-cust__article > *{max-width:760px}
+        .ncx-cust__article > :first-child{margin-top:0}
+        .ncx-cust__article > .ncx-story-results{max-width:none;width:calc(100% + var(--story-shift));
+          margin-left:calc(-1 * var(--story-shift))}
+        .ncx-cust__article [id]{scroll-margin-top:calc(var(--ncx-nav-offset) + 40px)}
+        .ncx-cust__article h2{font-family:var(--font-display),Arial,sans-serif;font-weight:700;
+          font-size:clamp(30px,3.4vw,44px);line-height:1.15;letter-spacing:-.02em;color:var(--ncx-ink);margin:var(--sec) 0 24px}
+        .ncx-cust__article > .ncx-story-section{margin-top:var(--sec)}
+        .ncx-cust__article > .ncx-story-section:first-child{margin-top:0}
+        .ncx-cust__article h3{font-family:var(--font-display),Arial,sans-serif;color:var(--ncx-ink)}
         .ncx-cust__toc{position:sticky;top:calc(var(--ncx-nav-offset) + 40px)}
         .ncx-cust__toc p{margin:0 0 20px;font-family:var(--font-label),monospace;font-size:13px;font-weight:400;
           line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--ncx-muted)}
@@ -312,6 +337,7 @@ export default async function CustomerPage({ params }: Args) {
           .ncx-cust__facts{grid-template-columns:repeat(3,minmax(0,1fr))}
           .ncx-cust__metrics{grid-template-columns:repeat(var(--cols-tablet),minmax(0,1fr))}
           .ncx-cust__storygrid{grid-template-columns:minmax(0,1fr);gap:28px}
+          .ncx-cust__storygrid--article{--story-shift:0px}
           .ncx-cust__toc{display:none}
           .ncx-cust__toc-mobile{display:block}
           .ncx-cust__story{padding:var(--sec) 0}
@@ -343,7 +369,7 @@ export default async function CustomerPage({ params }: Args) {
                   Book a demo
                   <ArrowRight size={18} aria-hidden="true" />
                 </Link>
-                {flow.length ? (
+                {useArticle || flow.length ? (
                   <a className="read" href="#story">
                     Read the story
                   </a>
@@ -380,7 +406,7 @@ export default async function CustomerPage({ params }: Args) {
         </div>
       </header>
 
-      {results.length ? (
+      {!useArticle && results.length ? (
         <section
           className="ncx-cust__results"
           aria-label="Results"
@@ -431,7 +457,18 @@ export default async function CustomerPage({ params }: Args) {
         </section>
       ) : null}
 
-      {flow.length ? (
+      {useArticle && article.story ? (
+        <section className="ncx-cust__story" id="story">
+          <div
+            className={`ncx-cust__storygrid ncx-cust__storygrid--article ncx-container${article.outline.length > 1 ? '' : ' is-single'}`}
+          >
+            {article.outline.length > 1 ? <Toc items={article.outline} /> : null}
+            <div className="ncx-cust__flow ncx-cust__flow--article">
+              <RichText data={article.story} enableGutter={false} className="ncx-cust__article" />
+            </div>
+          </div>
+        </section>
+      ) : flow.length ? (
         <section className="ncx-cust__story" id="story">
           <div
             className={`ncx-cust__storygrid ncx-container${parts.length > 1 ? '' : ' is-single'}`}
