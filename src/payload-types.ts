@@ -2806,6 +2806,22 @@ export interface Customer {
   heroHeading?: string | null;
   heroSubheading?: string | null;
   /**
+   * The labelled facts under the hero, in this order. A number on its own is shown with commas (1200 shows as 1,200); a year is left as typed. A row with no value is not shown, and with none the strip is not shown.
+   */
+  facts?:
+    | {
+        /**
+         * Such as Beds.
+         */
+        label: string;
+        /**
+         * Such as 400, or 10 branches.
+         */
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote and image blocks anywhere. The page uses this once it has body text; until then it shows the fields below.
    */
   story?: {

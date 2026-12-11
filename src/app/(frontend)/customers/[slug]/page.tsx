@@ -100,6 +100,15 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   }
 }
 
+// A fact's value as shown: a number on its own gets its commas (1200 shows
+// as 1,200, Indian grouping as elsewhere on the page); a year, and any value
+// with words in it, stays as typed.
+const factValue = (value?: string | null): string => {
+  const v = value?.trim() || ''
+  if (!/^\d+(\.\d+)?$/.test(v) || /^(19|20)\d\d$/.test(v)) return v
+  return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(Number(v))
+}
+
 const populated = <T extends { id: string }>(
   list?: (string | T | null | undefined)[] | null,
 ): T[] => (list || []).filter((x): x is T => Boolean(x && typeof x === 'object'))
@@ -114,18 +123,12 @@ export default async function CustomerPage({ params }: Args) {
   const products = populated<Product>(c.products)
   const integrations = populated<Integration>(c.integrations)
   const photo = pickMedia(c.cardPhoto as MediaValue)
-  // "Customer since" is a year, typed in the CMS.
-  const since = typeof c.since === 'number' ? String(c.since) : null
 
-  // The facts strip under the hero; a fact with no value is left out.
-  const facts: { label: string; value: string }[] = [{ label: 'Customer', value: c.name }]
-  if (c.city) facts.push({ label: 'City', value: c.city })
-  if (typeof c.locations === 'number') {
-    const n = new Intl.NumberFormat('en-IN').format(c.locations)
-    facts.push({ label: 'Sites', value: c.locationsLabel ? `${n} ${c.locationsLabel}` : n })
-  }
-  if (since) facts.push({ label: 'Customer since', value: since })
-  if (products.length) facts.push({ label: 'Products', value: products.map((p) => p.name).join(' · ') })
+  // The facts strip under the hero, as typed in the CMS. A row with no value
+  // is left out, and with none the strip is not drawn.
+  const facts = (c.facts || [])
+    .map((f) => ({ id: f.id, label: f.label?.trim() || '', value: factValue(f.value) }))
+    .filter((f) => f.label && f.value)
 
   // The story, as one article. It is shown once it has body text: a story
   // with only its headings typed in is not.
@@ -337,17 +340,19 @@ export default async function CustomerPage({ params }: Args) {
             ) : null}
           </div>
 
-          <dl
-            className="ncx-cust__facts"
-            style={{ '--facts': facts.length } as React.CSSProperties}
-          >
-            {facts.map((f) => (
-              <div key={f.label}>
-                <dt className="mono">{f.label}</dt>
-                <dd>{f.value}</dd>
-              </div>
-            ))}
-          </dl>
+          {facts.length ? (
+            <dl
+              className="ncx-cust__facts"
+              style={{ '--facts': facts.length } as React.CSSProperties}
+            >
+              {facts.map((f, i) => (
+                <div key={f.id || i}>
+                  <dt className="mono">{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
       </header>
 
