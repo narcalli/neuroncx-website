@@ -2793,11 +2793,19 @@ export interface Customer {
    * Number of sites. Hidden when Show real name is off.
    */
   locations?: number | null;
+  /**
+   * The word after the number, such as branches, clinics or campuses. Empty shows the number alone.
+   */
+  locationsLabel?: string | null;
   since?: string | null;
   products?: (string | Product)[] | null;
   integrations?: (string | Integration)[] | null;
   heroHeading?: string | null;
   heroSubheading?: string | null;
+  /**
+   * The small label above The challenge, such as Context. The section number is added for you.
+   */
+  challengeEyebrow?: string | null;
   challenge?: {
     root: {
       type: string;
@@ -2813,6 +2821,10 @@ export interface Customer {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * The small label above What we set up, such as Solution.
+   */
+  approachEyebrow?: string | null;
   approach?: {
     root: {
       type: string;
@@ -2841,6 +2853,10 @@ export interface Customer {
   storySections?:
     | {
         product?: (string | null) | Product;
+        /**
+         * The small label above the heading. The section number is added for you. Empty uses the product name.
+         */
+        eyebrow?: string | null;
         heading?: string | null;
         body?: {
           root: {
@@ -15497,12 +15513,15 @@ export interface CustomersSelect<T extends boolean = true> {
   description?: T;
   city?: T;
   locations?: T;
+  locationsLabel?: T;
   since?: T;
   products?: T;
   integrations?: T;
   heroHeading?: T;
   heroSubheading?: T;
+  challengeEyebrow?: T;
   challenge?: T;
+  approachEyebrow?: T;
   approach?: T;
   results?:
     | T
@@ -15518,6 +15537,7 @@ export interface CustomersSelect<T extends boolean = true> {
     | T
     | {
         product?: T;
+        eyebrow?: T;
         heading?: T;
         body?: T;
         id?: T;

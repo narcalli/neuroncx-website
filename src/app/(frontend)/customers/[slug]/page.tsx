@@ -1,6 +1,7 @@
 import { siteUrlFor } from '@/utilities/siteDefaults'
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
 
@@ -121,7 +122,7 @@ const monthYear = (iso?: string | null) => {
     : d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' })
 }
 
-type Part = { id: string; title: string; eyebrow?: string; body: unknown }
+type Part = { id: string; title: string; eyebrow?: string | null; body: unknown }
 type Quote = NonNullable<Customer['quotes']>[number]
 
 export default async function CustomerPage({ params }: Args) {
@@ -133,31 +134,18 @@ export default async function CustomerPage({ params }: Args) {
   const sectors = populated<Sector>(c.sectors)
   const products = populated<Product>(c.products)
   const integrations = populated<Integration>(c.integrations)
-  const logo = pickMedia(c.image as MediaValue)
-  const logoHeight = Math.round(40 * ((c.logoScale ?? 100) / 100))
+  const photo = pickMedia(c.cardPhoto as MediaValue)
   const since = monthYear(c.since)
 
-  // Details card rows; a row with no value is left out.
-  const rows: { label: string; value: React.ReactNode }[] = []
-  if (c.city) rows.push({ label: 'City', value: c.city })
-  if (typeof c.locations === 'number')
-    rows.push({ label: 'Sites', value: new Intl.NumberFormat('en-IN').format(c.locations) })
-  if (since) rows.push({ label: 'Customer since', value: since })
-  if (products.length) {
-    rows.push({
-      label: 'Products',
-      value: (
-        <span className="pills">
-          {products.map((p) => (
-            <span key={p.id} className="tag">
-              {p.name}
-            </span>
-          ))}
-        </span>
-      ),
-    })
+  // The facts strip under the hero; a fact with no value is left out.
+  const facts: { label: string; value: string }[] = [{ label: 'Customer', value: c.name }]
+  if (c.city) facts.push({ label: 'City', value: c.city })
+  if (typeof c.locations === 'number') {
+    const n = new Intl.NumberFormat('en-IN').format(c.locations)
+    facts.push({ label: 'Sites', value: c.locationsLabel ? `${n} ${c.locationsLabel}` : n })
   }
-  const hasCard = Boolean(logo || rows.length)
+  if (since) facts.push({ label: 'Customer since', value: since })
+  if (products.length) facts.push({ label: 'Products', value: products.map((p) => p.name).join(' · ') })
 
   // Results, with each source numbered once and listed under the band. When
   // every result shares one source, the line just names it.
@@ -170,22 +158,26 @@ export default async function CustomerPage({ params }: Args) {
     !oneSource && r.source?.trim() ? sources.indexOf(r.source.trim()) + 1 : null
 
   // Story sections, in order, with unique anchors for "On this page". The
-  // "What they use" heading further down already has its own id.
+  // story itself and "What they use" already have their own ids.
   const parts: Part[] = []
-  const used = new Set<string>(['what-they-use'])
-  const addPart = (title: string, body: unknown, eyebrow?: string) => {
+  const used = new Set<string>(['story', 'what-they-use'])
+  const addPart = (title: string, body: unknown, eyebrow?: string | null) => {
     let id = slugify(title)
     for (let n = 2; used.has(id); n++) id = `${slugify(title)}-${n}`
     used.add(id)
     parts.push({ id, title, body, eyebrow })
   }
-  if (hasText(c.challenge)) addPart('The challenge', c.challenge)
-  if (hasText(c.approach)) addPart('What we set up', c.approach)
+  if (hasText(c.challenge)) addPart('The challenge', c.challenge, c.challengeEyebrow)
+  if (hasText(c.approach)) addPart('What we set up', c.approach, c.approachEyebrow)
   for (const s of c.storySections || []) {
     if (!s || (!s.heading && !hasText(s.body))) continue
     const product = s.product && typeof s.product === 'object' ? (s.product as Product) : null
-    addPart(s.heading || product?.name || 'More detail', s.body, product?.name)
+    // An empty eyebrow falls back to the section's product name, unless that
+    // name is already standing in for a missing heading.
+    addPart(s.heading || product?.name || 'More detail', s.body, s.eyebrow || (s.heading ? product?.name : null))
   }
+  // "01 · Context": the number is the section's place in the story; the word is the editor's.
+  const partNumber = new Map(parts.map((p, i) => [p.id, String(i + 1).padStart(2, '0')]))
   // Quotes sit between sections; any left over follow the last one.
   const quotes = (c.quotes || []).filter((q): q is Quote => Boolean(q && q.quote && q.person))
   const between = Math.max(0, parts.length - 1)
@@ -205,93 +197,80 @@ export default async function CustomerPage({ params }: Args) {
            so the rhythm is one decision rather than six separate numbers. */
         .ncx-cust{font-family:var(--font-body),Arial,sans-serif;color:var(--ncx-body);
           --sec:clamp(56px,7vw,80px);--sec-lg:clamp(72px,9vw,112px)}
+        /* Small capitals in the mono face: breadcrumb, eyebrows, labels, meta lines. */
+        .ncx-cust .mono{font-family:var(--font-label),monospace;font-weight:400;
+          font-size:13px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase}
 
-        /* Hero: the same stage, breadcrumb pill and spacing as the Stat Hero
-           on /integrations. */
-        .ncx-cust__hero{position:relative;overflow:hidden;isolation:isolate;
-          background:var(--wash);padding:0 0 var(--sec)}
-        .ncx-cust__hero::before{content:"";position:absolute;inset:-35%;z-index:0;
-          background:
-            radial-gradient(38% 46% at 18% 28%, var(--g1), transparent 66%),
-            radial-gradient(44% 52% at 78% 16%, var(--g2), transparent 66%),
-            radial-gradient(46% 54% at 62% 88%, var(--g3), transparent 66%),
-            radial-gradient(42% 50% at 8% 86%, var(--g4), transparent 66%);
-          animation:ncxDrift 26s ease-in-out infinite alternate;will-change:transform}
-        @keyframes ncxDrift{
-          0%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}
-          50%{transform:translate3d(5%,-4%,0) scale(1.16) rotate(4deg)}
-          100%{transform:translate3d(-4%,5%,0) scale(1.06) rotate(-3deg)}
-        }
-        @media(prefers-reduced-motion:reduce){.ncx-cust__hero::before{animation:none}}
-        .ncx-cust__hero .inner{position:relative;z-index:1;padding-block:calc(64px + clamp(44px,6vw,76px)) 0;
+        /* Hero */
+        .ncx-cust__hero{background:var(--ncx-paper);padding:0 0 40px}
+        .ncx-cust__hero .inner{padding-block:calc(64px + clamp(44px,6vw,76px)) 0;
           --crumb-top:calc(28px - clamp(44px,6vw,76px))}
-        .ncx-cust__grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:56px;align-items:start}
+        .ncx-cust .ncx-crumbs{font-family:var(--font-label),monospace;font-weight:400;margin-bottom:32px}
+        .ncx-cust .ncx-crumbs__current{font-weight:400}
+        .ncx-cust__grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center}
         .ncx-cust__grid.is-single{grid-template-columns:minmax(0,1fr)}
-        /* With no card beside it the heading has the whole row, which is far
+        /* With no photo beside it the heading has the whole row, which is far
            too long a line to read. Hold it to the measure it has with one. */
         .ncx-cust__grid.is-single h1{max-width:min(100%,20ch)}
-        .ncx-cust .sectors{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
-        .ncx-cust .sector{font-size:12px;font-weight:500;color:var(--ncx-ink);background:var(--ncx-white);
-          border:1px solid var(--ncx-rule);border-radius:999px;padding:5px 12px}
-        .ncx-cust h1{font-family:var(--font-display),Arial,sans-serif;font-weight:600;
-          font-size:clamp(32px,4.6vw,56px);line-height:1.1;letter-spacing:-.021em;
+        .ncx-cust__eyebrow-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 24px}
+        .ncx-cust__sector{color:var(--ncx-teal-ink);background:var(--ncx-teal-tint);padding:5px 10px;border-radius:2px}
+        .ncx-cust__who{color:var(--ncx-muted)}
+        .ncx-cust h1{font-family:var(--font-display),Arial,sans-serif;font-weight:700;
+          font-size:clamp(36px,5vw,64px);line-height:1.1;letter-spacing:-.025em;
           margin:0;max-width:var(--ncx-heading-max);text-wrap:balance;color:var(--ncx-ink)}
-        .ncx-cust .sub{margin:24px 0 0;max-width:52ch;font-size:18px;line-height:1.56;color:var(--ncx-muted)}
-        .ncx-cust .cta{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap}
-        .ncx-cust .btn{font-family:var(--font-display),Arial,sans-serif;font-size:15px;font-weight:500;
-          padding:13px 24px;border-radius:8px;text-decoration:none;display:inline-block;
+        .ncx-cust .sub{margin:28px 0 0;max-width:52ch;font-size:clamp(17px,1.5vw,20px);line-height:1.6;color:var(--ncx-muted)}
+        .ncx-cust .cta{margin-top:40px;display:flex;align-items:center;gap:12px 32px;flex-wrap:wrap}
+        .ncx-cust .btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-display),Arial,sans-serif;
+          font-size:16px;font-weight:600;padding:18px 28px;border-radius:6px;text-decoration:none;
           background:var(--ncx-crimson);color:var(--ncx-on-navy);transition:background .18s ease}
         .ncx-cust .btn:hover{background:var(--ncx-crimson-hover)}
+        .ncx-cust .btn svg{transition:transform .18s ease}
+        .ncx-cust .btn:hover svg{transform:translateX(3px)}
+        .ncx-cust .read{font-family:var(--font-display),Arial,sans-serif;font-size:16px;font-weight:600;
+          color:var(--ncx-ink);text-decoration:none}
+        .ncx-cust .read:hover{text-decoration:underline;text-underline-offset:4px}
         .ncx-cust .btn:focus-visible,.ncx-cust a:focus-visible{outline:2px solid var(--ncx-focus);outline-offset:3px}
+        .ncx-cust__photo{margin:0;aspect-ratio:3/2;border-radius:var(--ncx-r-card);overflow:hidden;background:var(--ncx-rule-soft)}
+        .ncx-cust__photo img{width:100%;height:100%;object-fit:cover;display:block}
 
-        /* Details card */
-        .ncx-cust__card{background:var(--ncx-white);border:1px solid var(--ncx-rule);border-radius:var(--ncx-r-card);
-          box-shadow:var(--ncx-shadow);padding:24px 26px}
-        .ncx-cust__logo{display:flex;align-items:center;min-height:40px;padding-bottom:20px;margin-bottom:4px;
-          border-bottom:1px solid var(--ncx-rule-soft)}
-        .ncx-cust__logo img{width:auto;max-width:100%;object-fit:contain}
-        .ncx-cust__rows{margin:0}
-        .ncx-cust__row{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr);gap:16px;
-          padding:13px 0;border-bottom:1px solid var(--ncx-rule-soft)}
-        .ncx-cust__row:last-child{border-bottom:0;padding-bottom:0}
-        .ncx-cust__row dt{font-size:12px;color:var(--ncx-muted)}
-        .ncx-cust__row dd{margin:0;font-size:16px;color:var(--ncx-ink);font-weight:500}
-        .ncx-cust .pills{display:flex;flex-wrap:wrap;gap:6px}
-        .ncx-cust .tag{padding:3px 10px;border-radius:999px;background:var(--ncx-cloud);
-          border:1px solid var(--ncx-rule-soft);font-size:12px;font-weight:500;color:var(--ncx-ink)}
+        /* Facts strip */
+        .ncx-cust__facts{margin:40px 0 0;padding-top:32px;border-top:1px solid var(--ncx-rule);display:grid;
+          grid-template-columns:repeat(var(--facts),minmax(0,1fr));gap:24px 32px}
+        .ncx-cust__facts dt{color:var(--ncx-muted)}
+        .ncx-cust__facts dd{margin:10px 0 0;font-size:clamp(16px,1.3vw,19px);line-height:1.35;font-weight:600;color:var(--ncx-ink)}
 
         /* Results */
-        .ncx-cust__results{background:var(--ncx-white);border-block:1px solid var(--ncx-rule);padding:var(--sec) 0}
+        .ncx-cust__results{background:var(--wash);padding:var(--sec-lg) 0}
         .ncx-cust__metrics{list-style:none;margin:0;padding:0;display:grid;
-          grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:32px}
-        /* One hairline per gutter. There are exactly as many columns here as
-           there are results, so every item but the first starts one. */
-        .ncx-cust__metrics > li + li{border-left:1px solid var(--ncx-rule-soft);padding-left:32px}
-        /* The mono face, at its own size rather than as a shrunken headline.
-           A value is often a short phrase and not a figure, and words set at
-           the old 46px display weight read as a slogan. */
-        .ncx-cust__value{font-family:var(--font-label),monospace;font-weight:600;
-          font-size:28px;line-height:1.21;letter-spacing:-.018em;color:var(--ncx-ink)}
-        .ncx-cust__metric{margin:12px 0 0;font-size:15px;color:var(--ncx-ink)}
-        .ncx-cust__metric sup,.ncx-cust__sources sup{font-size:11px;color:var(--ncx-muted);margin-left:2px}
-        .ncx-cust__meta{margin:6px 0 0;font-size:13px;color:var(--ncx-muted)}
-        .ncx-cust__sources{margin:32px 0 0;padding-top:16px;border-top:1px solid var(--ncx-rule-soft);
-          font-size:12px;color:var(--ncx-faint);display:flex;flex-wrap:wrap;gap:4px 18px}
+          grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:40px}
+        /* The rule over each result: crimson, then teal, then grey. */
+        .ncx-cust__metrics > li{border-top:2px solid var(--ncx-rule-strong);padding-top:28px}
+        .ncx-cust__metrics > li:nth-child(1){border-top-color:var(--ncx-crimson)}
+        .ncx-cust__metrics > li:nth-child(2){border-top-color:var(--ncx-teal)}
+        .ncx-cust__value{font-family:var(--font-display),Arial,sans-serif;font-weight:700;
+          font-size:clamp(36px,4vw,52px);line-height:1.08;letter-spacing:-.025em;color:var(--ncx-ink)}
+        .ncx-cust__metric{margin:20px 0 0;font-size:18px;line-height:1.5;color:var(--ncx-ink)}
+        .ncx-cust__metric sup,.ncx-cust__sources sup{font-size:12px;color:var(--ncx-crimson-ink);margin-left:2px}
+        /* Mono, but in sentence case: these are phrases, not labels. */
+        .ncx-cust .ncx-cust__meta{margin:14px 0 0;color:var(--ncx-muted);text-transform:none;letter-spacing:.04em}
+        .ncx-cust .ncx-cust__sources{margin:48px 0 0;color:var(--ncx-muted);text-transform:none;letter-spacing:.04em;
+          display:flex;flex-wrap:wrap;gap:4px 18px}
 
         /* Story */
-        .ncx-cust__story{padding:var(--sec-lg) 0}
-        .ncx-cust__storygrid{display:grid;grid-template-columns:200px minmax(0,52ch);gap:64px;align-items:start}
-        .ncx-cust__storygrid.is-single{grid-template-columns:minmax(0,52ch)}
+        .ncx-cust__story{padding:var(--sec-lg) 0;scroll-margin-top:var(--ncx-nav-offset)}
+        .ncx-cust__storygrid{display:grid;grid-template-columns:minmax(200px,330px) minmax(0,1fr);gap:clamp(40px,4vw,60px);align-items:start}
+        .ncx-cust__storygrid.is-single{grid-template-columns:minmax(0,1fr)}
+        .ncx-cust__flow{max-width:760px}
         .ncx-cust__toc{position:sticky;top:calc(var(--ncx-nav-offset) + 40px)}
-        .ncx-cust__toc p{margin:0 0 12px;font-size:12px;font-weight:500;line-height:1.33;letter-spacing:.033em;
-          text-transform:uppercase;color:var(--ncx-muted)}
+        .ncx-cust__toc p{margin:0 0 20px;font-family:var(--font-label),monospace;font-size:13px;font-weight:400;
+          line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--ncx-muted)}
         .ncx-cust__toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--ncx-rule)}
-        .ncx-cust__toc a{display:block;padding:6px 0 6px 14px;margin-left:-1px;border-left:1px solid transparent;
-          font-size:14px;line-height:1.4;color:var(--ncx-muted);text-decoration:none}
+        .ncx-cust__toc a{display:block;padding:8px 0 8px 20px;margin-left:-1px;border-left:1px solid transparent;
+          font-size:16px;line-height:1.4;color:var(--ncx-muted);text-decoration:none}
         .ncx-cust__toc a:hover{color:var(--ncx-ink);border-left-color:var(--ncx-hover-line)}
-        /* The mark is 2px and sits over the rail, so the label does not move. */
+        /* The mark is 3px and sits over the rail, so the label does not move. */
         .ncx-cust__toc a.on{color:var(--ncx-crimson-ink);font-weight:600;
-          border-left:2px solid var(--ncx-crimson);margin-left:-2px;padding-left:13px}
+          border-left:3px solid var(--ncx-crimson);margin-left:-2px;padding-left:19px}
         .ncx-cust__toc a:focus-visible,
         .ncx-cust__toc-mobile a:focus-visible{outline:2px solid var(--ncx-focus);outline-offset:2px}
 
@@ -306,10 +285,10 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__toc-mobile a.on{color:var(--ncx-crimson-ink);font-weight:600}
         .ncx-cust__part{scroll-margin-top:calc(var(--ncx-nav-offset) + 40px)}
         .ncx-cust__part + .ncx-cust__part{margin-top:var(--sec)}
-        .ncx-cust__part h2{font-family:var(--font-display),Arial,sans-serif;font-weight:600;font-size:24px;
-          line-height:1.25;letter-spacing:-.013em;color:var(--ncx-ink);margin:0 0 16px}
-        .ncx-cust__eyebrow{margin:0 0 8px;font-size:12px;font-weight:500;line-height:1.33;letter-spacing:.033em;
-          text-transform:uppercase;color:var(--ncx-crimson-ink)}
+        .ncx-cust__part h2{font-family:var(--font-display),Arial,sans-serif;font-weight:700;
+          font-size:clamp(30px,3.4vw,44px);line-height:1.15;letter-spacing:-.02em;color:var(--ncx-ink);margin:0 0 24px}
+        .ncx-cust__eyebrow{margin:0 0 18px;color:var(--ncx-crimson-ink)}
+        .ncx-cust__part .payload-richtext{max-width:65ch}
         .ncx-cust__part .payload-richtext h3{font-family:var(--font-display),Arial,sans-serif}
         .ncx-cust__pull{margin:48px 0;padding:2px 0 2px 24px;border-left:2px solid var(--ncx-crimson)}
         .ncx-cust__pull blockquote{margin:0}
@@ -339,75 +318,74 @@ export default async function CustomerPage({ params }: Args) {
 
         @media(max-width:960px){
           .ncx-cust__grid{grid-template-columns:minmax(0,1fr);gap:36px}
+          .ncx-cust__facts{grid-template-columns:repeat(3,minmax(0,1fr))}
           .ncx-cust__metrics{grid-template-columns:repeat(var(--cols-tablet),minmax(0,1fr))}
-          .ncx-cust__storygrid{grid-template-columns:minmax(0,52ch);gap:28px}
+          .ncx-cust__storygrid{grid-template-columns:minmax(0,1fr);gap:28px}
           .ncx-cust__toc{display:none}
           .ncx-cust__toc-mobile{display:block}
-          /* Two columns, so the rule falls between a pair and never at a row start. */
-          .ncx-cust__metrics > li + li{border-left:0;padding-left:0}
-          .ncx-cust__metrics > li:nth-child(even){border-left:1px solid var(--ncx-rule-soft);padding-left:32px}
           .ncx-cust__story{padding:var(--sec) 0}
         }
         @media(max-width:600px){
-          .ncx-cust__metrics{grid-template-columns:minmax(0,1fr);gap:24px}
-          .ncx-cust__metrics > li:nth-child(even){border-left:0;padding-left:0}
-          .ncx-cust__row{grid-template-columns:minmax(0,1fr);gap:4px}
-          .ncx-cust__card{padding:20px}
+          .ncx-cust__facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+          .ncx-cust__metrics{grid-template-columns:minmax(0,1fr);gap:32px}
         }
       `}</style>
 
-      <header className="ncx-cust__hero" data-loop>
+      <header className="ncx-cust__hero">
         <div className="inner ncx-container">
           <Breadcrumbs items={buildTrail({ customer: c })} />
 
-          <div className={`ncx-cust__grid${hasCard ? '' : ' is-single'}`}>
+          <div className={`ncx-cust__grid${photo ? '' : ' is-single'}`}>
             <div>
-              {sectors.length ? (
-                <ul className="sectors" aria-label="Sector">
-                  {sectors.map((s) => (
-                    <li key={s.id} className="sector">
-                      {s.name}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+              <p className="ncx-cust__eyebrow-row">
+                {sectors.map((s) => (
+                  <span key={s.id} className="ncx-cust__sector mono">
+                    {s.name}
+                  </span>
+                ))}
+                <span className="ncx-cust__who mono">{c.name}</span>
+              </p>
               <h1>{c.heroHeading}</h1>
               {c.heroSubheading ? <p className="sub">{c.heroSubheading}</p> : null}
               <div className="cta">
                 <Link className="btn" href="/contact">
                   Book a demo
+                  <ArrowRight size={18} aria-hidden="true" />
                 </Link>
+                {flow.length ? (
+                  <a className="read" href="#story">
+                    Read the story
+                  </a>
+                ) : null}
               </div>
             </div>
 
-            {hasCard ? (
-              <aside className="ncx-cust__card" aria-label={`About ${c.name}`}>
-                {logo ? (
-                  <div className="ncx-cust__logo">
-                    <Image
-                      src={logo.src}
-                      alt={c.name}
-                      width={logo.width || 400}
-                      height={logo.height || 200}
-                      style={{ height: logoHeight }}
-                      sizes="320px"
-                      unoptimized={logo.unoptimized}
-                    />
-                  </div>
-                ) : null}
-                {rows.length ? (
-                  <dl className="ncx-cust__rows">
-                    {rows.map((r) => (
-                      <div className="ncx-cust__row" key={r.label}>
-                        <dt>{r.label}</dt>
-                        <dd>{r.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : null}
-              </aside>
+            {photo ? (
+              <figure className="ncx-cust__photo">
+                <Image
+                  src={photo.src}
+                  alt={c.cardPhotoAlt || ''}
+                  width={photo.width || 1200}
+                  height={photo.height || 800}
+                  sizes="(max-width: 960px) 100vw, 45vw"
+                  priority
+                  unoptimized={photo.unoptimized}
+                />
+              </figure>
             ) : null}
           </div>
+
+          <dl
+            className="ncx-cust__facts"
+            style={{ '--facts': facts.length } as React.CSSProperties}
+          >
+            {facts.map((f) => (
+              <div key={f.label}>
+                <dt className="mono">{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </header>
 
@@ -434,8 +412,8 @@ export default async function CustomerPage({ params }: Args) {
                       {n ? <sup>{n}</sup> : null}
                     </p>
                     {r.baseline || r.period ? (
-                      <p className="ncx-cust__meta">
-                        {[r.baseline ? `Baseline ${r.baseline}` : null, r.period]
+                      <p className="ncx-cust__meta mono">
+                        {[r.baseline ? `Baseline: ${r.baseline}` : null, r.period]
                           .filter(Boolean)
                           .join(' · ')}
                       </p>
@@ -446,7 +424,7 @@ export default async function CustomerPage({ params }: Args) {
             </Reveal>
             {/* On the band itself, next to the superscripts it explains. */}
             {sources.length ? (
-              <p className="ncx-cust__sources">
+              <p className="ncx-cust__sources mono">
                 {oneSource ? (
                   <span>Source: {sources[0]}</span>
                 ) : (
@@ -463,20 +441,19 @@ export default async function CustomerPage({ params }: Args) {
       ) : null}
 
       {flow.length ? (
-        <section className="ncx-cust__story">
+        <section className="ncx-cust__story" id="story">
           <div
             className={`ncx-cust__storygrid ncx-container${parts.length > 1 ? '' : ' is-single'}`}
           >
             {parts.length > 1 ? <Toc items={parts.map(({ id, title }) => ({ id, title }))} /> : null}
-            <div>
+            <div className="ncx-cust__flow">
               {flow.map((item, i) =>
                 item.kind === 'part' ? (
                   <section className="ncx-cust__part" id={item.part.id} key={item.part.id}>
-                    {item.part.eyebrow && item.part.eyebrow !== item.part.title ? (
-                      <Reveal as="p" from="left" className="ncx-cust__eyebrow">
-                        {item.part.eyebrow}
-                      </Reveal>
-                    ) : null}
+                    <Reveal as="p" from="left" className="ncx-cust__eyebrow mono">
+                      {partNumber.get(item.part.id)}
+                      {item.part.eyebrow ? ` · ${item.part.eyebrow}` : null}
+                    </Reveal>
                     <SplitHeading as="h2">{item.part.title}</SplitHeading>
                     {hasText(item.part.body) ? (
                       <Reveal>
