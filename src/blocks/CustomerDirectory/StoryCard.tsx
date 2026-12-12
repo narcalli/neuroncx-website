@@ -13,8 +13,9 @@ import React from 'react'
  * to check it against.
  *
  * Every piece is optional, because a customer who is not named loses several
- * of them on the way out of the CMS. Without a photo the card draws one of
- * three brand gradients with the name on it, and without the challenge and
+ * of them on the way out of the CMS. Without a photo the card draws a brand
+ * gradient with the name on it (the customer's Card colour, or with Automatic
+ * one of three in turn), and without the challenge and
  * outcome pair it falls back to the customer's summary line.
  */
 
@@ -33,9 +34,31 @@ export type StoryCardItem = {
   fallback?: string | null
   /** Only for a customer with its own page. */
   href?: string | null
+  /** The placeholder's colour, picked on the customer (Card colour); auto takes one by position. */
+  art?: CardArt | null
+}
+
+export type CardArt = 'auto' | 'navy' | 'slate' | 'crimson' | 'teal' | 'navyTeal' | 'ocean' | 'wash' | 'crimsonNavy'
+
+const ART_CLASS: Record<Exclude<CardArt, 'auto'>, string> = {
+  navy: 'ncx-sc__photo--1',
+  slate: 'ncx-sc__photo--2',
+  crimson: 'ncx-sc__photo--3',
+  teal: 'ncx-sc__photo--teal',
+  navyTeal: 'ncx-sc__photo--navy-teal',
+  ocean: 'ncx-sc__photo--ocean',
+  wash: 'ncx-sc__photo--wash',
+  crimsonNavy: 'ncx-sc__photo--crimson-navy',
 }
 
 const PLACEHOLDERS = ['ncx-sc__photo--1', 'ncx-sc__photo--2', 'ncx-sc__photo--3']
+
+/**
+ * The placeholder class for a card with no photo: the colour picked on the
+ * customer, or with Automatic one of the first three in turn by position.
+ */
+export const cardArtClass = (art: CardArt | null | undefined, index: number): string =>
+  art && art !== 'auto' ? ART_CLASS[art] : PLACEHOLDERS[index % PLACEHOLDERS.length]
 
 export const StoryCard = ({
   item,
@@ -55,7 +78,7 @@ export const StoryCard = ({
 
   const inner = (
     <>
-      <div className={`ncx-sc__photo${photo ? '' : ' ' + PLACEHOLDERS[index % PLACEHOLDERS.length]}`}>
+      <div className={`ncx-sc__photo${photo ? '' : ' ' + cardArtClass(item.art, index)}`}>
         {photo ? (
           <Image
             src={photo.src}
@@ -124,6 +147,16 @@ export const storyCardCss = `
         .ncx-sc__photo--1{background:radial-gradient(ellipse at 22% 28%,rgba(255,255,255,0.20) 0%,transparent 50%),radial-gradient(ellipse at 80% 75%,rgba(198,40,40,0.40) 0%,transparent 55%),linear-gradient(135deg,var(--ncx-navy) 0%,var(--art-navy-2) 100%)}
         .ncx-sc__photo--2{background:radial-gradient(ellipse at 75% 25%,rgba(255,255,255,0.22) 0%,transparent 50%),radial-gradient(ellipse at 25% 80%,rgba(37,49,79,0.55) 0%,transparent 55%),linear-gradient(135deg,var(--art-slate-1) 0%,var(--art-slate-2) 100%)}
         .ncx-sc__photo--3{background:radial-gradient(ellipse at 25% 25%,rgba(255,255,255,0.18) 0%,transparent 50%),radial-gradient(ellipse at 78% 72%,rgba(26,32,53,0.55) 0%,transparent 55%),linear-gradient(135deg,var(--art-crimson-deep) 0%,var(--ncx-crimson) 100%)}
+        .ncx-sc__photo--teal{background:radial-gradient(ellipse at 25% 25%,rgba(255,255,255,0.18) 0%,transparent 50%),radial-gradient(ellipse at 78% 75%,rgba(79,178,187,0.45) 0%,transparent 55%),linear-gradient(135deg,var(--art-teal-deep) 0%,var(--ncx-teal) 100%)}
+        .ncx-sc__photo--navy-teal{background:radial-gradient(ellipse at 22% 28%,rgba(255,255,255,0.18) 0%,transparent 50%),radial-gradient(ellipse at 80% 75%,rgba(79,178,187,0.35) 0%,transparent 55%),linear-gradient(135deg,var(--ncx-navy) 0%,var(--ncx-teal) 100%)}
+        .ncx-sc__photo--ocean{background:radial-gradient(ellipse at 75% 25%,rgba(255,255,255,0.20) 0%,transparent 50%),radial-gradient(ellipse at 25% 80%,rgba(26,32,53,0.50) 0%,transparent 55%),linear-gradient(135deg,var(--ncx-navy) 0%,var(--art-ocean) 100%)}
+        .ncx-sc__photo--crimson-navy{background:radial-gradient(ellipse at 25% 25%,rgba(255,255,255,0.18) 0%,transparent 50%),linear-gradient(135deg,var(--ncx-crimson) 0%,var(--ncx-navy) 100%)}
+        /* The light one: the gradient hero's wash and blobs, with dark text. */
+        .ncx-sc__photo--wash{background:radial-gradient(38% 46% at 18% 28%,var(--g1),transparent 66%),radial-gradient(44% 52% at 78% 16%,var(--g2),transparent 66%),
+          radial-gradient(46% 54% at 62% 88%,var(--g3),transparent 66%),radial-gradient(42% 50% at 8% 86%,var(--g4),transparent 66%),var(--wash)}
+        .ncx-sc__photo--wash .ncx-sc__who{color:var(--ncx-ink)}
+        .ncx-sc__photo--wash .ncx-sc__dot{background:var(--ncx-ink)}
+        .ncx-sc__photo--wash .ncx-sc__dot span{background:var(--ncx-white)}
         .ncx-sc__lockup{display:flex;align-items:center;gap:10px;padding:0 18px}
         .ncx-sc__dot{width:26px;height:26px;border-radius:50%;background:var(--ncx-white);display:flex;
           align-items:center;justify-content:center;flex-shrink:0}

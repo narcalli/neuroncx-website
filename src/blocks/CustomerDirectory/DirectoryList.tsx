@@ -4,7 +4,8 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 
 import { CardMotion } from '@/components/cards/CardMotion'
-import { StoryCard } from './StoryCard'
+import { FeaturedCard, pickFeatured } from './FeaturedCard'
+import { StoryCard, type CardArt } from './StoryCard'
 import type { MotionSetting } from '@/motion/levels'
 
 export type DirectoryRow = {
@@ -21,12 +22,19 @@ export type DirectoryRow = {
   cardTitle?: string | null
   cardChallenge?: string | null
   cardOutcome?: string | null
+  /** The placeholder colour when there is no photo (Card colour on the customer). */
+  cardColour?: CardArt | null
+  /** For the featured card: Featured on the customer, its hero heading and its figures. */
+  featured?: boolean | null
+  heroHeading?: string | null
+  figures?: { value: string; label: string }[]
 }
 
 type Props = {
   rows: DirectoryRow[]
   showFilters: boolean
-  layout: 'list' | 'grid'
+  /** featured: the featured customer as a wide card (FeaturedCard.tsx) over the grid of the rest. */
+  layout: 'list' | 'grid' | 'featured'
   emptyStateText: string
   /** The labels on the card's two lines. Default to Challenge and Outcome. */
   challengeWord?: string
@@ -64,6 +72,44 @@ export const DirectoryList: React.FC<Props> = ({
   const sectors = Array.from(sectorMap, ([id, name]) => ({ id, name }))
 
   const visible = active === 'all' ? rows : rows.filter((r) => r.sectors.some((s) => s.id === active))
+  // In the featured layout, the featured customer among those shown (so a
+  // picked sector shows its own) is drawn wide, and the grid has the rest.
+  const featured = layout === 'featured' ? pickFeatured(visible) : null
+  const gridRows = featured ? visible.filter((r) => r !== featured) : visible
+
+  // The photo card: sector, headline, then the challenge and the outcome. A
+  // record with neither falls back to its summary line.
+  const grid = gridRows.length ? (
+    <ul
+      className="ncx-dir__cards"
+      style={columns ? ({ '--dir-cols': columns } as React.CSSProperties) : undefined}
+    >
+      {gridRows.map((r, i) => (
+        <li key={r.id}>
+          <CardMotion index={i} motion={motion} tilt={Boolean(r.href)}>
+            <StoryCard
+              item={{
+                id: r.id,
+                tag: r.sectors[0]?.name,
+                name: r.name,
+                title: r.cardTitle,
+                challenge: r.cardChallenge,
+                outcome: r.cardOutcome,
+                photo: r.photo,
+                photoAlt: r.photoAlt,
+                fallback: r.summary,
+                href: r.href,
+                art: r.cardColour,
+              }}
+              index={i}
+              challengeWord={challengeWord}
+              outcomeWord={outcomeWord}
+            />
+          </CardMotion>
+        </li>
+      ))}
+    </ul>
+  ) : null
 
   return (
     <>
@@ -93,37 +139,13 @@ export const DirectoryList: React.FC<Props> = ({
 
       {visible.length === 0 ? (
         <p className="ncx-dir__empty">{emptyStateText}</p>
+      ) : layout === 'featured' ? (
+        <>
+          {featured ? <FeaturedCard key={featured.id} row={featured} /> : null}
+          {grid}
+        </>
       ) : layout === 'grid' ? (
-        <ul
-          className="ncx-dir__cards"
-          style={columns ? ({ '--dir-cols': columns } as React.CSSProperties) : undefined}
-        >
-          {/* The photo card: sector, headline, then the challenge and the
-              outcome. A record with neither falls back to its summary line. */}
-          {visible.map((r, i) => (
-            <li key={r.id}>
-              <CardMotion index={i} motion={motion} tilt={Boolean(r.href)}>
-                <StoryCard
-                  item={{
-                    id: r.id,
-                    tag: r.sectors[0]?.name,
-                    name: r.name,
-                    title: r.cardTitle,
-                    challenge: r.cardChallenge,
-                    outcome: r.cardOutcome,
-                    photo: r.photo,
-                    photoAlt: r.photoAlt,
-                    fallback: r.summary,
-                    href: r.href,
-                  }}
-                  index={i}
-                  challengeWord={challengeWord}
-                  outcomeWord={outcomeWord}
-                />
-              </CardMotion>
-            </li>
-          ))}
-        </ul>
+        grid
       ) : (
         <ul className="ncx-dir__list">
           {visible.map((r) => (
