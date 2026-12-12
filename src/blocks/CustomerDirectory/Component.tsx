@@ -8,6 +8,8 @@ import type { DirectoryRow } from './DirectoryList'
 import { DirectoryList } from '@/components/lazyClient'
 import { caseArtVars } from '@/blocks/CaseStudyGrid/CaseCard'
 import { storyCardCss } from './StoryCard'
+import { featuredCardCss } from './FeaturedCard'
+import { figureValue } from '@/utilities/figures'
 import { directoryListCss } from './styles'
 import { pickMedia, type MediaValue } from '@/utilities/media'
 import { SplitHeading } from '@/motion/SplitHeading'
@@ -85,6 +87,14 @@ export const CustomerDirectoryBlock: React.FC<CustomerDirectoryProps> = async ({
     cardTitle: c.cardTitle,
     cardChallenge: c.cardChallenge,
     cardOutcome: c.cardOutcome,
+    cardColour: c.cardColour,
+    // For the featured card. The CMS drops the hero heading and the figures
+    // for a customer who is not named, so theirs falls back to the outcome.
+    featured: c.featured,
+    heroHeading: c.heroHeading,
+    figures: (c.facts || [])
+      .map((f) => ({ value: figureValue(f.value), label: f.label?.trim() || '' }))
+      .filter((f) => f.value && f.label),
   }))
 
   return (
@@ -97,7 +107,8 @@ export const CustomerDirectoryBlock: React.FC<CustomerDirectoryProps> = async ({
         .ncx-dir__heading{font-family:var(--font-display),Arial,sans-serif;font-weight:700;font-size:clamp(1.5rem,3vw,2rem);color:var(--ncx-ink);margin:0}
         .ncx-dir__intro{font-size:15px;line-height:1.6;color:var(--ncx-muted);margin:10px 0 0}
 ${directoryListCss}
-${storyCardCss}`}</style>
+${storyCardCss}
+${featuredCardCss}`}</style>
       <div className="ncx-dir__wrap ncx-container">
         {eyebrow || heading || intro ? (
           <header>
@@ -109,7 +120,7 @@ ${storyCardCss}`}</style>
         <DirectoryList
           rows={rows}
           showFilters={showFilters !== false}
-          layout={layout === 'grid' ? 'grid' : 'list'}
+          layout={layout === 'grid' || layout === 'featured' ? layout : 'list'}
           emptyStateText={emptyStateText || 'More stories coming soon.'}
           challengeWord={challengeLabel || 'Challenge'}
           outcomeWord={outcomeLabel || 'Outcome'}

@@ -18,7 +18,7 @@ import type { MotionSetting } from '@/motion/levels'
 
 /** Placeholder artwork ramps. Not UI colour: each needs a second tone to make a gradient. */
 export const caseArtVars =
-  '--art-navy-2:#2E3A63;--art-slate-1:#3E4A6B;--art-slate-2:#7F93AD;--art-crimson-deep:#7A1F1F;'
+  '--art-navy-2:#2E3A63;--art-slate-1:#3E4A6B;--art-slate-2:#7F93AD;--art-crimson-deep:#7A1F1F;--art-teal-deep:#0E4F56;--art-ocean:#4E70BA;'
 
 export type CaseCardItem = {
   id: string

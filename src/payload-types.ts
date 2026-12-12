@@ -2768,6 +2768,10 @@ export interface Customer {
   cardPhoto?: (string | null) | Media;
   cardPhotoAlt?: string | null;
   /**
+   * The gradient the card shows when there is no photo. Automatic takes navy, slate and crimson in turn by the card’s place, and navy on the featured card.
+   */
+  cardColour?: ('auto' | 'navy' | 'slate' | 'crimson' | 'teal' | 'navyTeal' | 'ocean' | 'wash' | 'crimsonNavy') | null;
+  /**
    * What changed, in a few words, such as: One record across every branch.
    */
   cardTitle?: string | null;
@@ -5463,7 +5467,10 @@ export interface CustomerDirectoryBlock {
   challengeLabel?: string | null;
   outcomeLabel?: string | null;
   showFilters?: boolean | null;
-  layout?: ('list' | 'grid') | null;
+  /**
+   * Featured and grid: the customer with Featured ticked as a wide card (photo, headline, figures), the rest as photo cards under it. Picking a sector filter shows that sector’s featured customer.
+   */
+  layout?: ('list' | 'grid' | 'featured') | null;
   emptyStateText?: string | null;
   /**
    * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.

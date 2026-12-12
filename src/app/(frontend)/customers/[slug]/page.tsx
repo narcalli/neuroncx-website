@@ -18,6 +18,7 @@ import {
   publicCustomers,
   sectorIds,
 } from '@/utilities/customers'
+import { figureValue } from '@/utilities/figures'
 import { pickMedia, type MediaValue } from '@/utilities/media'
 import { Reveal } from '@/motion/Reveal'
 import { SplitHeading } from '@/motion/SplitHeading'
@@ -100,15 +101,6 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   }
 }
 
-// A fact's value as shown: a number on its own gets its commas (1200 shows
-// as 1,200, Indian grouping as elsewhere on the page); a year, and any value
-// with words in it, stays as typed.
-const factValue = (value?: string | null): string => {
-  const v = value?.trim() || ''
-  if (!/^\d+(\.\d+)?$/.test(v) || /^(19|20)\d\d$/.test(v)) return v
-  return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(Number(v))
-}
-
 const populated = <T extends { id: string }>(
   list?: (string | T | null | undefined)[] | null,
 ): T[] => (list || []).filter((x): x is T => Boolean(x && typeof x === 'object'))
@@ -128,7 +120,7 @@ export default async function CustomerPage({ params }: Args) {
   // what it counts (label). A row with no number is left out, and with none
   // the strip is not drawn.
   const facts = (c.facts || [])
-    .map((f) => ({ id: f.id, label: f.label?.trim() || '', value: factValue(f.value) }))
+    .map((f) => ({ id: f.id, label: f.label?.trim() || '', value: figureValue(f.value) }))
     .filter((f) => f.label && f.value)
 
   // The story, as one article. It is shown once it has body text: a story
