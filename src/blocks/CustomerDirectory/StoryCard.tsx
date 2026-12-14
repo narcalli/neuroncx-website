@@ -155,7 +155,7 @@ export const storyCardCss = `
         .ncx-sc__photo--wash{background:radial-gradient(38% 46% at 18% 28%,var(--g1),transparent 66%),radial-gradient(44% 52% at 78% 16%,var(--g2),transparent 66%),
           radial-gradient(46% 54% at 62% 88%,var(--g3),transparent 66%),radial-gradient(42% 50% at 8% 86%,var(--g4),transparent 66%),var(--wash)}
         .ncx-sc__photo--wash .ncx-sc__who{color:var(--ncx-ink)}
-        .ncx-sc__photo--wash .ncx-sc__dot{background:var(--ncx-ink)}
+        .ncx-sc__photo--wash .ncx-sc__dot{background:var(--ncx-navy)}
         .ncx-sc__photo--wash .ncx-sc__dot span{background:var(--ncx-white)}
         .ncx-sc__lockup{display:flex;align-items:center;gap:10px;padding:0 18px}
         .ncx-sc__dot{width:26px;height:26px;border-radius:50%;background:var(--ncx-white);display:flex;
