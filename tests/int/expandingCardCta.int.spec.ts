@@ -176,7 +176,7 @@ describe('its CSS', () => {
   it('lays the wordmark on the panel edge, showing 85% of the letters, faded before the edge', () => {
     expect(css).toContain('.ncx-expanding-cta .ecc-panel[data-mark]{flex-direction:column;align-items:stretch;padding-bottom:0}')
     expect(css).toContain('.ncx-expanding-cta .ecc-panel[data-mark] .ecc-inner{flex:1;margin:0 auto;justify-content:center}')
-    expect(css).toContain('width:92%;margin-top:40px;overflow:hidden;')
+    expect(css).toContain('width:70%;margin-top:40px;overflow:hidden;')
     expect(css).toContain('aspect-ratio:5065 / 603.5;')
     expect(css).toContain('color:rgb(255 255 255 / var(--ncx-wordmark-alpha))')
     expect(css).toContain('-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%);')

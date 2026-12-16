@@ -281,7 +281,7 @@ const css = `
   .ncx-expanding-cta .ecc-panel[data-mark]{flex-direction:column;align-items:stretch;padding-bottom:0}
   .ncx-expanding-cta .ecc-panel[data-mark] .ecc-inner{flex:1;margin:0 auto;justify-content:center}
   .ncx-expanding-cta .ecc-panel[data-mark] .ecc-scan{z-index:1}
-  .ncx-expanding-cta .ecc-mark{position:relative;flex:none;align-self:center;width:92%;margin-top:40px;overflow:hidden;
+  .ncx-expanding-cta .ecc-mark{position:relative;flex:none;align-self:center;width:70%;margin-top:40px;overflow:hidden;
     pointer-events:none;aspect-ratio:${WORDMARK_WIDTH} / ${(WORDMARK_HEIGHT * WORDMARK_SHOWN).toFixed(1)};
     color:rgb(255 255 255 / var(--ncx-wordmark-alpha));
     -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%);
