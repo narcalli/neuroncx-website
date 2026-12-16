@@ -193,8 +193,12 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__photo{margin:0;aspect-ratio:3/2;border-radius:var(--ncx-r-card);overflow:hidden;background:var(--ncx-rule-soft)}
         .ncx-cust__photo img{width:100%;height:100%;object-fit:cover;display:block}
         /* Blend: a transparent-background illustration sits on the hero's own
-           wash instead of a cropped photo box. */
-        .ncx-cust__photo.is-blended{background:transparent;border-radius:0}
+           wash instead of a cropped photo box. overflow:visible lets it be
+           pushed up past its own slot (toward the eyebrow line); the content
+           column sits above it (z-index) so moving it that far never covers
+           the heading or the CTAs. */
+        .ncx-cust__content{position:relative;z-index:2}
+        .ncx-cust__photo.is-blended{background:transparent;border-radius:0;overflow:visible;position:relative;z-index:1}
         .ncx-cust__photo.is-blended img{object-fit:contain}
 
         /* Figures: in the look of the story's Results band (blocks/StoryResults),
@@ -310,7 +314,7 @@ export default async function CustomerPage({ params }: Args) {
           <Breadcrumbs items={buildTrail({ customer: c })} />
 
           <div className={`ncx-cust__grid${photo ? '' : ' is-single'}`}>
-            <div>
+            <div className="ncx-cust__content">
               <p className="ncx-cust__eyebrow-row">
                 {sectors.map((s) => (
                   <span key={s.id} className="ncx-cust__sector mono">
