@@ -88,6 +88,15 @@ export const featuredCardCss = `
         .ncx-fc__photo{position:relative;min-height:320px;overflow:hidden;background:var(--ncx-rule-soft)}
         .ncx-fc__photo.ncx-sc__photo{aspect-ratio:auto;height:100%}
         .ncx-fc__photo img{object-fit:cover}
+        /* A brand wash over a real photo, tying it to the same gradient
+           language as the no-photo placeholder art (StoryCard's cardArtClass)
+           without hiding the photo itself. Scoped off ncx-sc__photo so the
+           placeholder's own gradient, which already carries this feel, never
+           gets a second wash stacked on top of it. */
+        .ncx-fc__photo:not(.ncx-sc__photo)::after{content:'';position:absolute;inset:0;
+          background:linear-gradient(145deg,rgba(26,32,53,.38) 0%,transparent 48%),
+            radial-gradient(ellipse at 88% 92%,rgba(198,40,40,.22) 0%,transparent 55%);
+          pointer-events:none}
         .ncx-fc__body{display:flex;flex-direction:column;gap:14px;padding:36px 40px}
         .ncx-fc__tag{font-family:var(--font-display),Arial,sans-serif;font-weight:600;font-size:12px;
           text-transform:uppercase;letter-spacing:.08em;color:var(--ncx-crimson-ink)}
