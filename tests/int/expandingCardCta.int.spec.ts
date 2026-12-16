@@ -4,9 +4,12 @@ import { describe, expect, it } from 'vitest'
 
 import { closingSlot, isClosingCta } from '@/blocks/closingSlot'
 import { closedInset, ExpandingCardCtaBlock } from '@/blocks/ExpandingCardCta/Component'
-import type { ExpandingCardCtaBlock as Props } from '@/payload-types'
+import { WORDMARK_PATH } from '@/blocks/ExpandingCardCta/wordmarkPath'
 
 /** Expanding Card CTA: the closed card's size, the server HTML, its scoped CSS and where it is looked up. */
+
+// The component's own props: the Background wordmark group may be missing, as on blocks saved before it existed.
+type Props = React.ComponentProps<typeof ExpandingCardCtaBlock>
 
 const BASE: Props = {
   blockType: 'expandingCardCta',
@@ -108,6 +111,37 @@ describe('the server HTML', () => {
   })
 })
 
+describe('the background wordmark', () => {
+  const MARK = `<div class="ecc-mark" aria-hidden="true"><svg viewBox="0 0 5065 710" focusable="false" fill="currentColor"><path d="${WORDMARK_PATH}"></path></svg></div>`
+
+  it('is drawn last in the panel, after the inner column, as a hidden path with no text', () => {
+    const html = markup()
+    expect(html).toContain(`</a></div>${MARK}</div></div></section>`)
+    expect(html).toMatch(/<div class="ecc-panel" data-mark="">/)
+    expect(html.slice(html.indexOf('ecc-mark'))).not.toMatch(/<text|NeuronCx/)
+  })
+
+  it('shows at medium on a block saved before it existed', () => {
+    const html = markup({ backgroundWordmark: undefined })
+    expect(html).toContain(MARK)
+    expect(html).toContain('style="--ncx-wordmark-alpha:0.12"')
+  })
+
+  it('takes its strength from the block: subtle 0.08, medium 0.12, strong 0.16', () => {
+    for (const [strength, alpha] of [['subtle', '0.08'], ['medium', '0.12'], ['strong', '0.16']] as const) {
+      expect(markup({ backgroundWordmark: { show: true, strength } })).toContain(`style="--ncx-wordmark-alpha:${alpha}"`)
+    }
+  })
+
+  it('switched off, leaves the panel as it was: no wordmark, no column, no alpha', () => {
+    const html = markup({ backgroundWordmark: { show: false, strength: 'medium' } })
+    expect(html).not.toContain('ecc-mark')
+    expect(html).not.toContain('data-mark')
+    expect(html).not.toContain('--ncx-wordmark-alpha')
+    expect(html).toContain('<div class="ecc-panel">')
+  })
+})
+
 describe('its CSS', () => {
   const css = render().match(/<style>([\s\S]*?)<\/style>/)![1]
   const rules = css
@@ -137,6 +171,18 @@ describe('its CSS', () => {
     expect(css).toContain('[data-state="open"] .ecc-btn{transition:opacity 760ms cubic-bezier(.22,1,.36,1) 560ms')
     expect(css).toContain('[data-state="open"][data-scan] .ecc-scan{animation:ecc-scan 1200ms cubic-bezier(.22,1,.36,1) 60ms 1 both}')
     expect(markup()).not.toContain('data-loop')
+  })
+
+  it('lays the wordmark on the panel edge, showing 85% of the letters, faded before the edge', () => {
+    expect(css).toContain('.ncx-expanding-cta .ecc-panel[data-mark]{flex-direction:column;align-items:stretch;padding-bottom:0}')
+    expect(css).toContain('.ncx-expanding-cta .ecc-panel[data-mark] .ecc-inner{flex:1;margin:0 auto;justify-content:center}')
+    expect(css).toContain('width:92%;margin-top:40px;overflow:hidden;')
+    expect(css).toContain('aspect-ratio:5065 / 603.5;')
+    expect(css).toContain('color:rgb(255 255 255 / var(--ncx-wordmark-alpha))')
+    expect(css).toContain('-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%);')
+    expect(css).toContain('\n    mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%)}')
+    const narrow = css.slice(css.indexOf('@media (max-width:699.98px)'))
+    expect(narrow).toContain('.ecc-mark{color:rgb(255 255 255 / calc(var(--ncx-wordmark-alpha) * .85))}')
   })
 
   it('narrows the panel and widens the button below 880px', () => {

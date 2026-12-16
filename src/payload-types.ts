@@ -135,6 +135,12 @@ export interface Config {
     solutionGrid: SolutionGridBlock;
     productSuite: ProductSuiteBlock;
     productSuite2: ProductSuite2Block;
+    companyPillarCards: CompanyPillarCardsBlock;
+    companyApproachRows: CompanyApproachRowsBlock;
+    companyIndustryBanner: CompanyIndustryBannerBlock;
+    companyCaseCards: CompanyCaseCardsBlock;
+    companyFounderCard: CompanyFounderCardBlock;
+    companyCareersSplit: CompanyCareersSplitBlock;
     customVisual: CustomVisualBlock;
     customerDirectory: CustomerDirectoryBlock;
     bentoGrid: BentoGridBlock;
@@ -152,6 +158,7 @@ export interface Config {
     integrations: IntegrationsBlock;
     contactForm: ContactFormBlock;
     howItWorks: HowItWorksBlock;
+    milestones: MilestonesBlock;
     comparisonTable: ComparisonTableBlock;
     audienceTabs: AudienceTabsBlock;
     recordAnatomy: RecordAnatomyBlock;
@@ -160,13 +167,16 @@ export interface Config {
     articleGrid: ArticleGridBlock;
     archive: ArchiveBlock;
     platformLayers: PlatformLayersBlock;
+    companyStatementPanel: CompanyStatementPanelBlock;
     expandingCardCta: ExpandingCardCtaBlock;
     whatsappWidget: WhatsappWidgetBlock;
     platformLayersTwo: PlatformLayersTwoBlock;
+    stackComparison: StackComparisonBlock;
     statHero: StatHeroBlock;
     clusterLinks: ClusterLinksBlock;
     heroFullBackground: HeroFullBackgroundBlock;
     heroRightPlacement: HeroRightPlacementBlock;
+    companyRecordHero: CompanyRecordHeroBlock;
     heroCustom: HeroCustomBlock;
     heroWorkforceGrid: HeroWorkforceGridBlock;
     agenticHero: AgenticHeroBlock;
@@ -816,6 +826,12 @@ export interface Page {
     | SolutionGridBlock
     | ProductSuiteBlock
     | ProductSuite2Block
+    | CompanyPillarCardsBlock
+    | CompanyApproachRowsBlock
+    | CompanyIndustryBannerBlock
+    | CompanyCaseCardsBlock
+    | CompanyFounderCardBlock
+    | CompanyCareersSplitBlock
     | CustomVisualBlock
     | ProductInActionBlock
     | TestimonialBlock
@@ -838,6 +854,7 @@ export interface Page {
     | ContactFormBlock
     | HowItWorksBlock
     | HowItWorks2Block
+    | MilestonesBlock
     | ComparisonTableBlock
     | AudienceTabsBlock
     | RecordAnatomyBlock
@@ -851,6 +868,7 @@ export interface Page {
     | ArchiveBlock
     | HeroFullBackgroundBlock
     | HeroRightPlacementBlock
+    | CompanyRecordHeroBlock
     | HeroCustomBlock
     | HeroHarnessBlock
     | HeroWorkforceGridBlock
@@ -859,12 +877,14 @@ export interface Page {
     | HeroStackBlock
     | PlatformLayersBlock
     | TrustPanelBlock
+    | CompanyStatementPanelBlock
     | StatBandBlock
     | ExpandingCardCtaBlock
     | IntegrationsLandingBlock
     | WhatsappWidgetBlock
     | FAQBlock
     | PlatformLayersTwoBlock
+    | StackComparisonBlock
   )[];
   meta?: {
     title?: string | null;
@@ -2497,6 +2517,317 @@ export interface ProductSuite2Block {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyPillarCardsBlock".
+ */
+export interface CompanyPillarCardsBlock {
+  eyebrow?: string | null;
+  heading: string;
+  lede?: string | null;
+  cards: {
+    title: string;
+    text: string;
+    image: string | Media;
+    imageAlt: string;
+    id?: string | null;
+  }[];
+  /**
+   * Shows 01, 02 and so on over each photo, numbered in the order the cards are listed.
+   */
+  showNumbers?: boolean | null;
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyPillarCards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyApproachRowsBlock".
+ */
+export interface CompanyApproachRowsBlock {
+  eyebrow?: string | null;
+  heading: string;
+  rows: {
+    /**
+     * The short label above the title, such as 01 or 01 Grounded. The separator dot is added for you if you write both parts.
+     */
+    index: string;
+    title: string;
+    text: string;
+    image: string | Media;
+    imageAlt: string;
+    id?: string | null;
+  }[];
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyApproachRows';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyIndustryBannerBlock".
+ */
+export interface CompanyIndustryBannerBlock {
+  eyebrow?: string | null;
+  heading: string;
+  lede?: string | null;
+  image: string | Media;
+  imageAlt: string;
+  /**
+   * Sits on the photo, above the chips. Leave empty for chips alone.
+   */
+  bannerHeading?: string | null;
+  chips: {
+    label: string;
+    id?: string | null;
+  }[];
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyIndustryBanner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyCaseCardsBlock".
+ */
+export interface CompanyCaseCardsBlock {
+  eyebrow?: string | null;
+  heading: string;
+  cards: {
+    /**
+     * The sector label over the title, such as Diagnostics.
+     */
+    tag: string;
+    title: string;
+    challenge: string;
+    outcome: string;
+    image: string | Media;
+    imageAlt: string;
+    /**
+     * Leave the address empty to hide the link on this card.
+     */
+    link?: {
+      label?: string | null;
+      /**
+       * A page on this site such as /case-studies/one, or an address starting https://.
+       */
+      url?: string | null;
+    };
+    id?: string | null;
+  }[];
+  challengeLabel?: string | null;
+  outcomeLabel?: string | null;
+  /**
+   * The small print under the cards, for naming rules or anything still pending approval.
+   */
+  disclosure?: string | null;
+  /**
+   * Sits to the right of the small print, such as a link to every case study. Leave the address empty to hide it.
+   */
+  footerLink?: {
+    label?: string | null;
+    /**
+     * A page on this site such as /case-studies, or an address starting https://.
+     */
+    url?: string | null;
+  };
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyCaseCards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyFounderCardBlock".
+ */
+export interface CompanyFounderCardBlock {
+  eyebrow?: string | null;
+  heading: string;
+  photo: string | Media;
+  photoAlt: string;
+  /**
+   * The small crimson pill over the photo. Leave empty to hide it.
+   */
+  badge?: string | null;
+  name: string;
+  role: string;
+  /**
+   * A short line of facts under the role, such as a founding year or a city.
+   */
+  quickFacts?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  bio: string;
+  /**
+   * A line in their own words. Leave the text empty to hide the whole quote.
+   */
+  quote?: {
+    text?: string | null;
+    attribution?: string | null;
+  };
+  /**
+   * Up to three ways to reach them. The icon is a plain line drawing, never a company logo.
+   */
+  links?:
+    | {
+        label: string;
+        /**
+         * An address starting https://, or mailto: and tel: for email and phone.
+         */
+        url: string;
+        icon: 'link' | 'email' | 'phone';
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyFounderCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyCareersSplitBlock".
+ */
+export interface CompanyCareersSplitBlock {
+  eyebrow?: string | null;
+  heading: string;
+  text: string;
+  /**
+   * Leave the address empty to hide the button.
+   */
+  button?: {
+    label?: string | null;
+    /**
+     * A page on this site such as /careers, or an address starting https://.
+     */
+    url?: string | null;
+  };
+  image: string | Media;
+  imageAlt: string;
+  imageSide: 'right' | 'left';
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyCareersSplit';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CustomVisualBlock".
  */
 export interface CustomVisualBlock {
@@ -2725,6 +3056,7 @@ export interface TestimonialBlock {
  */
 export interface Customer {
   id: string;
+  adminTitle?: string | null;
   /**
    * Used in the address, e.g. ovum for /customers/ovum.
    */
@@ -2735,6 +3067,9 @@ export interface Customer {
    */
   showName?: boolean | null;
   sectors?: (string | Sector)[] | null;
+  /**
+   * Shown as the large card on a customer directory set to Featured and grid: the first featured customer, one with its own page first; per sector when a sector filter is picked.
+   */
   featured?: boolean | null;
   /**
    * Lower shows first.
@@ -2748,6 +3083,10 @@ export interface Customer {
    * The client's real name.
    */
   name: string;
+  /**
+   * Who this story is really about. Seen only by people signed in to the CMS: it is never sent to the website or any public API, and it is the title in this admin.
+   */
+  clientName?: string | null;
   /**
    * Shown wherever the name is not cleared. Describe type and scale, not identity, for example: A multi-specialty hospital chain in South India.
    */
@@ -2813,7 +3152,7 @@ export interface Customer {
       }[]
     | null;
   /**
-   * The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". Add Results, Quote and image blocks anywhere. The page uses this once it has body text; until then it shows the fields below.
+   * The whole story as one article. Use H2 for sections, or a Section heading block when a section needs an eyebrow; both appear in "On this page". H3 to H5 are smaller headings inside a section. Add Results, Quote, table and image blocks anywhere. Pasted Markdown converts as you paste: ## to ##### headings, lists, bold, italic, links, pipe tables, and > quotes into Quote blocks (inside a quote, lines "person:", "role:" and "photo:" with the file name of an image in Media fill those fields). The page shows the story once it has body text: headings alone are not shown.
    */
   story?: {
     root: {
@@ -3151,6 +3490,12 @@ export interface Sector {
         | SolutionGridBlock
         | ProductSuiteBlock
         | ProductSuite2Block
+        | CompanyPillarCardsBlock
+        | CompanyApproachRowsBlock
+        | CompanyIndustryBannerBlock
+        | CompanyCaseCardsBlock
+        | CompanyFounderCardBlock
+        | CompanyCareersSplitBlock
         | CustomVisualBlock
         | CustomerDirectoryBlock
         | BentoGridBlock
@@ -3168,6 +3513,7 @@ export interface Sector {
         | IntegrationsBlock
         | ContactFormBlock
         | HowItWorksBlock
+        | MilestonesBlock
         | ComparisonTableBlock
         | AudienceTabsBlock
         | RecordAnatomyBlock
@@ -3176,13 +3522,16 @@ export interface Sector {
         | ArticleGridBlock
         | ArchiveBlock
         | PlatformLayersBlock
+        | CompanyStatementPanelBlock
         | ExpandingCardCtaBlock
         | WhatsappWidgetBlock
         | PlatformLayersTwoBlock
+        | StackComparisonBlock
         | StatHeroBlock
         | ClusterLinksBlock
         | HeroFullBackgroundBlock
         | HeroRightPlacementBlock
+        | CompanyRecordHeroBlock
         | HeroCustomBlock
         | HeroWorkforceGridBlock
         | AgenticHeroBlock
@@ -3469,11 +3818,37 @@ export interface Sector {
     | {
         label: string;
         /**
+         * Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+         */
+        labelImages?:
+          | {
+              media: string | Media;
+              /**
+               * Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
+               */
+              caption?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
          * One cell per column, in the same order as the columns.
          */
         cells?:
           | {
               text?: string | null;
+              /**
+               * Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+               */
+              images?:
+                | {
+                    media: string | Media;
+                    /**
+                     * Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
+                     */
+                    caption?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
               id?: string | null;
             }[]
           | null;
@@ -6089,8 +6464,7 @@ export interface List {
    * Every entry in this grouping uses it, unless the entry has its own. Leave empty to follow the section. Used only where the section allows it. The Product suite designs, Detailed product suite and Bento grid draw the grouping's whole section on the hub page, unless the hub's section chooses its own design.
    */
   cardDesign?:
-    | ('grid' | 'logoCard' | 'feature' | 'story' | 'suite' | 'suiteSteps' | 'suite2' | 'detailedSuite' | 'bento')
-    | null;
+    ('grid' | 'logoCard' | 'feature' | 'story' | 'suite' | 'suiteSteps' | 'suite2' | 'detailedSuite' | 'bento') | null;
   /**
    * Lists the entry's key points under the description, up to 3.
    */
@@ -7671,6 +8045,72 @@ export interface HowItWorksBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MilestonesBlock".
+ */
+export interface MilestonesBlock {
+  /**
+   * Small line above the heading. Clear it to show no label.
+   */
+  sectionLabel?: string | null;
+  /**
+   * The section heading.
+   */
+  heading: string;
+  /**
+   * One line under the heading, such as how to use the selector.
+   */
+  intro?: string | null;
+  /**
+   * 2 to 6 milestones, in the order they should read. The first one is open when the page loads.
+   */
+  items: {
+    /**
+     * The pill label, such as 2018 or Today. Keep it to a word or a year.
+     */
+    period: string;
+    /**
+     * The short phase name beside the period, such as Where it started.
+     */
+    badge: string;
+    title: string;
+    description: string;
+    /**
+     * One short proof line, shown in a callout under the description.
+     */
+    highlight?: string | null;
+    /**
+     * Fills the right panel. Leave it empty to draw the period as a large numeral on navy instead.
+     */
+    image?: (string | null) | Media;
+    imageAlt?: string | null;
+    id?: string | null;
+  }[];
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'milestones';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ComparisonTableBlock".
  */
 export interface ComparisonTableBlock {
@@ -8254,6 +8694,33 @@ export interface PlatformLayersBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyStatementPanelBlock".
+ */
+export interface CompanyStatementPanelBlock {
+  eyebrow?: string | null;
+  heading: string;
+  lede?: string | null;
+  image: string | Media;
+  imageAlt: string;
+  imageSide: 'right' | 'left';
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyStatementPanel';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ExpandingCardCtaBlock".
  */
 export interface ExpandingCardCtaBlock {
@@ -8281,6 +8748,19 @@ export interface ExpandingCardCtaBlock {
    * The shape of the closed card before it opens out. Ignored when motion is off.
    */
   startShape: 'square' | 'portrait' | 'wide';
+  /**
+   * The NeuronCx wordmark drawn large and faded across the bottom of the panel.
+   */
+  backgroundWordmark: {
+    /**
+     * Large faded NeuronCx wordmark along the bottom edge of the panel.
+     */
+    show?: boolean | null;
+    /**
+     * How strongly the wordmark shows against the navy. Medium suits most pages.
+     */
+    strength: 'subtle' | 'medium' | 'strong';
+  };
   /**
    * Reduced keeps a simple fade. Off shows the block with no animation.
    */
@@ -8386,6 +8866,127 @@ export interface PlatformLayersTwoBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'platformLayersTwo';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StackComparisonBlock".
+ */
+export interface StackComparisonBlock {
+  eyebrow?: string | null;
+  heading: string;
+  intro?: string | null;
+  /**
+   * One card per system being compared. Highlight one at most — usually NeuronCx.
+   */
+  cards?:
+    | {
+        title: string;
+        tagline?: string | null;
+        /**
+         * Shown as a pill on the card, e.g. "Used by: sales team".
+         */
+        audienceLabel?: string | null;
+        /**
+         * Shows the card in navy with white text. At most one card can be highlighted.
+         */
+        highlighted?: boolean | null;
+        /**
+         * Small label on the card corner, e.g. "Recommended".
+         */
+        badge?: string | null;
+        cta?: {
+          label?: string | null;
+          url?: string | null;
+        };
+        /**
+         * The card's own capability list, split into up to two groups (for example "Includes" and "Does not include").
+         */
+        groups?:
+          | {
+              heading?: string | null;
+              /**
+               * The icon shown beside every item in this group.
+               */
+              tone?: ('included' | 'missing' | 'plus') | null;
+              items?:
+                | {
+                    text: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * An optional table under the cards that opens and closes. Leave it off to show just the cards.
+   */
+  table?: {
+    enabled?: boolean | null;
+    startOpen?: boolean | null;
+    openLabel?: string | null;
+    closeLabel?: string | null;
+    cellStyle?: ('tint' | 'dot' | 'compact') | null;
+    showLegend?: boolean | null;
+    /**
+     * The systems across the top of the table, left to right. Highlight one at most, usually NeuronCx.
+     */
+    columns?:
+      | {
+          label: string;
+          highlighted?: boolean | null;
+          /**
+           * Used by any cell in this column left on Inherit, below.
+           */
+          defaultRating?: ('strong' | 'partial' | 'missing' | 'roadmap' | 'none') | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * One row per capability. Give each row exactly one cell per column above, in the same order.
+     */
+    rows?:
+      | {
+          capability: string;
+          /**
+           * One cell per column, in the same order as the columns above.
+           */
+          cells?:
+            | {
+                text?: string | null;
+                /**
+                 * Rating sets the cell colour. Inherit uses the column's default.
+                 */
+                rating?: ('inherit' | 'strong' | 'partial' | 'missing' | 'roadmap' | 'none') | null;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+    footnote?: string | null;
+  };
+  /**
+   * Highlight (navy) marks the one section the page most wants read. Only one block per page may use it; a second one will stop the page saving. There is no crimson option: crimson is the single accent, and a full-bleed crimson section contradicts that.
+   */
+  background?: ('default' | 'white' | 'cloud' | 'navy') | null;
+  width?: ('default' | 'narrow' | 'wide' | 'full') | null;
+  spacingTop?: ('default' | 'none' | 'sm' | 'lg') | null;
+  spacingBottom?: ('default' | 'none' | 'sm' | 'lg') | null;
+  align?: ('default' | 'left' | 'center') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'stackComparison';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8658,6 +9259,64 @@ export interface HeroRightPlacementBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'heroRightPlacement';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyRecordHeroBlock".
+ */
+export interface CompanyRecordHeroBlock {
+  eyebrow?: string | null;
+  /**
+   * The main claim. Wrap the part you want in crimson in the accent field instead of here.
+   */
+  heading: string;
+  /**
+   * Runs on from the heading in crimson. Leave empty for a single colour heading.
+   */
+  headingAccent?: string | null;
+  lede?: string | null;
+  buttons?:
+    | {
+        label: string;
+        /**
+         * A page on this site such as /contact, a section on this page such as #approach, or an address starting https://.
+         */
+        url: string;
+        style: 'primary' | 'secondary';
+        id?: string | null;
+      }[]
+    | null;
+  image: string | Media;
+  imageAlt: string;
+  /**
+   * The small white card that sits over the photo. Leave the title empty to hide it.
+   */
+  badge?: {
+    title?: string | null;
+    line?: string | null;
+  };
+  facts?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Reduced keeps a simple fade. Off shows the block with no animation.
+   */
+  motion?: ('follow' | 'on' | 'reduced' | 'off') | null;
+  /**
+   * Keeps the block and its content but removes it from the page.
+   */
+  hidden?: boolean | null;
+  /**
+   * Optional. Lets a link on this page jump straight to this block, for example a button linking to #how-it-works. Use lowercase words and dashes only, and no spaces or the # sign.
+   */
+  htmlId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyRecordHero';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -9529,6 +10188,7 @@ export interface IntegrationsMaster {
         | HeroRightPlacementBlock
         | HeroWorkforceGridBlock
         | AgenticHeroBlock
+        | CompanyRecordHeroBlock
         | TestimonialBlock
         | MediaBlock
         | ProductInActionBlock
@@ -9547,6 +10207,12 @@ export interface IntegrationsMaster {
         | SolutionGridBlock
         | ProductSuiteBlock
         | ProductSuite2Block
+        | CompanyPillarCardsBlock
+        | CompanyApproachRowsBlock
+        | CompanyIndustryBannerBlock
+        | CompanyCaseCardsBlock
+        | CompanyFounderCardBlock
+        | CompanyCareersSplitBlock
         | CustomVisualBlock
         | CustomerDirectoryBlock
         | BentoGridBlock
@@ -9564,6 +10230,7 @@ export interface IntegrationsMaster {
         | IntegrationsBlock
         | ContactFormBlock
         | HowItWorksBlock
+        | MilestonesBlock
         | ComparisonTableBlock
         | AudienceTabsBlock
         | RecordAnatomyBlock
@@ -9572,9 +10239,11 @@ export interface IntegrationsMaster {
         | ArticleGridBlock
         | ArchiveBlock
         | PlatformLayersBlock
+        | CompanyStatementPanelBlock
         | ExpandingCardCtaBlock
         | WhatsappWidgetBlock
         | PlatformLayersTwoBlock
+        | StackComparisonBlock
       )[]
     | null;
   /**
@@ -10307,6 +10976,12 @@ export interface IndustryTopic {
         | SolutionGridBlock
         | ProductSuiteBlock
         | ProductSuite2Block
+        | CompanyPillarCardsBlock
+        | CompanyApproachRowsBlock
+        | CompanyIndustryBannerBlock
+        | CompanyCaseCardsBlock
+        | CompanyFounderCardBlock
+        | CompanyCareersSplitBlock
         | CustomVisualBlock
         | CustomerDirectoryBlock
         | BentoGridBlock
@@ -10324,6 +10999,7 @@ export interface IndustryTopic {
         | IntegrationsBlock
         | ContactFormBlock
         | HowItWorksBlock
+        | MilestonesBlock
         | ComparisonTableBlock
         | AudienceTabsBlock
         | RecordAnatomyBlock
@@ -10332,13 +11008,16 @@ export interface IndustryTopic {
         | ArticleGridBlock
         | ArchiveBlock
         | PlatformLayersBlock
+        | CompanyStatementPanelBlock
         | ExpandingCardCtaBlock
         | WhatsappWidgetBlock
         | PlatformLayersTwoBlock
+        | StackComparisonBlock
         | StatHeroBlock
         | ClusterLinksBlock
         | HeroFullBackgroundBlock
         | HeroRightPlacementBlock
+        | CompanyRecordHeroBlock
         | HeroCustomBlock
         | HeroWorkforceGridBlock
         | AgenticHeroBlock
@@ -10387,6 +11066,28 @@ export interface IndustryTopic {
      */
     intro?: string | null;
     /**
+     * Optional. Sends the reader to another comparison. Leave the button text empty to show no button.
+     */
+    cta?: {
+      type?: ('reference' | 'custom') | null;
+      newTab?: boolean | null;
+      reference?:
+        | ({
+            relationTo: 'pages';
+            value: string | Page;
+          } | null)
+        | ({
+            relationTo: 'posts';
+            value: string | Post;
+          } | null);
+      url?: string | null;
+      label?: string | null;
+      /**
+       * Outline keeps the page's main call to action the loudest thing on it.
+       */
+      appearance?: ('outline' | 'solid') | null;
+    };
+    /**
      * The systems being compared, left to right. Highlight one column at most, usually NeuronCx.
      */
     columns?:
@@ -10397,17 +11098,47 @@ export interface IndustryTopic {
         }[]
       | null;
     /**
+     * Shown in the empty top-left corner of the table, above the row names, e.g. "Capability". Leave empty to show nothing there.
+     */
+    rowHeading?: string | null;
+    /**
      * Describe what each system typically covers, in plain words. No ticks or crosses, and no claims about a named product.
      */
     rows?:
       | {
           label: string;
           /**
+           * Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+           */
+          labelImages?:
+            | {
+                media: string | Media;
+                /**
+                 * Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
+                 */
+                caption?: string | null;
+                id?: string | null;
+              }[]
+            | null;
+          /**
            * One cell per column, in the same order as the columns.
            */
           cells?:
             | {
                 text?: string | null;
+                /**
+                 * Up to three screens for this cell. They appear under the cell text and open a gallery of every image in the table. Use PNG, JPEG or WebP at least 1200px wide.
+                 */
+                images?:
+                  | {
+                      media: string | Media;
+                      /**
+                       * Only needed when the image's own alt text would read badly as a caption. Left empty, the gallery uses the alt text, then the row and column names.
+                       */
+                      caption?: string | null;
+                      id?: string | null;
+                    }[]
+                  | null;
                 id?: string | null;
               }[]
             | null;
@@ -11547,6 +12278,12 @@ export interface Hub {
         | SolutionGridBlock
         | ProductSuiteBlock
         | ProductSuite2Block
+        | CompanyPillarCardsBlock
+        | CompanyApproachRowsBlock
+        | CompanyIndustryBannerBlock
+        | CompanyCaseCardsBlock
+        | CompanyFounderCardBlock
+        | CompanyCareersSplitBlock
         | CustomVisualBlock
         | CustomerDirectoryBlock
         | BentoGridBlock
@@ -11564,6 +12301,7 @@ export interface Hub {
         | IntegrationsBlock
         | ContactFormBlock
         | HowItWorksBlock
+        | MilestonesBlock
         | ComparisonTableBlock
         | AudienceTabsBlock
         | RecordAnatomyBlock
@@ -11572,9 +12310,11 @@ export interface Hub {
         | ArticleGridBlock
         | ArchiveBlock
         | PlatformLayersBlock
+        | CompanyStatementPanelBlock
         | ExpandingCardCtaBlock
         | WhatsappWidgetBlock
         | PlatformLayersTwoBlock
+        | StackComparisonBlock
       )[]
     | null;
   /**
@@ -12384,6 +13124,12 @@ export interface PagesSelect<T extends boolean = true> {
         solutionGrid?: T | SolutionGridBlockSelect<T>;
         productSuite?: T | ProductSuiteBlockSelect<T>;
         productSuite2?: T | ProductSuite2BlockSelect<T>;
+        companyPillarCards?: T | CompanyPillarCardsBlockSelect<T>;
+        companyApproachRows?: T | CompanyApproachRowsBlockSelect<T>;
+        companyIndustryBanner?: T | CompanyIndustryBannerBlockSelect<T>;
+        companyCaseCards?: T | CompanyCaseCardsBlockSelect<T>;
+        companyFounderCard?: T | CompanyFounderCardBlockSelect<T>;
+        companyCareersSplit?: T | CompanyCareersSplitBlockSelect<T>;
         customVisual?: T | CustomVisualBlockSelect<T>;
         productInAction?: T | ProductInActionBlockSelect<T>;
         testimonial?: T | TestimonialBlockSelect<T>;
@@ -12406,6 +13152,7 @@ export interface PagesSelect<T extends boolean = true> {
         contactForm?: T | ContactFormBlockSelect<T>;
         howItWorks?: T | HowItWorksBlockSelect<T>;
         howItWorks2?: T | HowItWorks2BlockSelect<T>;
+        milestones?: T | MilestonesBlockSelect<T>;
         comparisonTable?: T | ComparisonTableBlockSelect<T>;
         audienceTabs?: T | AudienceTabsBlockSelect<T>;
         recordAnatomy?: T | RecordAnatomyBlockSelect<T>;
@@ -12419,6 +13166,7 @@ export interface PagesSelect<T extends boolean = true> {
         archive?: T | ArchiveBlockSelect<T>;
         heroFullBackground?: T | HeroFullBackgroundBlockSelect<T>;
         heroRightPlacement?: T | HeroRightPlacementBlockSelect<T>;
+        companyRecordHero?: T | CompanyRecordHeroBlockSelect<T>;
         heroCustom?: T | HeroCustomBlockSelect<T>;
         heroHarness?: T | HeroHarnessBlockSelect<T>;
         heroWorkforceGrid?: T | HeroWorkforceGridBlockSelect<T>;
@@ -12427,12 +13175,14 @@ export interface PagesSelect<T extends boolean = true> {
         heroStack?: T | HeroStackBlockSelect<T>;
         platformLayers?: T | PlatformLayersBlockSelect<T>;
         trustPanel?: T | TrustPanelBlockSelect<T>;
+        companyStatementPanel?: T | CompanyStatementPanelBlockSelect<T>;
         statBand?: T | StatBandBlockSelect<T>;
         expandingCardCta?: T | ExpandingCardCtaBlockSelect<T>;
         integrationsLanding?: T | IntegrationsLandingBlockSelect<T>;
         whatsappWidget?: T | WhatsappWidgetBlockSelect<T>;
         faq?: T | FAQBlockSelect<T>;
         platformLayersTwo?: T | PlatformLayersTwoBlockSelect<T>;
+        stackComparison?: T | StackComparisonBlockSelect<T>;
       };
   meta?:
     | T
@@ -12785,6 +13535,207 @@ export interface ProductSuite2BlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyPillarCardsBlock_select".
+ */
+export interface CompanyPillarCardsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  lede?: T;
+  cards?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        image?: T;
+        imageAlt?: T;
+        id?: T;
+      };
+  showNumbers?: T;
+  motion?: T;
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyApproachRowsBlock_select".
+ */
+export interface CompanyApproachRowsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  rows?:
+    | T
+    | {
+        index?: T;
+        title?: T;
+        text?: T;
+        image?: T;
+        imageAlt?: T;
+        id?: T;
+      };
+  motion?: T;
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyIndustryBannerBlock_select".
+ */
+export interface CompanyIndustryBannerBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  lede?: T;
+  image?: T;
+  imageAlt?: T;
+  bannerHeading?: T;
+  chips?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  motion?: T;
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyCaseCardsBlock_select".
+ */
+export interface CompanyCaseCardsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  cards?:
+    | T
+    | {
+        tag?: T;
+        title?: T;
+        challenge?: T;
+        outcome?: T;
+        image?: T;
+        imageAlt?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+            };
+        id?: T;
+      };
+  challengeLabel?: T;
+  outcomeLabel?: T;
+  disclosure?: T;
+  footerLink?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  motion?: T;
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyFounderCardBlock_select".
+ */
+export interface CompanyFounderCardBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  photo?: T;
+  photoAlt?: T;
+  badge?: T;
+  name?: T;
+  role?: T;
+  quickFacts?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  bio?: T;
+  quote?:
+    | T
+    | {
+        text?: T;
+        attribution?: T;
+      };
+  links?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        icon?: T;
+        id?: T;
+      };
+  motion?: T;
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyCareersSplitBlock_select".
+ */
+export interface CompanyCareersSplitBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  button?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  image?: T;
+  imageAlt?: T;
+  imageSide?: T;
+  motion?: T;
   background?: T;
   width?: T;
   spacingTop?: T;
@@ -13574,6 +14525,37 @@ export interface HowItWorks2BlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MilestonesBlock_select".
+ */
+export interface MilestonesBlockSelect<T extends boolean = true> {
+  sectionLabel?: T;
+  heading?: T;
+  intro?: T;
+  items?:
+    | T
+    | {
+        period?: T;
+        badge?: T;
+        title?: T;
+        description?: T;
+        highlight?: T;
+        image?: T;
+        imageAlt?: T;
+        id?: T;
+      };
+  motion?: T;
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ComparisonTableBlock_select".
  */
 export interface ComparisonTableBlockSelect<T extends boolean = true> {
@@ -14001,6 +14983,44 @@ export interface HeroRightPlacementBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyRecordHeroBlock_select".
+ */
+export interface CompanyRecordHeroBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  headingAccent?: T;
+  lede?: T;
+  buttons?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        style?: T;
+        id?: T;
+      };
+  image?: T;
+  imageAlt?: T;
+  badge?:
+    | T
+    | {
+        title?: T;
+        line?: T;
+      };
+  facts?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  motion?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "HeroCustomBlock_select".
  */
 export interface HeroCustomBlockSelect<T extends boolean = true> {
@@ -14304,6 +15324,23 @@ export interface TrustPanelBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyStatementPanelBlock_select".
+ */
+export interface CompanyStatementPanelBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  lede?: T;
+  image?: T;
+  imageAlt?: T;
+  imageSide?: T;
+  motion?: T;
+  hidden?: T;
+  htmlId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "StatBandBlock_select".
  */
 export interface StatBandBlockSelect<T extends boolean = true> {
@@ -14331,6 +15368,12 @@ export interface ExpandingCardCtaBlockSelect<T extends boolean = true> {
   ctaLabel?: T;
   ctaUrl?: T;
   startShape?: T;
+  backgroundWordmark?:
+    | T
+    | {
+        show?: T;
+        strength?: T;
+      };
   motion?: T;
   hidden?: T;
   htmlId?: T;
@@ -14414,6 +15457,85 @@ export interface PlatformLayersTwoBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StackComparisonBlock_select".
+ */
+export interface StackComparisonBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  cards?:
+    | T
+    | {
+        title?: T;
+        tagline?: T;
+        audienceLabel?: T;
+        highlighted?: T;
+        badge?: T;
+        cta?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+            };
+        groups?:
+          | T
+          | {
+              heading?: T;
+              tone?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  table?:
+    | T
+    | {
+        enabled?: T;
+        startOpen?: T;
+        openLabel?: T;
+        closeLabel?: T;
+        cellStyle?: T;
+        showLegend?: T;
+        columns?:
+          | T
+          | {
+              label?: T;
+              highlighted?: T;
+              defaultRating?: T;
+              id?: T;
+            };
+        rows?:
+          | T
+          | {
+              capability?: T;
+              cells?:
+                | T
+                | {
+                    text?: T;
+                    rating?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        footnote?: T;
+      };
+  background?: T;
+  width?: T;
+  spacingTop?: T;
+  spacingBottom?: T;
+  align?: T;
+  hidden?: T;
+  htmlId?: T;
   id?: T;
   blockName?: T;
 }
@@ -14908,10 +16030,24 @@ export interface SectorsSelect<T extends boolean = true> {
     | T
     | {
         label?: T;
+        labelImages?:
+          | T
+          | {
+              media?: T;
+              caption?: T;
+              id?: T;
+            };
         cells?:
           | T
           | {
               text?: T;
+              images?:
+                | T
+                | {
+                    media?: T;
+                    caption?: T;
+                    id?: T;
+                  };
               id?: T;
             };
         id?: T;
@@ -15347,6 +16483,16 @@ export interface IndustryTopicsSelect<T extends boolean = true> {
         eyebrow?: T;
         heading?: T;
         intro?: T;
+        cta?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+            };
         columns?:
           | T
           | {
@@ -15354,14 +16500,29 @@ export interface IndustryTopicsSelect<T extends boolean = true> {
               highlight?: T;
               id?: T;
             };
+        rowHeading?: T;
         rows?:
           | T
           | {
               label?: T;
+              labelImages?:
+                | T
+                | {
+                    media?: T;
+                    caption?: T;
+                    id?: T;
+                  };
               cells?:
                 | T
                 | {
                     text?: T;
+                    images?:
+                      | T
+                      | {
+                          media?: T;
+                          caption?: T;
+                          id?: T;
+                        };
                     id?: T;
                   };
               id?: T;
@@ -15463,6 +16624,7 @@ export interface SharedContentSelect<T extends boolean = true> {
  * via the `definition` "customers_select".
  */
 export interface CustomersSelect<T extends boolean = true> {
+  adminTitle?: T;
   slug?: T;
   status?: T;
   showName?: T;
@@ -15471,6 +16633,7 @@ export interface CustomersSelect<T extends boolean = true> {
   order?: T;
   hasOwnPage?: T;
   name?: T;
+  clientName?: T;
   anonymisedName?: T;
   tagline?: T;
   summary?: T;
@@ -15478,19 +16641,32 @@ export interface CustomersSelect<T extends boolean = true> {
   logoScale?: T;
   cardPhoto?: T;
   cardPhotoAlt?: T;
+  cardColour?: T;
   cardTitle?: T;
   cardChallenge?: T;
   cardOutcome?: T;
   description?: T;
-  city?: T;
-  locations?: T;
-  locationsLabel?: T;
-  since?: T;
   products?: T;
   integrations?: T;
   heroHeading?: T;
   heroSubheading?: T;
+  facts?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
   story?: T;
+  whatTheyUse?:
+    | T
+    | {
+        show?: T;
+        eyebrow?: T;
+        heading?: T;
+        productsHeading?: T;
+        integrationsHeading?: T;
+      };
   meta?:
     | T
     | {
