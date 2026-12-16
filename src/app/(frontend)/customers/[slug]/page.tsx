@@ -192,6 +192,10 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust .btn:focus-visible,.ncx-cust a:focus-visible{outline:2px solid var(--ncx-focus);outline-offset:3px}
         .ncx-cust__photo{margin:0;aspect-ratio:3/2;border-radius:var(--ncx-r-card);overflow:hidden;background:var(--ncx-rule-soft)}
         .ncx-cust__photo img{width:100%;height:100%;object-fit:cover;display:block}
+        /* Blend: a transparent-background illustration sits on the hero's own
+           wash instead of a cropped photo box. */
+        .ncx-cust__photo.is-blended{background:transparent;border-radius:0}
+        .ncx-cust__photo.is-blended img{object-fit:contain}
 
         /* Figures: in the look of the story's Results band (blocks/StoryResults),
            a coloured rule over each (crimson, teal, then grey), the number
@@ -331,7 +335,7 @@ export default async function CustomerPage({ params }: Args) {
             </div>
 
             {photo ? (
-              <figure className="ncx-cust__photo">
+              <figure className={`ncx-cust__photo${c.heroBlend ? ' is-blended' : ''}`}>
                 <Image
                   src={photo.src}
                   alt={c.cardPhotoAlt || ''}
@@ -340,6 +344,13 @@ export default async function CustomerPage({ params }: Args) {
                   sizes="(max-width: 960px) 100vw, 45vw"
                   priority
                   unoptimized={photo.unoptimized}
+                  style={
+                    c.heroBlend
+                      ? {
+                          transform: `translate(${c.heroBlendOffsetX ?? 0}%, ${c.heroBlendOffsetY ?? 0}%) scale(${(c.heroBlendScale ?? 100) / 100})`,
+                        }
+                      : undefined
+                  }
                 />
               </figure>
             ) : null}
