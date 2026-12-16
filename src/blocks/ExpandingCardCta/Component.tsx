@@ -6,9 +6,26 @@ import { isStill } from '@/motion/still'
 import { DURATION, EASE } from '@/motion/tokens'
 import { isPastStart, useOnceInView } from '@/motion/useOnceInView'
 import { useMotionLevel } from '@/motion/useMotionLevel'
-import type { ExpandingCardCtaBlock as ExpandingCardCtaProps } from '@/payload-types'
+import type { ExpandingCardCtaBlock as BlockFields } from '@/payload-types'
+
+import { WORDMARK_HEIGHT, WORDMARK_PATH, WORDMARK_VIEWBOX, WORDMARK_WIDTH } from './wordmarkPath'
+
+/**
+ * The block's fields. The Background wordmark group is missing on blocks
+ * saved before it existed, and on closing CTAs built in code (hub, entry and
+ * customer pages): both draw the wordmark, at medium.
+ */
+type ExpandingCardCtaProps = Omit<BlockFields, 'backgroundWordmark'> & {
+  backgroundWordmark?: Partial<NonNullable<BlockFields['backgroundWordmark']>> | null
+}
 
 type Shape = ExpandingCardCtaProps['startShape']
+type Strength = NonNullable<BlockFields['backgroundWordmark']>['strength']
+
+/** The wordmark's white alpha for each strength; under 700px wide the CSS takes 0.85 of it. */
+const WORDMARK_ALPHA: Record<Strength, number> = { subtle: 0.08, medium: 0.12, strong: 0.16 }
+/** The share of the letters' height shown: the panel's bottom edge cuts off the rest. */
+const WORDMARK_SHOWN = 0.85
 
 /**
  * The closed card for each start shape, from the panel's width w and height
@@ -83,6 +100,15 @@ type Phase = 'still' | 'armed' | 'open'
  * Levels (useMotionLevel): on plays all of it; reduced keeps the panel open
  * and only lifts the text in; off draws it open and still.
  *
+ * The background wordmark: "NeuronCx" in Poppins Bold, drawn from a saved
+ * SVG path (wordmarkPath.ts), large and faded, last in the panel. The panel
+ * becomes a column with no bottom padding, so the wordmark meets its bottom
+ * edge, which cuts off the letters' lowest 15%; the inner column fills the
+ * space above and stays centred. It has no motion of its own: the opening
+ * reveals it and the scan line passes over it. It is hidden from assistive
+ * technology and carries no text. Switched off, the panel is as it was
+ * before the wordmark existed.
+ *
  * First paint: the server HTML, and the first client render, are the open
  * panel. The closed card is set only after the script runs, only for a
  * block not yet in view, and never when the page reads as still (isStill:
@@ -98,6 +124,7 @@ export const ExpandingCardCtaBlock: React.FC<ExpandingCardCtaProps> = ({
   ctaLabel,
   ctaUrl,
   startShape,
+  backgroundWordmark,
   motion,
 }) => {
   const level = useMotionLevel(motion)
@@ -107,6 +134,9 @@ export const ExpandingCardCtaBlock: React.FC<ExpandingCardCtaProps> = ({
   const [phase, setPhase] = useState<Phase>('still')
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
   const shape: Shape = startShape === 'portrait' || startShape === 'wide' ? startShape : 'square'
+  // Shown unless switched off; a missing or unknown strength is medium.
+  const mark = backgroundWordmark?.show !== false
+  const alpha = WORDMARK_ALPHA[backgroundWordmark?.strength as Strength] ?? WORDMARK_ALPHA.medium
 
   // Arm the opening for a block not yet in view; anything else stays open.
   useEffect(() => {
@@ -161,10 +191,11 @@ export const ExpandingCardCtaBlock: React.FC<ExpandingCardCtaProps> = ({
       data-shape={shape}
       data-state={phase === 'still' ? undefined : phase}
       data-scan={level === 'on' ? '' : undefined}
+      style={mark ? ({ '--ncx-wordmark-alpha': alpha } as React.CSSProperties) : undefined}
     >
       <style>{css}</style>
       <div className="ecc-shadow" style={shadowStyle}>
-        <div className="ecc-panel" ref={panelRef} style={panelStyle}>
+        <div className="ecc-panel" ref={panelRef} style={panelStyle} data-mark={mark ? '' : undefined}>
           <span className="ecc-scan" aria-hidden="true" />
           <span className="ecc-middle" ref={middleRef} aria-hidden="true" />
           <div className="ecc-inner">
@@ -188,6 +219,13 @@ export const ExpandingCardCtaBlock: React.FC<ExpandingCardCtaProps> = ({
               </a>
             ) : null}
           </div>
+          {mark ? (
+            <div className="ecc-mark" aria-hidden="true">
+              <svg viewBox={WORDMARK_VIEWBOX} focusable="false" fill="currentColor">
+                <path d={WORDMARK_PATH} />
+              </svg>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>
@@ -235,6 +273,21 @@ const css = `
      wholly in view the moment it enters the window. */
   .ncx-expanding-cta .ecc-middle{position:absolute;top:50%;bottom:0;left:0;width:100%;pointer-events:none}
 
+  /* The background wordmark (data-mark on the panel). The panel becomes a column with no bottom padding: the
+     inner column fills the space above, its content centred both ways as before, and the wordmark sits last, on
+     the bottom edge. Its box shows the top 85% of the letters, so the edge cuts the rest. The fade clears the
+     letters before the edge, so no line shows where the panel meets the navy below. The scan line passes over
+     it. Without data-mark none of this applies and the panel is as it was. */
+  .ncx-expanding-cta .ecc-panel[data-mark]{flex-direction:column;align-items:stretch;padding-bottom:0}
+  .ncx-expanding-cta .ecc-panel[data-mark] .ecc-inner{flex:1;margin:0 auto;justify-content:center}
+  .ncx-expanding-cta .ecc-panel[data-mark] .ecc-scan{z-index:1}
+  .ncx-expanding-cta .ecc-mark{position:relative;flex:none;align-self:center;width:92%;margin-top:40px;overflow:hidden;
+    pointer-events:none;aspect-ratio:${WORDMARK_WIDTH} / ${(WORDMARK_HEIGHT * WORDMARK_SHOWN).toFixed(1)};
+    color:rgb(255 255 255 / var(--ncx-wordmark-alpha));
+    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%)}
+  .ncx-expanding-cta .ecc-mark svg{position:absolute;top:0;left:0;width:100%;height:auto;display:block}
+
   /* The opening (Component.tsx sets data-state). Armed: the text waits below its line, the copy and button
      lowered and clear. Open: each part rises into place in turn. The transitions live on the open state only,
      so arming is instant. */
@@ -252,5 +305,8 @@ const css = `
   @media (max-width:879.98px){
     .ncx-expanding-cta .ecc-panel{padding:72px 22px;min-height:66vh}
     .ncx-expanding-cta .ecc-btn{width:100%;justify-content:center;box-sizing:border-box}
+  }
+  @media (max-width:699.98px){
+    .ncx-expanding-cta .ecc-mark{color:rgb(255 255 255 / calc(var(--ncx-wordmark-alpha) * .85))}
   }
 `
