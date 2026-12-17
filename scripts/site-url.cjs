@@ -14,7 +14,7 @@ const siteUrl = () => {
   }
   if (!valid) {
     throw new Error(
-      `NEXT_PUBLIC_SERVER_URL must be the site's full address, such as https://neuroncx.in, but it is ${raw ? `"${raw}"` : 'not set'}. ` +
+      `NEXT_PUBLIC_SERVER_URL must be the site's full address, such as https://neuroncx.ai, but it is ${raw ? `"${raw}"` : 'not set'}. ` +
         'Set it in the Netlify environment variables (or .env when building locally) and build again.',
     )
   }
