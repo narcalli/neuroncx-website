@@ -117,7 +117,9 @@ describe('page metadata', () => {
     const meta = await generateMetadata({ params: Promise.resolve({ slug: 'ovum' }) } as any)
     expect(meta.alternates?.canonical).toBe(`${SITE}/customers/ovum`)
     expect((meta.openGraph as any).images[0].url).toBe(`${SITE}/og?title=Ovum%20runs%20on%20NeuronCx`)
-  })
+    // Imports the customer page module cold: about 1.5s alone, over the 5s
+    // default when the full suite runs in parallel.
+  }, 20_000)
 })
 
 describe('Organization data', () => {

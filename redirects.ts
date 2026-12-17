@@ -71,23 +71,28 @@ export const redirects: NextConfig['redirects'] = async () => {
     ['/user-analytics/:path*', '/user-intelligence'],
   ]
 
-  // Switches on by itself when the site's address becomes neuroncx.in, so the
-  // Netlify address keeps working until then. Deploy previews have other hosts.
+  // Hosts sent for good to the site's own address, chosen by that address so
+  // nothing redirects before a real domain is set. On neuroncx.in: the Netlify
+  // subdomain. On neuroncx.ai: that and the old neuroncx.in too (Netlify's
+  // domain alias normally answers first; this covers it if not). Deploy
+  // previews have other hosts.
   const site = (process.env.NEXT_PUBLIC_SERVER_URL || '').trim().replace(/\/+$/, '')
-  const netlifySubdomain =
-    site === 'https://neuroncx.in'
-      ? [
-          {
-            source: '/:path*',
-            has: [{ type: 'host' as const, value: 'neuroncx.netlify.app' }],
-            destination: 'https://neuroncx.in/:path*',
-            permanent: true,
-          },
-        ]
-      : []
+  const toSite = (host: string) => ({
+    source: '/:path*',
+    has: [{ type: 'host' as const, value: host }],
+    destination: `${site}/:path*`,
+    permanent: true,
+  })
+  const hostRedirects = (
+    site === 'https://neuroncx.ai'
+      ? ['neuroncx.netlify.app', 'neuroncx.in', 'www.neuroncx.in']
+      : site === 'https://neuroncx.in'
+        ? ['neuroncx.netlify.app']
+        : []
+  ).map(toSite)
 
   return [
-    ...netlifySubdomain,
+    ...hostRedirects,
     internetExplorerRedirect,
     botSwarmPreview,
     blogRedirect,

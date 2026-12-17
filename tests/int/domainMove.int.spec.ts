@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { redirects } from '../../redirects'
 
-/** The move to neuroncx.in: old addresses, the Netlify subdomain and the site address at build time. */
+/** The moves to neuroncx.in and then neuroncx.ai: old addresses, the hosts sent to the site and the site address at build time. */
 
 const require = createRequire(import.meta.url)
 const root = path.resolve(__dirname, '../..')
@@ -59,6 +59,36 @@ describe('the Netlify subdomain', () => {
       destination: 'https://neuroncx.in/:path*',
       permanent: true,
     })
+  })
+})
+
+describe('the move to neuroncx.ai', () => {
+  const hostRules = async () =>
+    (await redirects!()).filter((r) => 'has' in r && r.has?.some((h) => h.type === 'host'))
+
+  it('sends the Netlify subdomain and both old hosts to neuroncx.ai for good', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SERVER_URL', 'https://neuroncx.ai/')
+    expect(await hostRules()).toEqual(
+      ['neuroncx.netlify.app', 'neuroncx.in', 'www.neuroncx.in'].map((value) => ({
+        source: '/:path*',
+        has: [{ type: 'host', value }],
+        destination: 'https://neuroncx.ai/:path*',
+        permanent: true,
+      })),
+    )
+  })
+
+  it('never redirects neuroncx.ai itself, so there is no loop', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SERVER_URL', 'https://neuroncx.ai')
+    const hosts = (await hostRules()).flatMap((r) => ('has' in r ? (r.has ?? []).map((h) => h.value) : []))
+    expect(hosts).not.toContain('neuroncx.ai')
+    expect(hosts).not.toContain('www.neuroncx.ai')
+  })
+
+  it('keeps neuroncx.in open while it is still the site address', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SERVER_URL', 'https://neuroncx.in')
+    const hosts = (await hostRules()).flatMap((r) => ('has' in r ? (r.has ?? []).map((h) => h.value) : []))
+    expect(hosts).toEqual(['neuroncx.netlify.app'])
   })
 })
 
