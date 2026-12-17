@@ -81,6 +81,23 @@ const noOwnPage: StoryCardItem = {
   art: 'ocean',
 }
 
+/**
+ * A stand-in for an uploaded illustration: plain white background, flat
+ * colour shapes. Inline so the blend idea below needs no new asset in the
+ * repo; mix-blend-mode: multiply behaves the same on any white-background
+ * source, photo or illustration.
+ */
+const blendIllustrationSrc =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250">
+      <rect width="400" height="250" fill="#ffffff"/>
+      <circle cx="140" cy="130" r="92" fill="#1a2035"/>
+      <circle cx="248" cy="78" r="30" fill="#c62828"/>
+      <path d="M60 210 Q160 150 240 205 T380 190" stroke="#136b74" stroke-width="10" fill="none" stroke-linecap="round"/>
+    </svg>`,
+  )
+
 export default function StoryCardDemoPage() {
   if (process.env.NODE_ENV !== 'development') notFound()
 
@@ -101,6 +118,20 @@ export default function StoryCardDemoPage() {
         .ncx-scd-section p.note{font-size:13.5px;color:var(--ncx-muted);margin:0 0 16px;max-width:52ch}
         .ncx-scd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
         .ncx-scd-caption{margin-top:10px;font-size:12.5px;color:var(--ncx-muted);font-family:var(--font-label,monospace)}
+
+        .ncx-scd-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+        .ncx-scd-tile{background:var(--ncx-white);border:1px solid var(--ncx-rule);border-radius:16px;overflow:hidden}
+        .ncx-scd-tile .photo{position:relative;aspect-ratio:16/10;overflow:hidden}
+        .ncx-scd-tile .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+        .ncx-scd-tile .photo--blend img{mix-blend-mode:multiply}
+        .ncx-scd-tile .cap{padding:14px 16px;border-top:1px solid var(--ncx-rule)}
+        .ncx-scd-tile .cap b{font-family:var(--font-display),Arial,sans-serif;font-weight:600;font-size:13.5px;display:block;margin-bottom:2px;color:var(--ncx-ink)}
+        .ncx-scd-tile .cap span{font-size:12.5px;color:var(--ncx-muted);line-height:1.5;display:block}
+        .photo--wash{background:radial-gradient(38% 46% at 18% 28%,var(--g1),transparent 66%),radial-gradient(44% 52% at 78% 16%,var(--g2),transparent 66%),radial-gradient(46% 54% at 62% 88%,var(--g3),transparent 66%),radial-gradient(42% 50% at 8% 86%,var(--g4),transparent 66%),var(--wash)}
+        .photo--dark{background:linear-gradient(135deg,var(--ncx-navy) 0%,#2E3A63 100%)}
+        .ncx-scd-warn{display:flex;gap:10px;align-items:flex-start;background:var(--ncx-white);border:1px solid var(--ncx-rule);border-radius:12px;padding:14px 16px;margin-top:16px;max-width:52ch}
+        .ncx-scd-warn span.mark{flex-shrink:0;width:18px;height:18px;border-radius:50%;background:var(--ncx-crimson-ink);color:#fff;font-family:var(--font-display),Arial,sans-serif;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+        .ncx-scd-warn p{margin:0;font-size:13px;line-height:1.6;color:var(--ncx-muted)}
       `}</style>
 
       <div className="ncx-scd-wrap">
@@ -159,6 +190,57 @@ export default function StoryCardDemoPage() {
           </p>
           <div className="ncx-scd-grid" style={{ maxWidth: 640 }}>
             <StoryCard item={noOwnPage} index={0} challengeWord="Challenge" outcomeWord="Outcome" />
+          </div>
+        </section>
+
+        <section className="ncx-scd-section">
+          <h2>Idea: blend an uploaded image into the card</h2>
+          <p className="note">
+            A card photo today is always cropped as a photograph (<code>object-fit: cover</code>). For an
+            illustration with its own white background, that draws a hard box instead of letting it sit in the
+            card. <code>mix-blend-mode: multiply</code> drops the white straight into the card&apos;s own colour,
+            leaving only the illustration&apos;s ink. Same source image in every tile below, nothing re-exported.
+          </p>
+          <div className="ncx-scd-pair">
+            <div className="ncx-scd-tile">
+              <div className="photo">
+                <img src={blendIllustrationSrc} alt="" />
+              </div>
+              <div className="cap">
+                <b>Today</b>
+                <span>object-fit: cover — the illustration&apos;s white canvas shows as a hard-edged box.</span>
+              </div>
+            </div>
+            <div className="ncx-scd-tile">
+              <div className="photo photo--wash photo--blend">
+                <img src={blendIllustrationSrc} alt="" />
+              </div>
+              <div className="cap">
+                <b>Blended, on &quot;Wash&quot;</b>
+                <span>Same image, mix-blend-mode: multiply, on the existing light Wash card colour.</span>
+              </div>
+            </div>
+            <div className="ncx-scd-tile">
+              <div className="photo photo--dark photo--blend">
+                <img src={blendIllustrationSrc} alt="" />
+              </div>
+              <div className="cap">
+                <b>Blended, on Navy</b>
+                <span>Same rule on a dark card — see the note below.</span>
+              </div>
+            </div>
+          </div>
+          <div className="ncx-scd-warn">
+            <span className="mark">!</span>
+            <p>
+              <b style={{ color: 'var(--ncx-ink)', fontFamily: 'var(--font-display)' }}>
+                Multiply only reads as &quot;blended&quot; on a light card.
+              </b>{' '}
+              The math (<i>result = backdrop × source</i>) erases white perfectly on any colour, but on a
+              near-black backdrop like Navy it also crushes the illustration&apos;s own colour toward black.
+              Reserve this for the light Wash style; keep today&apos;s straight photo crop for the dark
+              navy/crimson/teal/slate cards, where a real photograph already looks intentional.
+            </p>
           </div>
         </section>
       </div>
