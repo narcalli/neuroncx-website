@@ -8,8 +8,8 @@ type Props = {
 }
 
 /**
- * The entrance animations in the hero blocks (Component.tsx), as an extra on
- * top of content that is already visible.
+ * The entrance animations in the hero blocks, as an extra on top of content
+ * that is already visible.
  *
  * The server sends everything visible, and the CSS never hides it at rest, so
  * without this script (JS disabled, an error, a slow connection) the buttons

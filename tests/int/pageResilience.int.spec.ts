@@ -12,7 +12,7 @@ vi.mock('@/blocks/Banner/Component', () => ({ BannerBlock: () => null }))
 vi.mock('@/blocks/CallToAction/Component', () => ({ CallToActionBlock: () => null }))
 
 import RichText from '@/components/RichText'
-import { Animator } from '@/blocks/HeroFullBackground/Animator'
+import { Animator } from '@/motion/Animator'
 
 /**
  * Content that can break or blank a page: a rich text link to an entry
@@ -76,7 +76,7 @@ describe('hero buttons', () => {
     expect(html).toBe('<div class="content">Buttons</div>')
   })
 
-  it.each(['HeroWorkforceGrid', 'HeroFullBackground', 'HeroRightPlacement'])(
+  it.each(['HeroRightPlacement'])(
     '%s hides its buttons only once the Animator has armed a block off screen',
     (block) => {
       const css = readFileSync(path.resolve(__dirname, `../../src/blocks/${block}/Component.tsx`), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')

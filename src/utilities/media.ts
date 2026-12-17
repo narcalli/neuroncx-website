@@ -4,8 +4,8 @@
  * next/image's optimiser.
  *
  * Shared by every block that needs to pick an image or video out of the
- * media collection. Started in HeroFullBackground; ProductSuite's local
- * copy of this logic is meant to move over to it next.
+ * media collection. ProductSuite's local copy of this logic is meant to
+ * move over to it next.
  */
 
 import { getPayloadURL, getServerSideURL } from './getURL'

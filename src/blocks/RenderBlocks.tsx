@@ -33,7 +33,6 @@ import { ContentBlock } from '@/blocks/Content/Component'
 import { FeatureThreadBlock } from '@/blocks/FeatureThread/Component'
 import { ConversationHeroBlock } from '@/blocks/ConversationHero/Component'
 import { HeroStackBlock } from '@/blocks/HeroStack/Component'
-import { HeroFullBackgroundBlock } from '@/blocks/HeroFullBackground/Component'
 import { HeroRightPlacementBlock } from '@/blocks/HeroRightPlacement/Component'
 import { HeroCustomBlock } from '@/blocks/HeroCustom/Component'
 import { HeroHarnessBlock } from '@/blocks/HeroHarness/Component'
@@ -48,7 +47,6 @@ import { CompanyCareersSplitBlock } from '@/blocks/CompanyCareersSplit/Component
 import { ComparisonTableBlock } from '@/blocks/ComparisonTable/Component'
 import { ClusterLinksBlock } from '@/blocks/ClusterLinks/Component'
 import { closingSlot } from '@/blocks/closingSlot'
-import { HeroWorkforceGridBlock } from '@/blocks/HeroWorkforceGrid/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { HowItWorksBlock } from '@/blocks/HowItWorks/Component'
 import { LogoWallBlock } from '@/blocks/LogoWall/Component'
@@ -99,7 +97,6 @@ const blockComponents = {
   detailedProductSuite: DetailedProductSuiteBlock,
   faq: FAQBlock,
   featureThread: FeatureThreadBlock,
-  heroFullBackground: HeroFullBackgroundBlock,
   heroRightPlacement: HeroRightPlacementBlock,
   heroCustom: HeroCustomBlock,
   heroHarness: HeroHarnessBlock,
@@ -115,7 +112,6 @@ const blockComponents = {
   clusterLinks: ClusterLinksBlock,
   audienceTabs: AudienceTabsBlock,
   recordAnatomy: RecordAnatomyBlock,
-  heroWorkforceGrid: HeroWorkforceGridBlock,
   howItWorks: HowItWorksBlock,
   howItWorks2: HowItWorks2Block,
   milestones: MilestonesBlock,
@@ -152,12 +148,10 @@ const noMargin = [
   'conversationHero',
   'heroStack',
   'agenticHero',
-  'heroFullBackground',
   'heroRightPlacement',
   'heroCustom',
   'heroHarness',
   'companyRecordHero',
-  'heroWorkforceGrid',
   'statHero',
   'closingCta',
   'expandingCardCta',
