@@ -178,9 +178,12 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__grid.is-single h1{max-width:min(100%,20ch)}
         .ncx-cust__eyebrow-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 24px}
         .ncx-cust__sector{color:var(--ncx-teal-ink);background:var(--ncx-teal-tint);padding:5px 10px;border-radius:2px}
-        .ncx-cust__who{color:var(--ncx-muted)}
-        .ncx-cust h1{font-family:var(--font-display),Arial,sans-serif;font-weight:700;
-          font-size:clamp(36px,5vw,64px);line-height:1.1;letter-spacing:-.025em;
+        /* The H1 alone takes Poppins, on the scale of the other heroes. .ncx-cust
+           points --font-display at Inter, so the root value is captured on html
+           (where next/font sets it) under its own name before that override. */
+        html{--ncx-cust-h1-face:var(--font-display)}
+        .ncx-cust h1{font-family:var(--ncx-cust-h1-face),Arial,sans-serif;font-weight:600;
+          font-size:clamp(30px,2.65vw,46px);line-height:1.12;letter-spacing:-.022em;
           margin:0;max-width:var(--ncx-heading-max);text-wrap:balance;color:var(--ncx-ink)}
         .ncx-cust .sub{margin:28px 0 0;max-width:52ch;font-size:clamp(17px,1.5vw,20px);line-height:1.6;color:var(--ncx-muted)}
         .ncx-cust .cta{margin-top:40px;display:flex;align-items:center;gap:12px 32px;flex-wrap:wrap}
@@ -320,14 +323,15 @@ export default async function CustomerPage({ params }: Args) {
 
           <div className={`ncx-cust__grid${photo ? '' : ' is-single'}`}>
             <div className="ncx-cust__content">
-              <p className="ncx-cust__eyebrow-row">
-                {sectors.map((s) => (
-                  <span key={s.id} className="ncx-cust__sector mono">
-                    {s.name}
-                  </span>
-                ))}
-                <span className="ncx-cust__who mono">{c.name}</span>
-              </p>
+              {sectors.length ? (
+                <p className="ncx-cust__eyebrow-row">
+                  {sectors.map((s) => (
+                    <span key={s.id} className="ncx-cust__sector mono">
+                      {s.name}
+                    </span>
+                  ))}
+                </p>
+              ) : null}
               <h1>{c.heroHeading}</h1>
               {c.heroSubheading ? <p className="sub">{c.heroSubheading}</p> : null}
               <div className="cta">
