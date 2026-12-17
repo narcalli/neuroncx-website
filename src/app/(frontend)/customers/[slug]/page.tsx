@@ -147,10 +147,14 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust .mono{font-family:var(--font-label),monospace;font-weight:400;
           font-size:13px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase}
 
-        /* Hero */
-        .ncx-cust__hero{position:relative;overflow:hidden;isolation:isolate;
+        /* Hero. The drifting background blob needs its own clipped wrapper
+           (inset:-35% so the animation never shows a seam) — overflow used to
+           sit on .ncx-cust__hero itself, which also clipped a blended photo
+           pushed up past the section's own top edge. */
+        .ncx-cust__hero{position:relative;isolation:isolate;
           background:var(--wash);padding:0 0 clamp(48px,6vw,64px)}
-        .ncx-cust__hero::before{content:"";position:absolute;inset:-35%;z-index:0;
+        .ncx-cust__hero .bg{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+        .ncx-cust__hero .bg::before{content:"";position:absolute;inset:-35%;
           background:
             radial-gradient(38% 46% at 18% 28%, var(--g1), transparent 66%),
             radial-gradient(44% 52% at 78% 16%, var(--g2), transparent 66%),
@@ -162,7 +166,7 @@ export default async function CustomerPage({ params }: Args) {
           50%{transform:translate3d(5%,-4%,0) scale(1.16) rotate(4deg)}
           100%{transform:translate3d(-4%,5%,0) scale(1.06) rotate(-3deg)}
         }
-        @media(prefers-reduced-motion:reduce){.ncx-cust__hero::before{animation:none}}
+        @media(prefers-reduced-motion:reduce){.ncx-cust__hero .bg::before{animation:none}}
         .ncx-cust__hero .inner{position:relative;z-index:1;padding-block:calc(64px + clamp(44px,6vw,76px)) 0;
           --crumb-top:calc(28px - clamp(44px,6vw,76px))}
         .ncx-cust .ncx-crumbs{font-family:var(--font-label),monospace;font-weight:400;margin-bottom:32px}
@@ -310,6 +314,7 @@ export default async function CustomerPage({ params }: Args) {
       `}</style>
 
       <header className="ncx-cust__hero">
+        <div className="bg" aria-hidden="true" />
         <div className="inner ncx-container">
           <Breadcrumbs items={buildTrail({ customer: c })} />
 
