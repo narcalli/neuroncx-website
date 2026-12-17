@@ -151,7 +151,10 @@ export default async function CustomerPage({ params }: Args) {
            (inset:-35% so the animation never shows a seam) — overflow used to
            sit on .ncx-cust__hero itself, which also clipped a blended photo
            pushed up past the section's own top edge. */
-        .ncx-cust__hero{position:relative;isolation:isolate;
+        /* overflow-x:clip (not hidden) trims a scaled or offset blended image at
+           the screen edge so the page never scrolls sideways, while leaving
+           vertical overflow open for an image moved up toward the eyebrow. */
+        .ncx-cust__hero{position:relative;isolation:isolate;overflow-x:clip;
           background:var(--wash);padding:0 0 clamp(48px,6vw,64px)}
         .ncx-cust__hero .bg{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
         .ncx-cust__hero .bg::before{content:"";position:absolute;inset:-35%;
@@ -207,6 +210,12 @@ export default async function CustomerPage({ params }: Args) {
         .ncx-cust__content{position:relative;z-index:2}
         .ncx-cust__photo.is-blended{background:transparent;border-radius:0;overflow:visible;position:relative;z-index:1}
         .ncx-cust__photo.is-blended img{object-fit:contain}
+        /* The CMS scale and offsets apply side by side only. Stacked, the image
+           already spans the screen, so any scale above 100% would push it past
+           the edge and scroll the page sideways. */
+        @media(min-width:961px){
+          .ncx-cust__photo.is-blended img{transform:translate(var(--blend-x,0%),var(--blend-y,0%)) scale(var(--blend-s,1))}
+        }
 
         /* Figures: in the look of the story's Results band (blocks/StoryResults),
            a coloured rule over each (crimson, teal, then grey), the number
@@ -348,7 +357,18 @@ export default async function CustomerPage({ params }: Args) {
             </div>
 
             {photo ? (
-              <figure className={`ncx-cust__photo${c.heroBlend ? ' is-blended' : ''}`}>
+              <figure
+                className={`ncx-cust__photo${c.heroBlend ? ' is-blended' : ''}`}
+                style={
+                  c.heroBlend
+                    ? ({
+                        '--blend-x': `${c.heroBlendOffsetX ?? 0}%`,
+                        '--blend-y': `${c.heroBlendOffsetY ?? 0}%`,
+                        '--blend-s': (c.heroBlendScale ?? 100) / 100,
+                      } as React.CSSProperties)
+                    : undefined
+                }
+              >
                 <Image
                   src={photo.src}
                   alt={c.cardPhotoAlt || ''}
@@ -357,13 +377,6 @@ export default async function CustomerPage({ params }: Args) {
                   sizes="(max-width: 960px) 100vw, 45vw"
                   priority
                   unoptimized={photo.unoptimized}
-                  style={
-                    c.heroBlend
-                      ? {
-                          transform: `translate(${c.heroBlendOffsetX ?? 0}%, ${c.heroBlendOffsetY ?? 0}%) scale(${(c.heroBlendScale ?? 100) / 100})`,
-                        }
-                      : undefined
-                  }
                 />
               </figure>
             ) : null}
