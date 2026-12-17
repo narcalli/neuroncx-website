@@ -223,5 +223,7 @@ describe('a post page', () => {
     expect(posting.author).toMatchObject({ '@type': 'Organization', name: 'NeuronCx' })
     const trail = ld.find((d) => d['@type'] === 'BreadcrumbList')
     expect(trail.itemListElement.map((i: { name: string }) => i.name)).toEqual(['Home', 'Blog', 'Four WhatsApp flows'])
-  })
+    // Imports and renders a whole page cold: about 1.5s alone, over the 5s
+    // default when the full suite runs in parallel.
+  }, 20_000)
 })
