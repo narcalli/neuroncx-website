@@ -16,11 +16,9 @@ const heroBlocks = [
   'agenticHero',
   'conversationHero',
   'heroCustom',
-  'heroFullBackground',
   'heroHarness',
   'heroRightPlacement',
   'heroStack',
-  'heroWorkforceGrid',
   'statHero',
   'integrationsLanding',
 ]
@@ -111,9 +109,7 @@ export const PageView = async ({ page, url, draft }: { page: Page; url: string; 
   // The breadcrumbs go inside whatever renders first: the configured hero,
   // else a flush first block, else a container above the blocks (on the
   // page's light background, so never on dark there).
-  const onDark = heroDisabled
-    ? startsFlush && (firstBlockType === 'heroFullBackground' || firstBlock?.background === 'navy')
-    : hero.type === 'highImpact'
+  const onDark = heroDisabled ? startsFlush && firstBlock?.background === 'navy' : hero.type === 'highImpact'
   const crumbs = page.slug === 'home' ? null : <Breadcrumbs items={buildTrail({ page })} onDark={onDark} />
 
   return (

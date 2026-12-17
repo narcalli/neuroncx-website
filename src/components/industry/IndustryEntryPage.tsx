@@ -144,9 +144,7 @@ export const LAYOUT_HERO_BLOCKS = [
   'heroCustom',
   'conversationHero',
   'statHero',
-  'heroFullBackground',
   'heroRightPlacement',
-  'heroWorkforceGrid',
   'agenticHero',
 ]
 

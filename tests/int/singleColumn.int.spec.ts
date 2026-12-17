@@ -10,7 +10,6 @@ import { DetailedProductSuiteBlock } from '@/blocks/DetailedProductSuite/Compone
 import { FeatureThreadBlock } from '@/blocks/FeatureThread/Component'
 import { HeroCustomBlock } from '@/blocks/HeroCustom/Component'
 import { HeroStackBlock } from '@/blocks/HeroStack/Component'
-import { HeroWorkforceGridBlock } from '@/blocks/HeroWorkforceGrid/Component'
 import { ProblemStatementBlock } from '@/blocks/ProblemStatement/Component'
 import { TrustPanelBlock } from '@/blocks/TrustPanel/Component'
 
@@ -67,15 +66,6 @@ describe('a block with nothing beside its text goes single-column', () => {
       { id: 'b', label: 'Counsellors', title: 'Counsellors', points: [{ text: 'Call scores.' }] },
     ]
     expect(cols(html(AudienceTabsBlock, { heading: 'What each team gets', tabs }))).toEqual(['1', '2'])
-  })
-
-  it('hero workforce grid: without cards, and no empty box is left', () => {
-    const single = html(HeroWorkforceGridBlock, { headline: 'A workforce that never sleeps' })
-    expect(cols(single)).toEqual(['1'])
-    expect(single).not.toContain('class="grid-wrap"')
-    const two = html(HeroWorkforceGridBlock, { headline: 'A workforce', cards: [{ title: 'Fees', label: 'Agent', description: 'Chases fees.' }] })
-    expect(cols(two)).toEqual(['2'])
-    expect(two).toContain('class="grid-wrap"')
   })
 
   it('agentic hero: without nodes for the diagram', () => {

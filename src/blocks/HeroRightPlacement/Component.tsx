@@ -2,7 +2,7 @@ import React from 'react'
 import Image from 'next/image'
 
 import { pickMedia, type MediaValue } from '@/utilities/media'
-import { Animator } from '../HeroFullBackground/Animator'
+import { Animator } from '@/motion/Animator'
 
 import { ctaHref as resolveHref, type CtaGroup as LinkGroup } from '@/utilities/ctaHref'
 
