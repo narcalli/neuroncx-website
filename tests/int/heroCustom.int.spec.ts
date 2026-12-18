@@ -52,6 +52,10 @@ describe('the title size', () => {
     expect(render({ headingSize: 46 })).toMatch(/<section style="--hcx-h:46px;--hcx-h-vw:3\.5267vw;--hcx-h-min:36px" class="ncx-hcx"/)
   })
 
+  it('draws 60, the size the CMS shows by default, exactly as the standard', () => {
+    expect(headingSizeVars(60)).toEqual({ '--hcx-h': '60px', '--hcx-h-vw': '4.6vw', '--hcx-h-min': '36px' })
+  })
+
   it('keeps the size within 32 to 60px, and never sets a floor above it', () => {
     expect(headingSizeVars(80)?.['--hcx-h' as never]).toBe('60px')
     expect(headingSizeVars(20)).toEqual({ '--hcx-h': '32px', '--hcx-h-vw': '2.4533vw', '--hcx-h-min': '32px' })
