@@ -17,6 +17,7 @@ const heroBlocks = [
   'conversationHero',
   'heroCustom',
   'heroHarness',
+  'heroNetwork',
   'heroRightPlacement',
   'heroStack',
   'statHero',
@@ -26,6 +27,9 @@ const heroBlocks = [
 // Blocks that own their top spacing and should sit flush under the header.
 // Keep in sync with noMargin in src/blocks/RenderBlocks.tsx.
 const flushFirstBlocks = [...heroBlocks, 'closingCta', 'expandingCardCta']
+
+// Hero blocks that are always dark, so the breadcrumbs inside them switch to their light-on-dark look.
+const darkHeroes = ['heroNetwork']
 
 const pillarIdOf = (page: Page): string | null =>
   page.parent && typeof page.parent === 'object' ? page.parent.id : (page.parent ?? null)
@@ -109,7 +113,9 @@ export const PageView = async ({ page, url, draft }: { page: Page; url: string; 
   // The breadcrumbs go inside whatever renders first: the configured hero,
   // else a flush first block, else a container above the blocks (on the
   // page's light background, so never on dark there).
-  const onDark = heroDisabled ? startsFlush && firstBlock?.background === 'navy' : hero.type === 'highImpact'
+  const onDark = heroDisabled
+    ? startsFlush && (firstBlock?.background === 'navy' || darkHeroes.includes(firstBlockType))
+    : hero.type === 'highImpact'
   const crumbs = page.slug === 'home' ? null : <Breadcrumbs items={buildTrail({ page })} onDark={onDark} />
 
   return (

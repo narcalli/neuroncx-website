@@ -250,6 +250,17 @@
   --ncx-crimson-wash-on-navy: rgba(198, 40, 40, 0.22);
   --ncx-teal-wash-on-navy: rgba(79, 178, 187, 0.18);
 
+  /* Dark heroes (Hero (network)): a deeper ground than navy, with its own
+     node colours. The three deep values are surfaces; on-deep-soft and
+     crimson-on-deep are ink (scripts/check-token-roles.mjs). */
+  --ncx-deep: #151929; /* section background, edges of the glow */
+  --ncx-deep-mid: #1d2238; /* middle of the radial background */
+  --ncx-deep-glow: #262c4a; /* centre of the radial background */
+  --ncx-node-navy: #8792be; /* navy nodes and lines */
+  --ncx-node-crimson: #e5484d; /* crimson nodes and lines */
+  --ncx-crimson-on-deep: #f05454; /* highlighted words, pointer, links */
+  --ncx-on-deep-soft: #b9c0d4; /* description text on the dark hero */
+
   /* How far down the viewport the sticky header bar currently reaches, for
      anything that has to dock under it. The bar hides itself on the way down
      the page and comes back on the way up, so this is rewritten as it moves

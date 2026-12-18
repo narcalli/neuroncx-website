@@ -30,6 +30,7 @@ import { AgenticHeroBlock } from '@/blocks/AgenticHero/Component'
 import { ConversationHeroBlock } from '@/blocks/ConversationHero/Component'
 import { HeroCustomBlock } from '@/blocks/HeroCustom/Component'
 import { HeroHarnessBlock } from '@/blocks/HeroHarness/Component'
+import { HeroNetworkBlock } from '@/blocks/HeroNetwork/Component'
 import { HeroRightPlacementBlock } from '@/blocks/HeroRightPlacement/Component'
 import { HeroStackBlock } from '@/blocks/HeroStack/Component'
 import { StatHeroBlock } from '@/blocks/StatHero/Component'
@@ -106,13 +107,14 @@ describe('hero block heading levels', () => {
     expect(html).toContain('<h2>Section hero below page hero</h2>')
   })
 
-  it('switches between h1 and h2 across all 8 hero blocks', async () => {
+  it('switches between h1 and h2 across all 9 hero blocks', async () => {
     const master = { id: 'm1', h1: 'Connect your stack' } as unknown as IntegrationsMaster
     const cases: [string, (level: 'h1' | 'h2') => Promise<React.ReactNode> | React.ReactNode][] = [
       ['agenticHero', (headingLevel) => React.createElement(AgenticHeroBlock, { blockType: 'agenticHero', headline: 'Title', headingLevel })],
       ['conversationHero', (headingLevel) => React.createElement(ConversationHeroBlock, { headline: 'Title', headingLevel })],
       ['heroCustom', (headingLevel) => React.createElement(HeroCustomBlock, { blockType: 'heroCustom', headline: 'Title', headingLevel } as never)],
       ['heroHarness', (headingLevel) => React.createElement(HeroHarnessBlock, { blockType: 'heroHarness', headline: 'Title', headingLevel } as never)],
+      ['heroNetwork', (headingLevel) => React.createElement(HeroNetworkBlock, { blockType: 'heroNetwork', headline: 'Title', intro: 'Intro', headingLevel } as never)],
       ['heroRightPlacement', (headingLevel) => React.createElement(HeroRightPlacementBlock, { headline: 'Title', headingLevel })],
       ['heroStack', (headingLevel) => React.createElement(HeroStackBlock, { blockType: 'heroStack', heading: 'Title', products: [], headingLevel })],
       ['statHero', (headingLevel) => React.createElement(StatHeroBlock, { headline: 'Title', headingLevel })],
