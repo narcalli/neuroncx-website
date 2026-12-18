@@ -29,6 +29,23 @@ const Button: React.FC<{ cta: LinkGroup | undefined; kind: 'primary' | 'ghost' }
 }
 
 /**
+ * The title size set on the block (32-60px), as the CSS variables the H1
+ * reads; none when unset, which keeps the standard clamp(36px,4.6vw,60px).
+ * The slope scales with the size, so every size is reached at the same width
+ * as the standard one, and the floor stays at the standard 36px unless the
+ * size is smaller.
+ */
+export const headingSizeVars = (size: number | null | undefined): React.CSSProperties | undefined => {
+  if (typeof size !== 'number' || !Number.isFinite(size)) return undefined
+  const px = Math.min(60, Math.max(32, Math.round(size)))
+  return {
+    '--hcx-h': `${px}px`,
+    '--hcx-h-vw': `${Math.round(((4.6 * px) / 60) * 10000) / 10000}vw`,
+    '--hcx-h-min': `${Math.min(36, px)}px`,
+  } as React.CSSProperties
+}
+
+/**
  * Hero (custom CSS). Everything but the visual is fixed and built like the
  * other heroes: the eyebrow, the headline (the page's H1), the subhead, the
  * buttons, the breadcrumbs under the header, the page widths and the phone
@@ -45,6 +62,7 @@ export const HeroCustomBlock: React.FC<
 > = ({
   eyebrow,
   headline,
+  headingSize,
   subhead,
   primaryCta,
   secondaryCta,
@@ -74,6 +92,7 @@ export const HeroCustomBlock: React.FC<
 
   return (
     <section
+      style={headingSizeVars(headingSize)}
       className="ncx-hcx"
       data-pos={pos}
       data-split={split || '50'}
@@ -149,7 +168,7 @@ const heroCss = `
   .ncx-hcx .hcx-eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;
     font-family:var(--font-display),Arial,sans-serif;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--hcx-muted)}
   .ncx-hcx .hcx-eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ncx-crimson)}
-  .ncx-hcx h1,.ncx-hcx h2{font-family:var(--font-display),Arial,sans-serif;font-weight:600;font-size:clamp(36px,4.6vw,60px);line-height:1.06;
+  .ncx-hcx h1,.ncx-hcx h2{font-family:var(--font-display),Arial,sans-serif;font-weight:600;font-size:clamp(var(--hcx-h-min,36px),var(--hcx-h-vw,4.6vw),var(--hcx-h,60px));line-height:1.06;
     letter-spacing:-.025em;margin:0;max-width:var(--ncx-heading-max);color:var(--hcx-ink)}
   .ncx-hcx .hcx-sub{margin:22px 0 0;max-width:52ch;font-size:clamp(16px,1.3vw,19px);line-height:1.65;color:var(--hcx-muted)}
   .ncx-hcx .hcx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
