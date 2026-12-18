@@ -2,7 +2,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { HeroCustomBlock } from '@/blocks/HeroCustom/Component'
+import { HeroCustomBlock, headingSizeVars } from '@/blocks/HeroCustom/Component'
 import { safeVisualCss, safeVisualHtml } from '@/blocks/HeroCustom/safety'
 import { visualMarkup } from '@/blocks/HeroCustom/ShadowVisual'
 import type { HeroCustomBlock as Props } from '@/payload-types'
@@ -34,6 +34,28 @@ describe('the hero', () => {
 
   it('draws no visual area without HTML', () => {
     expect(render({ visualCss: '.a{}' })).not.toContain('class="hcx-visual"')
+  })
+})
+
+describe('the title size', () => {
+  it('leaves the standard size alone when it is not set', () => {
+    expect(headingSizeVars(undefined)).toBeUndefined()
+    expect(headingSizeVars(null)).toBeUndefined()
+    // No inline style on the section, so the CSS falls back to the standard values.
+    expect(render({})).toMatch(/<section class="ncx-hcx"/)
+    expect(render({})).toContain('font-size:clamp(var(--hcx-h-min,36px),var(--hcx-h-vw,4.6vw),var(--hcx-h,60px))')
+  })
+
+  it('caps the heading at the size set, on the standard curve', () => {
+    // 46px: reached at the same width as the standard 60px (4.6vw), phones keep 36px.
+    expect(headingSizeVars(46)).toEqual({ '--hcx-h': '46px', '--hcx-h-vw': '3.5267vw', '--hcx-h-min': '36px' })
+    expect(render({ headingSize: 46 })).toMatch(/<section style="--hcx-h:46px;--hcx-h-vw:3\.5267vw;--hcx-h-min:36px" class="ncx-hcx"/)
+  })
+
+  it('keeps the size within 32 to 60px, and never sets a floor above it', () => {
+    expect(headingSizeVars(80)?.['--hcx-h' as never]).toBe('60px')
+    expect(headingSizeVars(20)).toEqual({ '--hcx-h': '32px', '--hcx-h-vw': '2.4533vw', '--hcx-h-min': '32px' })
+    expect(headingSizeVars(44.6)?.['--hcx-h' as never]).toBe('45px')
   })
 })
 
