@@ -1,6 +1,8 @@
 import React from 'react'
 
 import { DirectoryList } from '@/components/lazyClient'
+import { caseArtVars } from '@/blocks/CaseStudyGrid/CaseCard'
+import { storyCardCss } from '@/blocks/CustomerDirectory/StoryCard'
 import { directoryListCss } from '@/blocks/CustomerDirectory/styles'
 
 import type { CardDesignProps } from '../types'
@@ -11,7 +13,9 @@ import type { CardDesignProps } from '../types'
  * filter by, for example, category. The filters show only when there are at
  * least two tags to choose between (a block grouped by category has one per
  * group, under its heading). A title links when its item has its own page.
- * Cards with gaps, so `lastRow` does not apply.
+ * Cards with gaps, so `lastRow` does not apply. The cards are the customer
+ * directory's story cards, so their styles and placeholder colours come with
+ * the design: a page with no Customer Directory block has none otherwise.
  */
 export const CardDirectory: React.FC<
   CardDesignProps & { layout?: 'grid' | 'list'; filterLabel?: string }
@@ -21,7 +25,8 @@ export const CardDirectory: React.FC<
   return (
     <div className="ncx-cdir">
       <style>{`${directoryListCss}
-        .ncx-cdir{display:flex;flex-direction:column;gap:32px;font-family:var(--font-body),Arial,sans-serif;color:var(--ncx-body)}
+${storyCardCss}
+        .ncx-cdir{${caseArtVars}display:flex;flex-direction:column;gap:32px;font-family:var(--font-body),Arial,sans-serif;color:var(--ncx-body)}
         /* The pills are buttons: a crimson ring for the keyboard, and a slightly darker border on hover (resting
            pills only; the fill never changes). */
         .ncx-cdir .ncx-dir__pills button{transition:border-color .15s ease}
