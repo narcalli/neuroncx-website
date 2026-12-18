@@ -233,7 +233,10 @@ export const HeaderClient: React.FC<{
       nav.classList.toggle('is-hidden', hidden)
       const r = nav.getBoundingClientRect()
       publishOffset(r)
-      const probe = r.top + r.height / 2
+      // Sampled where the bar rests, not where it is mid-slide: coming back
+      // from hidden it is still above the screen on this paint, and a probe
+      // there finds nothing, so it kept the colour of whatever it left.
+      const probe = Math.max(r.top, 0) + r.height / 2
 
       const tagged = darkZones.some((zone) => {
         const z = zone.getBoundingClientRect()

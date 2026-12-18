@@ -5,8 +5,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const CHECKS = [
-  [/background(-color)?\s*:\s*var\(--ncx-(ink|body|on-navy)\)/, 'ink token in a background property'],
-  [/(^|[^-\w])color\s*:\s*var\(--ncx-(white|paper|cloud|raised)\)/, 'surface token in a color property'],
+  [/background(-color)?\s*:\s*var\(--ncx-(ink|body|on-navy|on-deep-soft|crimson-on-deep)\)/, 'ink token in a background property'],
+  [/(^|[^-\w])color\s*:\s*var\(--ncx-(white|paper|cloud|raised|deep|deep-mid|deep-glow)\)/, 'surface token in a color property'],
 ]
 
 const walk = (dir) =>
@@ -25,6 +25,6 @@ for (const file of walk('src')) {
   })
 }
 console.log(found
-  ? `\n${found} role violation(s). Surfaces are --ncx-white/paper/cloud/raised; ink is --ncx-ink/body/on-navy.`
+  ? `\n${found} role violation(s). Surfaces are --ncx-white/paper/cloud/raised/deep/deep-mid/deep-glow; ink is --ncx-ink/body/on-navy/on-deep-soft/crimson-on-deep.`
   : 'Token roles clean.')
 process.exit(found ? 1 : 0)

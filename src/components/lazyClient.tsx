@@ -18,6 +18,9 @@ export const AgentFeatures = dynamic(() =>
 export const HarnessStage = dynamic(() =>
   import('@/blocks/HeroHarness/Stage').then((m) => m.HarnessStage),
 )
+export const NetworkStage = dynamic(() =>
+  import('@/blocks/HeroNetwork/NetworkStage').then((m) => m.NetworkStage),
+)
 export const HeroStackClient = dynamic(() =>
   import('@/blocks/HeroStack/Client').then((m) => m.HeroStackClient),
 )

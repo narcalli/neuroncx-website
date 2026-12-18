@@ -36,6 +36,7 @@ import { HeroStackBlock } from '@/blocks/HeroStack/Component'
 import { HeroRightPlacementBlock } from '@/blocks/HeroRightPlacement/Component'
 import { HeroCustomBlock } from '@/blocks/HeroCustom/Component'
 import { HeroHarnessBlock } from '@/blocks/HeroHarness/Component'
+import { HeroNetworkBlock } from '@/blocks/HeroNetwork/Component'
 import { CompanyRecordHeroBlock } from '@/blocks/CompanyRecordHero/Component'
 import { CompanyStatementPanelBlock } from '@/blocks/CompanyStatementPanel/Component'
 import { CompanyPillarCardsBlock } from '@/blocks/CompanyPillarCards/Component'
@@ -100,6 +101,7 @@ const blockComponents = {
   heroRightPlacement: HeroRightPlacementBlock,
   heroCustom: HeroCustomBlock,
   heroHarness: HeroHarnessBlock,
+  heroNetwork: HeroNetworkBlock,
   companyRecordHero: CompanyRecordHeroBlock,
   companyStatementPanel: CompanyStatementPanelBlock,
   companyPillarCards: CompanyPillarCardsBlock,
@@ -151,6 +153,7 @@ const noMargin = [
   'heroRightPlacement',
   'heroCustom',
   'heroHarness',
+  'heroNetwork',
   'companyRecordHero',
   'statHero',
   'closingCta',
