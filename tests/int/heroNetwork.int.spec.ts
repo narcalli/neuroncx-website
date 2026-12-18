@@ -18,6 +18,8 @@ const base: Props = {
   headline: 'AI Harness for CRM, CX and Automations',
   highlight: 'AI Harness',
   intro: 'NeuronCx is an AI harness that goes beyond SaaS silos.',
+  headingSize: 60,
+  introMaxWidth: 820,
   buttons: [
     { type: 'custom', url: '/contact', label: 'Book a demo ' },
     { type: 'section', section: 'platform', label: ' Explore Platform' },
@@ -116,7 +118,7 @@ describe('the text', () => {
   it('sizes the title and intro from the block, within their limits', () => {
     expect(render({ headingSize: 48, introMaxWidth: 700 })).toContain('style="--hn-h:48px;--hn-intro:700px"')
     expect(render({ headingSize: 99, introMaxWidth: 100 })).toContain('style="--hn-h:64px;--hn-intro:560px"')
-    expect(render({ headingSize: null, introMaxWidth: null })).toContain('style="--hn-h:60px;--hn-intro:820px"')
+    expect(render({ headingSize: null, introMaxWidth: null } as never)).toContain('style="--hn-h:60px;--hn-intro:820px"')
   })
 })
 

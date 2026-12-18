@@ -22,9 +22,24 @@ const make = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string
   return el
 }
 
+/** What each element was last given, so an unchanged value is not written again. */
+const written = new WeakMap<Element, Record<string, string>>()
+
+/** Sets attributes that changed, numbers to two decimals: most of the drawing is still on any one frame. */
 const set = (el: Element, attrs: Record<string, string | number>) => {
-  for (const k in attrs) el.setAttribute(k, String(attrs[k]))
+  let last = written.get(el)
+  if (!last) written.set(el, (last = {}))
+  for (const k in attrs) {
+    const v = attrs[k]
+    const text = typeof v === 'number' ? String(Math.round(v * 100) / 100) : v
+    if (last[k] === text) continue
+    last[k] = text
+    el.setAttribute(k, text)
+  }
 }
+
+/** The loop draws at most this often: 30 frames a second. */
+const FRAME_MS = 1000 / 30
 
 /**
  * Animates the network the server drew (Component.tsx), as the design's script
@@ -136,9 +151,15 @@ const animate = (section: HTMLElement, svg: SVGSVGElement, { mode, speed, autoPo
 
   let raf = 0
   let inView = false
+  // Nothing runs until the page has loaded and the browser is idle, so the loop never competes with loading.
+  let ready = false
 
   const frame = (now: number) => {
     raf = 0
+    if (last != null && now - last < FRAME_MS - 2) {
+      raf = requestAnimationFrame(frame)
+      return
+    }
     const dt = last == null ? 0 : Math.min(now - last, 100)
     last = now
     clock += dt * speed
@@ -264,7 +285,7 @@ const animate = (section: HTMLElement, svg: SVGSVGElement, { mode, speed, autoPo
 
   // One loop, running only while the hero is on screen and the tab is visible.
   const run = () => {
-    if (inView && !document.hidden) {
+    if (ready && inView && !document.hidden) {
       if (!raf) {
         last = null
         raf = requestAnimationFrame(frame)
@@ -283,8 +304,21 @@ const animate = (section: HTMLElement, svg: SVGSVGElement, { mode, speed, autoPo
   )
   watch.observe(section)
   document.addEventListener('visibilitychange', run)
+  let idle: number = 0
+  const begin = () => {
+    const go = () => {
+      ready = true
+      run()
+    }
+    idle = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(go, { timeout: 1500 }) : window.setTimeout(go, 200)
+  }
+  if (document.readyState === 'complete') begin()
+  else window.addEventListener('load', begin, { once: true })
 
   return () => {
+    window.removeEventListener('load', begin)
+    if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle)
+    window.clearTimeout(idle)
     if (raf) cancelAnimationFrame(raf)
     raf = 0
     watch.disconnect()
@@ -292,6 +326,7 @@ const animate = (section: HTMLElement, svg: SVGSVGElement, { mode, speed, autoPo
     section.removeEventListener('pointermove', onMove)
     section.removeEventListener('pointerleave', onLeave)
     for (const el of added) el.remove()
+    for (const el of [...grads, ...lines, ...dots]) written.delete(el)
     // Back to the drawing the server sent.
     EDGES.forEach(([a, b], i) => {
       const ends = { x1: NODES[a][0], y1: NODES[a][1], x2: NODES[b][0], y2: NODES[b][1] }
