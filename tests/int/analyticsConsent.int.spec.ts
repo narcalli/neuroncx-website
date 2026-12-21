@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { contentSecurityPolicy } from '../../securityHeaders'
 import { Analytics } from '@/components/Analytics'
 import { consentValue, isAnalyticsCookie, readConsent } from '@/components/Analytics/consent'
+import { gaIdFrom } from '@/components/Analytics/id'
 
 /** Google Analytics behind the cookie banner. */
 
@@ -27,6 +28,15 @@ describe('the stored answer', () => {
   it("knows Google Analytics' own cookies", () => {
     expect(['_ga', '_ga_ABC123', '_gid'].every(isAnalyticsCookie)).toBe(true)
     expect(['ncx-version', '__cf_bm', 'gaxx'].some(isAnalyticsCookie)).toBe(false)
+  })
+})
+
+describe('the measurement ID', () => {
+  it("is the site's own unless Netlify sets another, and \"off\" turns it off", () => {
+    expect(gaIdFrom(undefined)).toBe('G-T98LWQSPTG')
+    expect(gaIdFrom('  ')).toBe('G-T98LWQSPTG')
+    expect(gaIdFrom('G-OTHER123')).toBe('G-OTHER123')
+    expect(gaIdFrom('off')).toBe('')
   })
 })
 
