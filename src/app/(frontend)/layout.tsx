@@ -4,7 +4,6 @@ import { cn } from '@/utilities/ui'
 import { IBM_Plex_Mono, Inter, Poppins } from 'next/font/google'
 import React from 'react'
 
-import { AdminBar } from '@/components/AdminBar'
 import { DraftBanner } from '@/components/DraftBanner'
 import { SiteWhatsappButton } from '@/components/SiteWhatsappButton'
 import { Footer } from '@/Footer/Component'
@@ -96,12 +95,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {identity ? <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(identity)} /> : null}
       </head>
       <body>
-        {/* <AdminBar
-          adminBarProps={{
-            preview: isEnabled,
-          }}
-        /> */}
-
         {/* The first stop for keyboard users: past the header to the content. */}
         <a className="ncx-skip" href="#main">
           Skip to content
