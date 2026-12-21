@@ -61,7 +61,7 @@ export const ContactFormBlock: React.FC<Props> = ({
     email: '',
     mobile: '',
     message: '',
-    website: '', // honeypot — real people never fill this
+    website: '', // honeypot: real people never fill this
   })
 
   // The Turnstile answer, and a count that asks the widget for a fresh one.
