@@ -70,7 +70,12 @@ export type CardLayoutProps = {
   showKeyPoints?: boolean
   /** The block's own Motion panel, where it has one (CardMotion.tsx). */
   motion?: MotionSetting | null
+  /** Directory with filters: story or logo cards, and which filters show. The other designs ignore it. */
+  directory?: DirectoryOptions
 }
+
+/** The Directory with filters settings (neuroncx-cms src/fields/cardDesign.ts). */
+export type DirectoryOptions = { style: 'stories' | 'logoCards'; filters: boolean; search: boolean }
 
 export type CardDesignProps = { items: CardItem[] } & CardLayoutProps
 

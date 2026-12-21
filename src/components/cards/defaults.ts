@@ -1,7 +1,7 @@
 import type { CardBorder, CardBorderColor, CardColor } from '@/components/blocks/OptionCard/types'
 
 import { isCardDesign, type CardDesignName } from './registry'
-import type { CardColumns, CardLastRow } from './types'
+import type { CardColumns, CardLastRow, DirectoryOptions } from './types'
 
 /**
  * What a block with the CMS "Card design" settings falls back to, field by
@@ -49,6 +49,9 @@ export type SavedCardDesign = {
   } | null
   allowItemDesigns?: boolean | null
   showKeyPoints?: boolean | null
+  directoryStyle?: string | null
+  directoryFilters?: boolean | null
+  directorySearch?: boolean | null
 }
 
 /** Every setting filled in. */
@@ -61,6 +64,8 @@ export type CardDesignSettings = {
   look: { cardColor: CardColor; border: CardBorder; borderColor: CardBorderColor; accentLine: boolean }
   allowItemDesigns: boolean
   showKeyPoints: boolean
+  /** Directory with filters only: its card style and filter bar. */
+  directory: DirectoryOptions
 }
 
 const oneOf = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
@@ -89,5 +94,10 @@ export const mergeCardDesign = (saved?: SavedCardDesign | null): CardDesignSetti
     },
     allowItemDesigns: s.allowItemDesigns ?? CARD_DESIGN_DEFAULTS.allowItemDesigns,
     showKeyPoints: s.showKeyPoints ?? CARD_DESIGN_DEFAULTS.showKeyPoints,
+    directory: {
+      style: oneOf(s.directoryStyle, ['stories', 'logoCards'], 'stories'),
+      filters: s.directoryFilters ?? true,
+      search: s.directoryStyle === 'logoCards' && s.directorySearch === true,
+    },
   }
 }

@@ -21,6 +21,9 @@ export const HarnessStage = dynamic(() =>
 export const NetworkStage = dynamic(() =>
   import('@/blocks/HeroNetwork/NetworkStage').then((m) => m.NetworkStage),
 )
+export const DirectoryLogoCards = dynamic(() =>
+  import('@/components/cards/designs/DirectoryLogoCards').then((m) => m.DirectoryLogoCards),
+)
 export const HeroStackClient = dynamic(() =>
   import('@/blocks/HeroStack/Client').then((m) => m.HeroStackClient),
 )

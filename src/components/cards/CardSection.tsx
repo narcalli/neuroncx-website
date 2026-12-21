@@ -27,7 +27,7 @@ export const CardSection: React.FC<{
   /** The block's own Motion panel, where it has one. Every design's cards respect it (CardMotion.tsx). */
   motion?: MotionSetting | null
 }> = ({ items, settings, motion }) => {
-  const { design, columns, lastRow, look, allowItemDesigns, showKeyPoints } = settings
+  const { design, columns, lastRow, look, allowItemDesigns, showKeyPoints, directory } = settings
   // The look only means something to the feature card, as before. Key points
   // go to every design; the ones without room for them ignore it.
   const layoutFor = (d: CardDesignName, cols: CardColumns | undefined) => ({
@@ -36,6 +36,7 @@ export const CardSection: React.FC<{
     look: d === 'feature' ? look : undefined,
     showKeyPoints,
     motion,
+    directory: d === 'directory' ? directory : undefined,
   })
 
   const groups: Group[] = []

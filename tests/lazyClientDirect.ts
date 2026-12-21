@@ -5,6 +5,7 @@
 export { AgenticEpisodeBlock } from '@/blocks/AgenticEpisode/Component'
 export { AgentFeatures } from '@/blocks/AgenticFlowDemo/AgentFeatures'
 export { HarnessStage } from '@/blocks/HeroHarness/Stage'
+export { DirectoryLogoCards } from '@/components/cards/designs/DirectoryLogoCards'
 export { NetworkStage } from '@/blocks/HeroNetwork/NetworkStage'
 export { HeroStackClient } from '@/blocks/HeroStack/Client'
 export { SwarmDiagramClient } from '@/blocks/SwarmDiagram/Diagram'

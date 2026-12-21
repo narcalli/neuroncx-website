@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { DirectoryList } from '@/components/lazyClient'
+import { DirectoryList, DirectoryLogoCards } from '@/components/lazyClient'
 import { caseArtVars } from '@/blocks/CaseStudyGrid/CaseCard'
 import { storyCardCss } from '@/blocks/CustomerDirectory/StoryCard'
 import { directoryListCss } from '@/blocks/CustomerDirectory/styles'
@@ -19,8 +19,21 @@ import type { CardDesignProps } from '../types'
  */
 export const CardDirectory: React.FC<
   CardDesignProps & { layout?: 'grid' | 'list'; filterLabel?: string }
-> = ({ items, columns, layout = 'grid', filterLabel = 'Filter by category', motion }) => {
+> = ({ items, columns, layout = 'grid', filterLabel = 'Filter by category', motion, directory }) => {
   if (!items.length) return null
+  // Card style Logo cards: its own filter bar and search (DirectoryLogoCards.tsx).
+  if (directory?.style === 'logoCards') {
+    return (
+      <DirectoryLogoCards
+        items={items}
+        columns={columns}
+        motion={motion}
+        showFilters={directory.filters}
+        showSearch={directory.search}
+        filterLabel={filterLabel}
+      />
+    )
+  }
   const tags = new Set(items.map((it) => it.badge).filter(Boolean))
   return (
     <div className="ncx-cdir">
@@ -50,7 +63,7 @@ ${storyCardCss}
           summary: it.text || it.tagline || '',
           sectors: it.badge ? [{ id: it.badge, name: it.badge }] : [],
         }))}
-        showFilters={tags.size > 1}
+        showFilters={directory?.filters !== false && tags.size > 1}
         layout={layout}
         emptyStateText="Nothing to show yet."
         columns={columns}
