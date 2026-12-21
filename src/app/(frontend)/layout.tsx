@@ -4,6 +4,7 @@ import { cn } from '@/utilities/ui'
 import { IBM_Plex_Mono, Inter, Poppins } from 'next/font/google'
 import React from 'react'
 
+import { Analytics } from '@/components/Analytics'
 import { DraftBanner } from '@/components/DraftBanner'
 import { SiteWhatsappButton } from '@/components/SiteWhatsappButton'
 import { Footer } from '@/Footer/Component'
@@ -45,6 +46,9 @@ const labelFont = IBM_Plex_Mono({
   display: 'swap',
   variable: '--font-label',
 })
+
+// The Google Analytics measurement ID (G-...), set in Netlify. Without it there is no tag and no banner.
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID?.trim() || ''
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
@@ -109,6 +113,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
           <SiteWhatsappButton />
         </MotionProvider>
+        {/* Google Analytics behind the cookie banner; never in a CMS preview, and loads only on a production build. */}
+        {GA_ID && !isEnabled ? <Analytics id={GA_ID} load={process.env.NODE_ENV === 'production'} /> : null}
         {/* Every page, while draft mode is on: a preview is never mistaken for the live site. */}
         {isEnabled ? <DraftBanner version={version ? { at: version.at } : null} /> : null}
       </body>

@@ -7,7 +7,8 @@
  *
  * What it allows, and why:
  *   - scripts: this site, Next's inline bootstrap scripts, Cloudflare Turnstile,
- *     and Cloudflare Web Analytics (injected by Cloudflare in front of the site)
+ *     Cloudflare Web Analytics (injected by Cloudflare in front of the site),
+ *     and Google Analytics (loaded only after the cookie banner's Accept)
  *   - styles: inline (blocks and the custom HTML/CSS visuals carry their own)
  *   - fonts: this site (self-hosted by next/font)
  *   - images and video: the CMS, and any https address (S3, editors' own picks)
@@ -21,6 +22,9 @@ export const ENFORCE_CSP = true
 
 const TURNSTILE = 'https://challenges.cloudflare.com'
 const CF_ANALYTICS = 'https://static.cloudflareinsights.com'
+// Google Analytics 4: the tag, and where it sends hits (Google's own CSP guidance).
+const GA_TAG = 'https://www.googletagmanager.com'
+const GA_HITS = ['https://*.google-analytics.com', 'https://*.analytics.google.com', GA_TAG]
 
 const originOf = (value: string): string | null => {
   try {
@@ -35,12 +39,12 @@ export const contentSecurityPolicy = ({ cmsUrls, isDev }: { cmsUrls: string[]; i
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     // Next's dev server evaluates code and reloads over a websocket.
-    'script-src': ["'self'", "'unsafe-inline'", TURNSTILE, CF_ANALYTICS, ...(isDev ? ["'unsafe-eval'"] : [])],
+    'script-src': ["'self'", "'unsafe-inline'", TURNSTILE, CF_ANALYTICS, GA_TAG, ...(isDev ? ["'unsafe-eval'"] : [])],
     'style-src': ["'self'", "'unsafe-inline'"],
     'font-src': ["'self'", 'data:'],
     'img-src': ["'self'", 'data:', 'blob:', 'https:', ...cms],
     'media-src': ["'self'", 'blob:', 'https:', ...cms],
-    'connect-src': ["'self'", TURNSTILE, 'https://cloudflareinsights.com', ...cms, ...(isDev ? ['ws:'] : [])],
+    'connect-src': ["'self'", TURNSTILE, 'https://cloudflareinsights.com', ...GA_HITS, ...cms, ...(isDev ? ['ws:'] : [])],
     'frame-src': ["'self'", TURNSTILE],
     'frame-ancestors': ["'self'", ...cms],
     'object-src': ["'none'"],
