@@ -22,8 +22,8 @@ describe('the split layout', () => {
     expect(html.match(/class="field half"/g)).toHaveLength(4)
   })
 
-  it('tags the rings as loops, so they stop at reduced motion', () => {
-    expect(html.match(/class="cs-ring cs-ring-\d" data-loop=""/g)).toHaveLength(4)
+  it('keeps the navy panel plain, with no pattern or rings behind the copy', () => {
+    expect(html).not.toMatch(/cs-dots|cs-ring|data-loop/)
   })
 
   it('leaves the standard layout as it was', () => {

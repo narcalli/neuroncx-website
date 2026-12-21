@@ -289,12 +289,6 @@ export const ContactFormBlock: React.FC<Props> = ({
       <section className="ncx-contact ncx-contact--split">
         <style>{contactCss + contactSplitCss}</style>
         <div className="cs-left">
-          <div className="cs-dots" aria-hidden="true" />
-          <div className="cs-rings" aria-hidden="true">
-            {[1, 2, 3, 4].map((n) => (
-              <span key={n} className={`cs-ring cs-ring-${n}`} data-loop="" />
-            ))}
-          </div>
           <div className="cs-copy">
             {leading ? <div className="cs-lead">{leading}</div> : null}
             {copy}
@@ -366,9 +360,7 @@ const contactCss = `
 /**
  * The split layout: the copy on a navy panel to the left, the form on grey to
  * the right, edge to edge under the header like a hero (flush in RenderBlocks,
- * PageView). The copy keeps to the site container's left edge. The rings pulse
- * as a loop, so they stop for visitors who ask for less motion and rest while
- * off screen (globals.css, data-loop).
+ * PageView). The copy keeps to the site container's left edge.
  */
 const contactSplitCss = `
   .ncx-contact--split{--cs-edge:max(20px,calc((100vw - clamp(1180px,75vw,1440px)) / 2 + 32px));
@@ -376,19 +368,8 @@ const contactSplitCss = `
     /* The panels start under the header, on a white strip like the page's own, so the header stays plain over both halves. */
     padding:64px 0 0;background:var(--ncx-white);
     min-height:max(640px,min(100vh,900px));min-height:max(640px,min(100svh,900px))}
-  .ncx-contact--split .cs-left{position:relative;overflow:hidden;isolation:isolate;background:var(--ncx-navy);color:var(--ncx-on-navy);
+  .ncx-contact--split .cs-left{position:relative;background:var(--ncx-navy);color:var(--ncx-on-navy);
     padding:clamp(40px,6vw,80px) clamp(24px,5vw,72px) clamp(48px,6vw,80px) var(--cs-edge)}
-  .ncx-contact--split .cs-dots{position:absolute;inset:0;z-index:-1;pointer-events:none;
-    background-image:radial-gradient(var(--ncx-on-navy-rule) 1px,transparent 1px);background-size:28px 28px;
-    -webkit-mask-image:linear-gradient(to bottom right,#000 10%,rgba(0,0,0,.2));mask-image:linear-gradient(to bottom right,#000 10%,rgba(0,0,0,.2))}
-  .ncx-contact--split .cs-rings{position:absolute;right:-130px;bottom:-130px;width:460px;height:460px;z-index:-1;pointer-events:none}
-  .ncx-contact--split .cs-ring{position:absolute;top:50%;left:50%;border-radius:50%;border:1px solid var(--ncx-on-navy-rule);
-    transform:translate(-50%,-50%);animation:ncxCsPulse 8s ease-in-out infinite}
-  .ncx-contact--split .cs-ring-1{width:170px;height:170px;border-color:var(--ncx-crimson-on-navy);opacity:.5}
-  .ncx-contact--split .cs-ring-2{width:285px;height:285px;animation-delay:2s}
-  .ncx-contact--split .cs-ring-3{width:400px;height:400px;animation-delay:4s}
-  .ncx-contact--split .cs-ring-4{width:515px;height:515px;animation-delay:6s}
-  @keyframes ncxCsPulse{0%,100%{transform:translate(-50%,-50%) scale(.95);opacity:.45}50%{transform:translate(-50%,-50%) scale(1.04);opacity:1}}
   .ncx-contact--split .cs-copy{max-width:520px}
   .ncx-contact--split .cs-lead{--crumb-top:0px}
   .ncx-contact--split .label{color:var(--ncx-crimson-on-navy);font-weight:600}
@@ -416,7 +397,6 @@ const contactSplitCss = `
     .ncx-contact--split{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:0}
     .ncx-contact--split .cs-left{padding:calc(64px + 32px) 20px 44px}
     .ncx-contact--split .cs-right{padding:32px 20px 56px}
-    .ncx-contact--split .cs-rings{width:320px;height:320px;right:-190px;bottom:-200px}
   }
   @media(max-width:600px){.ncx-contact--split form{grid-template-columns:minmax(0,1fr)}}
 `
