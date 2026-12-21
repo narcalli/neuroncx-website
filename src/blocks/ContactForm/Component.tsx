@@ -391,8 +391,7 @@ const contactSplitCss = `
   @keyframes ncxCsPulse{0%,100%{transform:translate(-50%,-50%) scale(.95);opacity:.45}50%{transform:translate(-50%,-50%) scale(1.04);opacity:1}}
   .ncx-contact--split .cs-copy{max-width:520px}
   .ncx-contact--split .cs-lead{--crumb-top:0px}
-  .ncx-contact--split .label{display:flex;align-items:center;gap:12px;color:var(--ncx-crimson-on-navy);font-weight:600}
-  .ncx-contact--split .label::before{content:'';width:24px;height:2px;border-radius:2px;background:var(--ncx-crimson)}
+  .ncx-contact--split .label{color:var(--ncx-crimson-on-navy);font-weight:600}
   .ncx-contact--split h1,.ncx-contact--split h2{color:var(--ncx-on-navy);font-weight:600;font-size:clamp(32px,3.8vw,50px);line-height:1.12;margin-top:4px}
   .ncx-contact--split .intro{color:var(--ncx-on-navy-soft);margin-top:20px}
   .ncx-contact--split .cs-right{display:flex;align-items:center;justify-content:center;background:var(--ncx-cloud);
