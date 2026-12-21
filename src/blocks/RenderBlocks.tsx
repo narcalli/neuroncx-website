@@ -73,6 +73,7 @@ import { TrustPanelBlock } from '@/blocks/TrustPanel/Component'
 import { StatBandBlock } from '@/blocks/StatBand/Component'
 import { StackComparisonBlock } from '@/blocks/StackComparison/Component'
 import { BlockWrapper } from '@/blocks/BlockWrapper'
+import { isSplitContact } from '@/blocks/ContactForm/split'
 
 const blockComponents = {
   agenticFlowDemo: AgenticFlowDemoBlock,
@@ -220,7 +221,7 @@ export const RenderBlocks: React.FC<{
                   align={b.align}
                   hidden={b.hidden}
                   motion={b.motion}
-                  flush={noMargin.includes(String(blockType))}
+                  flush={noMargin.includes(String(blockType)) || isSplitContact(b)}
                 >
                   <Block
                     {...block}

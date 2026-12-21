@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { isSplitContact } from '@/blocks/ContactForm/split'
 import { Breadcrumbs, buildTrail } from '@/components/Breadcrumbs'
 import { ClusterFooter } from '@/components/ClusterFooter'
 import { LivePreviewListener } from '@/components/lazyClient'
@@ -87,7 +88,7 @@ export const PageView = async ({ page, url, draft }: { page: Page; url: string; 
   const firstBlock = Array.isArray(layout) ? layout.find((b) => b && !b.hidden) : undefined
   const firstBlockType = firstBlock ? String(firstBlock.blockType) : ''
   const heroDisabled = !hero || hero.type === 'none' || (hero.type === 'lowImpact' && !hasHeroText(hero.richText))
-  const startsFlush = heroDisabled && flushFirstBlocks.includes(firstBlockType)
+  const startsFlush = heroDisabled && (flushFirstBlocks.includes(firstBlockType) || isSplitContact(firstBlock))
   // A full-bleed navy closing panel meets the navy footer with no page padding between them.
   // A hidden block never renders, so the last block is the last one shown.
   const lastBlock = Array.isArray(layout) ? [...layout].reverse().find((b) => b && !b.hidden) : undefined
@@ -114,7 +115,7 @@ export const PageView = async ({ page, url, draft }: { page: Page; url: string; 
   // else a flush first block, else a container above the blocks (on the
   // page's light background, so never on dark there).
   const onDark = heroDisabled
-    ? startsFlush && (firstBlock?.background === 'navy' || darkHeroes.includes(firstBlockType))
+    ? startsFlush && (firstBlock?.background === 'navy' || darkHeroes.includes(firstBlockType) || isSplitContact(firstBlock))
     : hero.type === 'highImpact'
   const crumbs = page.slug === 'home' ? null : <Breadcrumbs items={buildTrail({ page })} onDark={onDark} />
 
