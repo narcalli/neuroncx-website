@@ -5,6 +5,7 @@ import { IBM_Plex_Mono, Inter, Poppins } from 'next/font/google'
 import React from 'react'
 
 import { Analytics } from '@/components/Analytics'
+import { GA_ID } from '@/components/Analytics/id'
 import { DraftBanner } from '@/components/DraftBanner'
 import { SiteWhatsappButton } from '@/components/SiteWhatsappButton'
 import { Footer } from '@/Footer/Component'
@@ -46,9 +47,6 @@ const labelFont = IBM_Plex_Mono({
   display: 'swap',
   variable: '--font-label',
 })
-
-// The Google Analytics measurement ID (G-...), set in Netlify. Without it there is no tag and no banner.
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID?.trim() || ''
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()

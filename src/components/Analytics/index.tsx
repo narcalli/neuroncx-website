@@ -10,8 +10,8 @@ import { CONSENT_KEY, consentValue, isAnalyticsCookie, OPEN_SETTINGS_EVENT, read
  * Google Analytics behind a cookie banner. Nothing from Google loads, and no
  * cookie is set, until the visitor accepts. The answer is kept in
  * localStorage (consent.ts); "Cookie settings" in the footer reopens the
- * banner. The layout renders this only when NEXT_PUBLIC_GA_ID is set and the
- * site is not in draft mode, and passes load only on a production build, so
+ * banner. The layout renders this only when there is a measurement ID (id.ts)
+ * and the site is not in draft mode, and passes load only on a production build, so
  * local development and CMS previews are never counted.
  */
 

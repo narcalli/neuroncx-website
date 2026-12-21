@@ -4,6 +4,7 @@ import { getGlobal, CMS_TAG } from '@/utilities/cms'
 import { Logo } from '@/components/Logo/Logo'
 import { pickMedia } from '@/utilities/media'
 import { CookieSettingsButton } from '@/components/Analytics'
+import { GA_ID } from '@/components/Analytics/id'
 
 function hrefFor(link: any): string {
   if (
@@ -116,7 +117,7 @@ export async function Footer() {
                 {link?.label}
               </Link>
             ))}
-            {process.env.NEXT_PUBLIC_GA_ID?.trim() ? <CookieSettingsButton className="cookie-settings" /> : null}
+            {GA_ID ? <CookieSettingsButton className="cookie-settings" /> : null}
           </span>
         </div>
       </div>
