@@ -396,13 +396,22 @@ const contactSplitCss = `
   .ncx-contact--split h1,.ncx-contact--split h2{color:var(--ncx-on-navy);font-weight:600;font-size:clamp(32px,3.8vw,50px);line-height:1.12;margin-top:4px}
   .ncx-contact--split .intro{color:var(--ncx-on-navy-soft);margin-top:20px}
   .ncx-contact--split .cs-right{display:flex;align-items:center;justify-content:center;background:var(--ncx-cloud);
-    padding:clamp(32px,5vw,64px) var(--cs-edge) clamp(48px,6vw,80px) clamp(24px,5vw,72px)}
+    padding:clamp(32px,5vw,64px) clamp(24px,5vw,72px) clamp(48px,6vw,80px)}
   .ncx-contact--split .card{width:100%;max-width:620px;box-shadow:var(--ncx-lift)}
   .ncx-contact--split .in{padding:clamp(24px,3.5vw,40px)}
   /* Pairs line up on their boxes when one label runs to two lines. */
   .ncx-contact--split form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:end}
   .ncx-contact--split form > *:not(.half){grid-column:1 / -1}
-  .ncx-contact--split button[type=submit]{width:100%}
+  .ncx-contact--split .card{border-radius:18px}
+  .ncx-contact--split .in{border-radius:17px}
+  .ncx-contact--split .field{margin-bottom:18px}
+  .ncx-contact--split label{font-family:var(--font-body),Arial,sans-serif;font-size:15px;font-weight:500;color:var(--ncx-ink);margin-bottom:8px}
+  .ncx-contact--split input,.ncx-contact--split textarea{border-radius:10px;padding:15px 16px;border-color:var(--ncx-rule-strong)}
+  .ncx-contact--split input:hover,.ncx-contact--split textarea:hover{border-color:var(--ncx-faint)}
+  .ncx-contact--split textarea{min-height:140px}
+  .ncx-contact--split button[type=submit]{width:100%;margin-top:6px;padding:16px 24px;border-radius:10px;font-size:17px;font-weight:600;
+    background:var(--ncx-crimson);color:var(--ncx-on-navy);box-shadow:0 6px 16px rgba(198,40,40,.28);transition:background .2s,transform .2s,box-shadow .2s}
+  .ncx-contact--split button[type=submit]:hover:not([disabled]){background:var(--ncx-crimson-hover);transform:translateY(-1px);box-shadow:0 10px 22px rgba(198,40,40,.36)}
   @media(max-width:960px){
     /* One column: the navy panel runs up under the header, which turns light-on-dark over it. */
     .ncx-contact--split{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:0}
