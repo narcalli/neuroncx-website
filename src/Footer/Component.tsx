@@ -3,6 +3,7 @@ import React from 'react'
 import { getGlobal, CMS_TAG } from '@/utilities/cms'
 import { Logo } from '@/components/Logo/Logo'
 import { pickMedia } from '@/utilities/media'
+import { CookieSettingsButton } from '@/components/Analytics'
 
 function hrefFor(link: any): string {
   if (
@@ -54,6 +55,8 @@ export async function Footer() {
           font-family:var(--font-display),Arial,sans-serif;font-size:14px;color:#9AA5BF;
           display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         .ncx-footer .note a{display:inline;margin:0 0 0 16px;color:#9AA5BF;font-size:14px}
+        .ncx-footer .note .cookie-settings{margin:0 0 0 16px;padding:0;border:0;background:none;color:#9AA5BF;font:inherit;font-size:14px;cursor:pointer}
+        .ncx-footer .note .cookie-settings:hover{color:#fff}
         @media(max-width:900px){
           .ncx-footer .inner{padding-block:44px 28px}
           .ncx-footer .cols{grid-template-columns:1fr;gap:32px}
@@ -113,6 +116,7 @@ export async function Footer() {
                 {link?.label}
               </Link>
             ))}
+            {process.env.NEXT_PUBLIC_GA_ID?.trim() ? <CookieSettingsButton className="cookie-settings" /> : null}
           </span>
         </div>
       </div>
