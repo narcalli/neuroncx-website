@@ -4,6 +4,8 @@ import Link from 'next/link'
 import React, { useRef, useState } from 'react'
 import { SplitHeading } from '@/motion/SplitHeading'
 import { Reveal } from '@/motion/Reveal'
+import { track } from '@/components/Analytics/track'
+import { visitSourceForForm } from '@/utilities/visitSource'
 
 import { Turnstile, TURNSTILE_SITE_KEY } from './Turnstile'
 
@@ -70,20 +72,33 @@ export const ContactFormBlock: React.FC<Props> = ({
 
   const set = (k: string, v: string) => setValues((prev) => ({ ...prev, [k]: v }))
 
+  // Google Analytics (docs/plans/contact-form-tracking.md): form_start once per
+  // form load, on the first focus, and the clock for seconds_to_complete.
+  const startedAt = useRef<number | null>(null)
+  const onFirstFocus = () => {
+    if (startedAt.current !== null) return
+    startedAt.current = Date.now()
+    track('form_start', { form_id: 'contact' })
+  }
+  const failed = (reason: 'missing_fields' | 'invalid_email' | 'robot_check' | 'server_error') =>
+    track('form_error', { form_id: 'contact', error_reason: reason })
+
   const submit = async () => {
     if (status === 'sending') return
+    track('form_submit_attempt', { form_id: 'contact' })
 
     const empty = { name: !values.name.trim(), email: !values.email.trim() }
     setMissing(empty)
     if (empty.name || empty.email) {
       setError('Name and business email are required.')
       setStatus('error')
+      failed('missing_fields')
       // To the first empty field, which names the error through aria-describedby.
       ;(empty.name ? nameRef : emailRef).current?.focus()
       return
     }
 
-    // A filled honeypot means a bot. Show success, save nothing.
+    // A filled honeypot means a bot. Show success, save nothing, and count no lead.
     if (values.website) {
       setStatus('done')
       return
@@ -93,6 +108,7 @@ export const ContactFormBlock: React.FC<Props> = ({
     if (TURNSTILE_SITE_KEY && !token) {
       setError(ROBOT_CHECK_PENDING)
       setStatus('error')
+      failed('robot_check')
       return
     }
 
@@ -110,22 +126,31 @@ export const ContactFormBlock: React.FC<Props> = ({
           mobile: values.mobile,
           message: values.message,
           sourcePage: typeof window !== 'undefined' ? window.location.pathname : '',
+          // Where the visit came from, for every enquiry (utilities/visitSource.ts).
+          source: visitSourceForForm(),
           ...(TURNSTILE_SITE_KEY ? { turnstileToken: token } : {}),
         }),
       })
 
       if (!res.ok) {
-        // The robot check's own message (403, 503); anything else gets the general one.
+        // The route's own message for a bad email (400) or the robot check (403,
+        // 503); anything else gets the general one.
         const data = (await res.json().catch(() => null)) as { error?: string } | null
-        const own = res.status === 403 || res.status === 503 ? data?.error : null
+        const own = res.status === 400 || res.status === 403 || res.status === 503 ? data?.error : null
         setError(own || SEND_FAILED)
         setStatus('error')
+        failed(res.status === 400 ? 'invalid_email' : res.status === 403 || res.status === 503 ? 'robot_check' : 'server_error')
         return
       }
       setStatus('done')
+      track('generate_lead', {
+        form_id: 'contact',
+        seconds_to_complete: startedAt.current === null ? undefined : Math.round((Date.now() - startedAt.current) / 1000),
+      })
     } catch {
       setError(SEND_FAILED)
       setStatus('error')
+      failed('server_error')
     } finally {
       // A Turnstile answer is good for one enquiry: ask for a new one.
       if (TURNSTILE_SITE_KEY) {
@@ -166,6 +191,7 @@ export const ContactFormBlock: React.FC<Props> = ({
     ) : (
       <form
         noValidate
+        onFocus={onFirstFocus}
         onSubmit={(e) => {
           e.preventDefault()
           submit()
