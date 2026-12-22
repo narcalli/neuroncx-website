@@ -5,6 +5,7 @@ import { IBM_Plex_Mono, Inter, Poppins } from 'next/font/google'
 import React from 'react'
 
 import { Analytics } from '@/components/Analytics'
+import { VisitSource } from '@/components/VisitSource'
 import { GA_ID } from '@/components/Analytics/id'
 import { DraftBanner } from '@/components/DraftBanner'
 import { SiteWhatsappButton } from '@/components/SiteWhatsappButton'
@@ -112,6 +113,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <SiteWhatsappButton />
         </MotionProvider>
         {/* Google Analytics behind the cookie banner; never in a CMS preview, and loads only on a production build. */}
+        {/* Where the visit came from, sent with the contact form (utilities/visitSource.ts). */}
+        {!isEnabled ? <VisitSource /> : null}
         {GA_ID && !isEnabled ? <Analytics id={GA_ID} load={process.env.NODE_ENV === 'production'} /> : null}
         {/* Every page, while draft mode is on: a preview is never mistaken for the live site. */}
         {isEnabled ? <DraftBanner version={version ? { at: version.at } : null} /> : null}

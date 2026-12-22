@@ -5,6 +5,7 @@ import Script from 'next/script'
 import React, { useEffect, useState, useSyncExternalStore } from 'react'
 
 import { CONSENT_KEY, consentValue, isAnalyticsCookie, OPEN_SETTINGS_EVENT, readConsent, type Consent } from './consent'
+import { isContactLink, track } from './track'
 
 /**
  * Google Analytics behind a cookie banner. Nothing from Google loads, and no
@@ -55,6 +56,31 @@ export const Analytics: React.FC<{ id: string; load: boolean }> = ({ id, load })
     window.addEventListener(OPEN_SETTINGS_EVENT, open)
     return () => window.removeEventListener(OPEN_SETTINGS_EVENT, open)
   }, [])
+
+  // Every click on a link to the contact page, from anywhere on the site (track.ts).
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
+      if (!link || !isContactLink(link.href, window.location.href)) return
+      track('cta_click', { cta_location: window.location.pathname, cta_label: link.textContent ?? '' })
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [])
+
+  // In local development Google's tag never loads, so events would go nowhere.
+  // A stand-in gtag keeps them in window.dataLayer, where they can be checked;
+  // nothing leaves the browser.
+  useEffect(() => {
+    if (load || consent !== 'granted') return
+    const w = window as unknown as { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void }
+    w.dataLayer = w.dataLayer || []
+    if (typeof w.gtag !== 'function')
+      w.gtag = function gtag() {
+        // eslint-disable-next-line prefer-rest-params
+        w.dataLayer!.push(arguments)
+      }
+  }, [load, consent])
 
   // Google's own switch: a tag already on the page stops sending once declined.
   useEffect(() => {

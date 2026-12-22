@@ -9,6 +9,7 @@ import {
   verifyTurnstile,
 } from '@/utilities/enquiryGuard'
 import { getPayloadURL } from '@/utilities/getURL'
+import { cleanVisitSource } from '@/utilities/visitSource'
 
 /**
  * Receives the contact form and forwards it to the CMS.
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
     if (check === 'unavailable') return NextResponse.json({ error: ROBOT_CHECK_UNAVAILABLE }, { status: 503 })
   }
 
-  // Only the fields the collection expects — anything else the client sent is
+  // Only the fields the collection expects: anything else the client sent is
   // dropped rather than passed through.
   const payload = {
     name,
@@ -61,6 +62,8 @@ export async function POST(req: NextRequest) {
     mobile: String(body?.mobile || '').trim(),
     message: String(body?.message || '').trim(),
     sourcePage: String(body?.sourcePage || '').trim(),
+    // Where the visit came from (utilities/visitSource.ts), known keys only.
+    source: cleanVisitSource(body?.source),
   }
 
   const cms = getPayloadURL()
