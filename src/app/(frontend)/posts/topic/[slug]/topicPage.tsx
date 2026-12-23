@@ -43,6 +43,7 @@ export const renderTopicPage = async (slug: string, pageParam?: string) => {
 export const topicPageMetadata = async (slug: string, pageParam?: string): Promise<Metadata> => {
   const page = pageOf(pageParam) ?? 1
   const found = await load(slug, page)
-  if (!found) return {}
+  // A page that will be not found keeps the not-found page's own metadata.
+  if (!found || !found.posts.totalDocs || page > found.posts.totalPages) return {}
   return topicMetadata(found.topic, page, found.posts.totalDocs)
 }

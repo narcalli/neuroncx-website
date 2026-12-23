@@ -112,6 +112,11 @@ describe('a topic page', () => {
     await expect(TopicPageN(params('bot-swarm', 'x'))).rejects.toThrow('NOT_FOUND')
   })
 
+  it("leaves a not-found topic page the not-found page's own metadata", async () => {
+    getPaginated.mockResolvedValue({ docs: [], totalDocs: 0, totalPages: 0, page: 1 })
+    expect(await topicMeta(params('bot-swarm'))).toEqual({})
+  })
+
   it('sends page 1 to the topic page itself', async () => {
     getPaginated.mockResolvedValue(posts(3))
     await expect(TopicPageN(params('bot-swarm', '1'))).rejects.toThrow('REDIRECT /posts/topic/bot-swarm')
