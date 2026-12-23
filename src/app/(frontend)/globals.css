@@ -492,3 +492,11 @@ a:hover .ncx-arrow,
 button:hover .ncx-arrow {
   transform: translateX(4px);
 }
+
+/* A block that draws nothing, such as an Article grid with no articles, takes
+   no room: its wrapper (blocks/BlockWrapper.tsx) has no margin or padding left
+   to show. */
+[data-block]:empty,
+[data-block]:has(> div:only-child:empty) {
+  display: none;
+}
