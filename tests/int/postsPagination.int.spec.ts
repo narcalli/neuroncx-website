@@ -6,6 +6,8 @@ const { getPaginated } = vi.hoisted(() => ({ getPaginated: vi.fn() }))
 vi.mock('@/utilities/cms', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/utilities/cms')>()),
   getPaginated,
+  // The topic row: none in these tests.
+  getMany: async () => [],
 }))
 vi.mock('@/utilities/siteSettings', () => ({
   getSiteSettings: async () => ({ siteName: 'NeuronCx', titleSuffix: '' }),

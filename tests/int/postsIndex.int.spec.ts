@@ -11,6 +11,8 @@ vi.mock('@/utilities/cms', async (importOriginal) => {
   return {
     ...actual,
     getPaginated,
+    // The topic row: none in these tests.
+    getMany: async () => [],
   }
 })
 
@@ -90,7 +92,7 @@ describe('the /posts index page', () => {
 
   it('builds metadata through generateMeta with canonical /posts', async () => {
     const meta = await generateMetadata()
-    expect(meta.title).toBe('Blog: Conversational AI and WhatsApp Flows | NeuronCx')
+    expect(meta.title).toBe('Articles on CRM, CX and AI Agents | NeuronCx')
     expect(meta.alternates?.canonical).toBe('https://neuroncx.in/posts')
   })
 

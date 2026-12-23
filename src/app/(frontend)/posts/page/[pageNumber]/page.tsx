@@ -4,6 +4,7 @@ import React from 'react'
 
 import { loadPostsPage, PostsIndex, postsMetadata } from '@/components/PostsIndex'
 import { notFoundUnlessCmsDown } from '@/utilities/cms'
+import { topicsWithArticles } from '@/utilities/topics'
 
 /**
  * The blog index from page 2 on, with /posts's template, title rules and
@@ -24,10 +25,10 @@ export default async function PostsPage({ params }: Args) {
   const page = await pageOf(params)
   if (page === null) notFoundUnlessCmsDown()
   if (page === 1) permanentRedirect('/posts')
-  const posts = await loadPostsPage(page)
+  const [posts, topics] = await Promise.all([loadPostsPage(page), topicsWithArticles()])
   // A page past the last has no posts: not found, unless the CMS did not answer.
   if (!posts.docs.length || page > posts.totalPages) notFoundUnlessCmsDown()
-  return <PostsIndex page={page} posts={posts} />
+  return <PostsIndex page={page} posts={posts} topics={topics} />
 }
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
