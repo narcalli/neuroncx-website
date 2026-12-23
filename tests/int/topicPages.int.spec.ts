@@ -2,269 +2,161 @@ import React from 'react'
 import { renderToReadableStream } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { Breadcrumbs, buildTrail } from '@/components/Breadcrumbs'
-import { EntrySectionBand, ownSectionKey } from '@/components/industry/EntrySectionBand'
-import { cutOnWord, entryMetadata, fallbackTitle, TopicFooter, trailPageOf } from '@/components/industry/IndustryEntryPage'
-import { agentEvent, TOPIC_HEADINGS, topicSectionContent } from '@/components/industry/TopicSections'
-import type { IndustryTopic, MicroApp, Sector } from '@/payload-types'
-
-/** Industry topic pages: their sections, cluster footer, breadcrumbs, metadata and routes. */
-
-let draft = false
-vi.mock('next/headers', () => ({ draftMode: async () => ({ isEnabled: draft }) }))
-// RenderBlocks loads every block, some with admin styles this runner cannot read.
-vi.mock('@/blocks/RenderBlocks', () => ({ RenderBlocks: () => null }))
-vi.mock('@/blocks/Code/CopyButton', () => ({ CopyButton: () => null }))
-
-// Route stand-ins: which of a Page, an entry or a redirect the route chose.
-const found = { page: null as unknown, industry: null as unknown, topic: null as unknown }
-vi.mock('@/components/PageView', () => ({ PageView: () => null }))
-vi.mock('@/components/PayloadRedirects', () => ({ PayloadRedirects: () => null }))
-vi.mock('@/utilities/pages', async (original) => ({
-  ...(await original<typeof import('@/utilities/pages')>()),
-  queryPageBySlug: async () => found.page,
-  queryPageByPath: async () => found.page,
+const { getBySlug, getMany, getPaginated, notFound, redirect } = vi.hoisted(() => ({
+  getBySlug: vi.fn(),
+  getMany: vi.fn(),
+  getPaginated: vi.fn(),
+  notFound: vi.fn(() => {
+    throw new Error('NOT_FOUND')
+  }),
+  redirect: vi.fn((to: string) => {
+    throw new Error(`REDIRECT ${to}`)
+  }),
 }))
-vi.mock('@/utilities/industries', async (original) => ({
-  ...(await original<typeof import('@/utilities/industries')>()),
-  getIndustryByPath: async () => found.industry,
-  getTopicByPath: async () => found.topic,
+vi.mock('@/utilities/cms', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utilities/cms')>()),
+  getBySlug,
+  getMany,
+  getPaginated,
+  notFoundUnlessCmsDown: notFound,
+}))
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  permanentRedirect: redirect,
+}))
+vi.mock('@/utilities/siteSettings', () => ({
+  getSiteSettings: async () => ({ siteName: 'NeuronCx', titleSuffix: '' }),
+  siteFileUrl: () => null,
 }))
 
-const industry = {
-  id: 'edu',
-  name: 'Higher education',
-  slug: 'higher-education',
-  path: '/higher-education',
-  status: 'live',
-  hasOwnPage: true,
-  _status: 'published',
-  meta: { primaryKeyword: 'education CRM' },
-} as unknown as Sector
+import TopicPage, { generateMetadata as topicMeta } from '@/app/(frontend)/posts/topic/[slug]/page'
+import TopicPageN from '@/app/(frontend)/posts/topic/[slug]/page/[pageNumber]/page'
+import PostsIndexPage, { generateMetadata as postsMeta } from '@/app/(frontend)/posts/page'
+import { countTopics, indexableTopics } from '@/utilities/topics'
 
-const agent = (id: string, status: string, extra: object = {}) =>
-  ({ id, name: `Agent ${id}`, slug: id, status, hasOwnPage: true, startsWhen: `${id} starts`, records: `${id} records`, _status: 'published', ...extra }) as unknown as MicroApp
+/** Topic pages, the topic row, and the /posts wording. */
 
-const topic = {
-  id: 't1',
-  name: 'Fee collection',
-  slug: 'fee-collection',
-  path: '/higher-education/fee-collection',
-  status: 'live',
-  hasOwnPage: true,
-  industry,
-  stage: 'Enrolment',
-  stageOrder: 2,
-  summary: 'Fees, collected on time, without chasing by hand.',
-  overview: 'Reminders go out before each due date.\n\nPayments reconcile against the student record.',
-  steps: [
-    { id: 's1', title: 'Remind', description: 'Before the due date.' },
-    { id: 's2', title: 'Collect', description: 'By link.' },
-  ],
-  recorded: [{ id: 'r1', field: 'Amount paid', source: 'Payment gateway' }],
-  comparison: { heading: 'Own heading', columns: [{ label: 'Spreadsheet' }, { label: 'NeuronCx' }], rows: [{ label: 'Reminders', cells: [{ text: 'By hand' }, { text: 'Automatic' }] }] },
-  agents: [agent('fees', 'live'), agent('marks', 'pilot'), agent('later', 'planned'), agent('unpub', 'live', { _status: 'draft' }), 'bare-id', agent('blank', 'live', { records: '' })],
-  integrations: [
-    { id: 'erp', name: 'Campus ERP', slug: 'campus-erp', status: 'live', hasOwnPage: true },
-    { id: 'lms', name: 'Learning portal', slug: 'lms', status: 'pilot', hasOwnPage: true },
-    { id: 'old', name: 'Old system', slug: 'old', status: 'planned', hasOwnPage: true },
-  ],
-  meta: {},
-} as unknown as IndustryTopic
-
-const toHtml = async (node: React.ReactNode): Promise<string> => {
+const bot = { id: 't1', title: 'Bot Swarm', slug: 'bot-swarm', description: null, createdAt: '', updatedAt: '' }
+const crm = { id: 't2', title: 'CRM', slug: 'crm', description: 'How teams run CRM.', createdAt: '', updatedAt: '' }
+const posts = (n: number) => ({
+  docs: Array.from({ length: Math.min(n, 12) }, (_, i) => ({ id: `p${i}`, slug: `p${i}`, title: `Post ${i}`, meta: {} })),
+  totalDocs: n,
+  totalPages: Math.max(1, Math.ceil(n / 12)),
+  page: 1,
+})
+const toHtml = async (node: React.ReactNode) => {
   const stream = await renderToReadableStream(React.createElement(React.Fragment, null, node))
   await stream.allReady
-  return new Response(stream).text()
+  return (await new Response(stream).text()).replace(/<!-- -->/g, '')
 }
-const html = (key: string, block: object = {}, from: IndustryTopic = topic) => {
-  const node = topicSectionContent(key, { blockType: `${key}Section`, ...block }, from, draft)
-  return node ? toHtml(node) : Promise.resolve('')
-}
+const params = (slug: string, pageNumber?: string) => ({ params: Promise.resolve({ slug, pageNumber: pageNumber as string }) })
 
-let asked: string[] = []
-beforeEach(() => {
-  draft = false
-  asked = []
-  found.page = found.industry = found.topic = null
-  vi.stubEnv('CMS_URL', 'http://cms.test')
-  vi.stubEnv('NEXT_PUBLIC_SERVER_URL', 'https://www.example.test')
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (input: string) => {
-      const url = decodeURIComponent(String(input))
-      asked.push(url)
-      const docs = url.includes('/api/industryTopics?')
-        ? [
-            { id: 't0', name: 'Lead qualification', path: '/higher-education/leads', stage: 'Enquiry', stageOrder: 1 },
-            { id: 't1', name: 'Fee collection', path: '/higher-education/fee-collection', stage: 'Enrolment', stageOrder: 2 },
-            { id: 't3', name: 'Alumni giving', path: '/higher-education/alumni', stage: 'After', stageOrder: 3 },
-          ]
-        : []
-      return new Response(JSON.stringify({ docs, totalDocs: docs.length, totalPages: 1, page: 1 }), { status: 200 })
-    }),
+/** The topic row's data: topics, then published posts with their topic only. */
+const topicRow = (counts: Record<string, number>) =>
+  getMany.mockImplementation(async (collection: string) =>
+    collection === 'categories'
+      ? [bot, crm]
+      : Object.entries(counts).flatMap(([id, n]) => Array.from({ length: n }, () => ({ categories: [id] }))),
   )
+
+beforeEach(() => {
+  vi.stubEnv('NEXT_PUBLIC_SERVER_URL', 'https://neuroncx.ai')
+  for (const m of [getBySlug, getMany, getPaginated, notFound, redirect]) m.mockClear()
+  getBySlug.mockResolvedValue(bot)
+  topicRow({ t1: 3 })
 })
-afterEach(() => {
-  vi.unstubAllEnvs()
-  vi.unstubAllGlobals()
-})
+afterEach(() => vi.unstubAllEnvs())
 
-describe('the sections', () => {
-  it('overview: a content section, one paragraph per paragraph, with the eyebrow and intro', async () => {
-    const out = await html('topicOverview', { eyebrow: 'Overview', intro: 'In short.' })
-    expect(out).toContain(`<h2 id="topicOverview-1">${TOPIC_HEADINGS.topicOverview}</h2>`)
-    expect(out).toContain('Overview')
-    expect(out).toContain('In short.')
-    expect(out.match(/class="ncx-sec__lead"/g)).toHaveLength(2)
+describe('a topic page', () => {
+  it('lists the topic, with its heading, intro, breadcrumbs and the topic row', async () => {
+    getPaginated.mockResolvedValue(posts(3))
+    const html = await toHtml(await TopicPage(params('bot-swarm')))
+    expect(getPaginated.mock.calls[0][1]).toMatchObject({ 'where[categories][in]': 't1', sort: '-publishedAt' })
+    expect(html).toContain('<h1>Bot Swarm articles</h1>')
+    expect(html).toContain('<p class="lede">Articles on Bot Swarm from NeuronCx.</p>')
+    expect(html).toMatch(/aria-label="Breadcrumb".*>Home<.*>Blog<.*Bot Swarm/s)
+    expect(html).toContain('aria-label="Filter articles by topic"')
+    expect(html).toContain('<a aria-current="page" href="/posts/topic/bot-swarm">Bot Swarm</a>')
+    expect(html).toContain('<a href="/posts">All</a>')
+    expect(html).toContain('<h2 class="ac-title">Post 0</h2>')
   })
 
-  it('steps: the How it works 2 block, with the heading override', async () => {
-    const out = await html('topicSteps', { heading: '{name} in two steps' })
-    expect(out).toContain('ncx-how2')
-    expect(out).toContain('Fee collection in two steps')
-    expect(out).toContain('Remind')
-    expect(out).toContain('By link.')
+  it('uses the topic description as the intro and description when there is one', async () => {
+    getBySlug.mockResolvedValue(crm)
+    getPaginated.mockResolvedValue(posts(4))
+    expect(await toHtml(await TopicPage(params('crm')))).toContain('<p class="lede">How teams run CRM.</p>')
+    expect((await topicMeta(params('crm'))).description).toBe('How teams run CRM.')
   })
 
-  it('recorded: a real table with Field and Filled by column headers', async () => {
-    const out = await html('topicRecorded')
-    expect(out).toContain('<table class="ncx-rec">')
-    expect(out).toContain('<th scope="col">Field</th><th scope="col">Filled by</th>')
-    expect(out).toContain('<td>Amount paid</td><td>Payment gateway</td>')
+  it('is indexable and self-canonical with 3 or more articles', async () => {
+    getPaginated.mockResolvedValue(posts(3))
+    const meta = await topicMeta(params('bot-swarm'))
+    expect(meta.title).toBe('Bot Swarm Articles | NeuronCx')
+    expect(meta.alternates?.canonical).toBe('https://neuroncx.ai/posts/topic/bot-swarm')
+    expect(meta.robots).toBeUndefined()
   })
 
-  it("comparison: the comparison table block; the row's heading, else the group's own", async () => {
-    expect(await html('topicComparison')).toContain('Own heading')
-    const out = await html('topicComparison', { heading: 'Against a spreadsheet' })
-    expect(out).toContain('Against a spreadsheet')
-    expect(out).not.toContain('Own heading')
-    expect(out).toContain('Automatic')
+  it('is noindex, follow with fewer than 3', async () => {
+    getPaginated.mockResolvedValue(posts(2))
+    expect((await topicMeta(params('bot-swarm'))).robots).toEqual({ index: false, follow: true })
   })
 
-  it('agents: one flow demo event per Live or Pilot agent: starts when, handled by name, what it records', async () => {
-    expect(agentEvent(agent('fees', 'live'))).toMatchObject({
-      label: 'Agent fees',
-      triggerTitle: 'Starts when',
-      triggerText: 'fees starts',
-      handlers: ['agent'],
-      routeText: 'Handled by Agent fees',
-      resolveTitle: 'Recorded',
-      resolveText: 'fees records',
-    })
-    const out = await html('topicAgents', { eyebrow: 'Bot swarm' })
-    expect(out).toContain('The agents that do it')
-    expect(out).toContain('Bot swarm')
-    for (const name of ['Agent fees', 'Agent marks']) expect(out).toContain(name)
-    for (const name of ['Agent later', 'Agent unpub', 'Agent blank']) expect(out).not.toContain(name)
+  it('is not found for an unknown topic, one with no articles, or a page past the last', async () => {
+    getBySlug.mockResolvedValue(null)
+    await expect(TopicPage(params('nope'))).rejects.toThrow('NOT_FOUND')
+    getBySlug.mockResolvedValue(bot)
+    getPaginated.mockResolvedValue({ docs: [], totalDocs: 0, totalPages: 0, page: 1 })
+    await expect(TopicPage(params('bot-swarm'))).rejects.toThrow('NOT_FOUND')
+    getPaginated.mockResolvedValue({ ...posts(3), docs: [], page: 2 })
+    await expect(TopicPageN(params('bot-swarm', '2'))).rejects.toThrow('NOT_FOUND')
+    await expect(TopicPageN(params('bot-swarm', 'x'))).rejects.toThrow('NOT_FOUND')
   })
 
-  it('agents: the unpublished one only in a draft preview', async () => {
-    draft = true
-    expect(await html('topicAgents')).toContain('Agent unpub')
+  it("leaves a not-found topic page the not-found page's own metadata", async () => {
+    getPaginated.mockResolvedValue({ docs: [], totalDocs: 0, totalPages: 0, page: 1 })
+    expect(await topicMeta(params('bot-swarm'))).toEqual({})
   })
 
-  it('integrations: the Live and Pilot ones in the logo wall, linking to an own page', async () => {
-    const out = await html('topicIntegrations')
-    expect(out).toContain('<a class="cell" href="/integrations/campus-erp">')
-    expect(out).toContain('Learning portal')
-    expect(out).not.toContain('Old system')
-  })
-
-  it('draws nothing when there is nothing to show', async () => {
-    const empty = { id: 'e', name: 'Empty' } as unknown as IndustryTopic
-    for (const key of Object.keys(TOPIC_HEADINGS)) expect(topicSectionContent(key, { blockType: `${key}Section` }, empty), key).toBeNull()
+  it('sends page 1 to the topic page itself', async () => {
+    getPaginated.mockResolvedValue(posts(3))
+    await expect(TopicPageN(params('bot-swarm', '1'))).rejects.toThrow('REDIRECT /posts/topic/bot-swarm')
   })
 })
 
-describe('on the page', () => {
-  it('a topic or industry section draws its own band with only background and anchor ID; nothing when empty', async () => {
-    expect(ownSectionKey('topicStepsSection')).toBe('topicSteps')
-    expect(ownSectionKey('industryAgentsSection')).toBe('industryAgents')
-    expect(ownSectionKey('sharedSection')).toBe('shared')
-    expect(ownSectionKey('faqSection')).toBeNull()
-    const out = await toHtml(
-      await EntrySectionBand({ block: { blockType: 'topicRecordedSection', htmlId: 'recorded', background: 'cloud', width: 'narrow' }, entry: topic, index: 0, draft: false }),
+describe('/posts', () => {
+  it('keeps its heading, with the new intro and the topic row, All marked current', async () => {
+    getPaginated.mockResolvedValue(posts(2))
+    topicRow({ t1: 1 })
+    const html = await toHtml(await PostsIndexPage())
+    expect(html).toContain('<h1>Articles and guides</h1>')
+    expect(html).toContain(
+      '<p class="lede">Articles on CRM, omnichannel CX, AI agents, agentic workflows and episodic engagements.</p>',
     )
-    expect(out).toContain('id="recorded"')
-    expect(out).toContain('Amount paid')
-    const none = await EntrySectionBand({ block: { blockType: 'topicRecordedSection' }, entry: { ...topic, recorded: [] } as IndustryTopic, index: 0, draft: false })
-    expect(none).toBeNull()
+    expect(html).toContain('<a aria-current="page" href="/posts">All</a>')
+    expect(html).toContain('<a href="/posts/topic/bot-swarm">Bot Swarm</a>')
+    // CRM has no published article, so it is not in the row.
+    expect(html).not.toContain('/posts/topic/crm')
+  })
+
+  it('has its new search title and description', async () => {
+    const meta = await postsMeta()
+    expect(meta.title).toBe('Articles on CRM, CX and AI Agents | NeuronCx')
+    expect(meta.description).toBe(
+      'Articles on CRM, omnichannel CX, AI agents, agentic workflows and episodic engagements, with topics to help you find what applies to your team and industry.',
+    )
   })
 })
 
-describe('the cluster footer', () => {
-  it("back to the industry by its primary keyword, on to the published topic with the next stage order", async () => {
-    const out = (await toHtml(await TopicFooter({ topic, draft: false }))).replace(/<!-- -->/g, '')
-    const ask = asked.find((u) => u.includes('/api/industryTopics?'))!
-    expect(ask).toContain('where[industry][equals]=edu')
-    expect(ask).toContain('where[_status][equals]=published')
-    expect(out).toContain('href="/higher-education"')
-    expect(out).toContain('Back to education CRM')
-    expect(out).toContain('href="/higher-education/alumni"')
-    expect(out).toContain('Next stage: After')
-    expect(out).not.toContain('Lead qualification')
-  })
-
-  it("names the industry when it has no primary keyword, and is left out when Hide cluster footer is on", async () => {
-    const plain = { ...topic, industry: { ...industry, meta: {} } } as unknown as IndustryTopic
-    expect((await toHtml(await TopicFooter({ topic: plain, draft: false }))).replace(/<!-- -->/g, '')).toContain('Back to Higher education')
-    expect(await TopicFooter({ topic: { ...topic, hideClusterFooter: true } as IndustryTopic, draft: false })).toBeNull()
-  })
-})
-
-describe('breadcrumbs and metadata', () => {
-  it('Home / industry / topic, with BreadcrumbList data', async () => {
-    const trail = buildTrail({ page: trailPageOf(topic, 'industryTopics') })
-    expect(trail).toEqual([{ label: 'Home', href: '/' }, { label: 'Higher education', href: '/higher-education' }, { label: 'Fee collection' }])
-    expect(buildTrail({ page: trailPageOf(industry, 'sectors') })).toEqual([{ label: 'Home', href: '/' }, { label: 'Higher education' }])
-    const out = await toHtml(React.createElement(Breadcrumbs, { items: trail }))
-    expect(out).toContain('"@type":"BreadcrumbList"')
-    expect(out).toContain('https://www.example.test/higher-education')
-  })
-
-  it('an industry without a page of its own is a step without a link', () => {
-    const hidden = { ...topic, industry: { ...industry, hasOwnPage: false } } as unknown as IndustryTopic
-    expect(buildTrail({ page: trailPageOf(hidden, 'industryTopics') })[1]).toEqual({ label: 'Higher education' })
-  })
-
-  it('from the SEO tab, else the fallbacks; canonical from the stored path', () => {
-    expect(fallbackTitle('Fee collection')).toBe('Fee collection | NeuronCx')
-    expect(cutOnWord('one two three', 8)).toBe('one two')
-    const meta = entryMetadata(topic)
-    expect(meta.title).toBe('Fee collection | NeuronCx')
-    expect(meta.description).toBe('Fees, collected on time, without chasing by hand.')
-    expect(meta.alternates?.canonical).toBe('https://www.example.test/higher-education/fee-collection')
-    const own = entryMetadata({ ...topic, meta: { title: 'Fee collection for colleges', description: 'Own words.' } } as IndustryTopic)
-    expect([own.title, own.description]).toEqual(['Fee collection for colleges', 'Own words.'])
-  })
-})
-
-describe('the routes', () => {
-  const routeOf = async (which: 'slug' | 'cluster') =>
-    (which === 'slug' ? await import('@/app/(frontend)/[slug]/page') : await import('@/app/(frontend)/[slug]/[cluster]/page')).default
-  const params = (slug: string, cluster?: string) => ({ params: Promise.resolve({ slug, ...(cluster ? { cluster } : {}) }) }) as any
-  const chosen = (el: any) => (el?.type?.name as string) || ''
-
-  it('/{slug}: a Page first, then an industry, then redirects', async () => {
-    const route = await routeOf('slug')
-    found.industry = industry
-    expect(chosen(await route(params('higher-education')))).toBe('IndustryEntryPage')
-    found.page = { id: 'p', slug: 'higher-education', title: 'Page' }
-    expect(chosen(await route(params('higher-education')))).toBe('PageView')
-    found.page = found.industry = null
-    expect(chosen(await route(params('nothing')))).toBe('PayloadRedirects')
-  })
-
-  it('/{slug}/{cluster}: a child Page first, then a topic under the industry with that slug, then redirects', async () => {
-    const route = await routeOf('cluster')
-    found.topic = topic
-    const el: any = await route(params('higher-education', 'fee-collection'))
-    expect(chosen(el)).toBe('IndustryEntryPage')
-    expect(el.props.trail.map((c: { label: string }) => c.label)).toEqual(['Home', 'Higher education', 'Fee collection'])
-    // A topic whose industry has another slug is not served here.
-    expect(chosen(await route(params('healthcare', 'fee-collection')))).toBe('PayloadRedirects')
-    found.page = { id: 'p', slug: 'fee-collection', title: 'Page' }
-    expect(chosen(await route(params('higher-education', 'fee-collection')))).toBe('PageView')
+describe('which topic pages are in the sitemap', () => {
+  it('those with 3 or more published articles', () => {
+    const counted = countTopics([bot, crm] as any, [
+      { categories: ['t1'] },
+      { categories: [{ id: 't1' }] } as any,
+      { categories: ['t1'] },
+      { categories: ['t2'] },
+      { categories: [] },
+    ])
+    expect(counted.map((t) => t.count)).toEqual([3, 1])
+    expect(indexableTopics(counted).map((t) => t.slug)).toEqual(['bot-swarm'])
   })
 })

@@ -1,11 +1,12 @@
 import { CONTENT_COLLECTIONS, type ContentCollectionSlug } from '@/content/registry'
-import type { Customer, Integration, Post } from '@/payload-types'
+import type { Category, Customer, Integration, Post } from '@/payload-types'
 import { CMS_TAG, getManyOrThrow } from '@/utilities/cms'
 import { getEntries, getHub, siteOrigin } from '@/utilities/content'
 import { publicCustomerQuery } from '@/utilities/customers'
 import { getIndustryPages } from '@/utilities/industries'
 import { hiddenFromSearch } from '@/utilities/searchVisibility'
 import { customerEntries, integrationEntries, postEntries } from '@/utilities/sitemapEntries'
+import { countTopics, indexableTopics } from '@/utilities/topics'
 
 /**
  * The sitemap for content collections: every entry page (published, Live or
@@ -47,7 +48,7 @@ export async function GET(request: Request) {
   }
 
   // These throw when the CMS does not answer (as pages-sitemap.xml), so a failed request never drops them from a cached sitemap.
-  const [integrations, customers, posts] = await Promise.all([
+  const [integrations, customers, posts, topics] = await Promise.all([
     getManyOrThrow<Integration>(
       'integrations',
       {
@@ -65,12 +66,15 @@ export async function GET(request: Request) {
       { tags: [CMS_TAG, 'customers'] },
     ),
     getManyOrThrow<Post>('posts', { 'where[_status][equals]': 'published', limit: 1000, depth: 0 }, { tags: [CMS_TAG, 'posts'] }),
+    getManyOrThrow<Category>('categories', { limit: 100, depth: 0, sort: 'createdAt' }, { tags: [CMS_TAG, 'posts'] }),
   ])
   urls.push(
     ...integrationEntries(integrations, origin),
     ...customerEntries(customers, origin),
     { loc: `${origin}/integrations` },
     { loc: `${origin}/posts` },
+    // Topic pages with enough articles to be worth indexing (utilities/topics.ts).
+    ...indexableTopics(countTopics(topics, posts)).map((t) => ({ loc: `${origin}/posts/topic/${t.slug}` })),
     ...postEntries(posts, origin),
   )
 

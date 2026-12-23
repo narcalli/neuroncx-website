@@ -150,14 +150,14 @@ export const BlockWrapper: React.FC<Props> = ({
 
   if (!hasOuter && !hasInner) {
     return (
-      <div id={htmlId || undefined} className={isFlush ? '' : 'my-4'} data-motion={still}>
+      <div id={htmlId || undefined} className={isFlush ? '' : 'my-4'} data-motion={still} data-block="">
         {children}
       </div>
     )
   }
 
   return (
-    <div id={htmlId || undefined} className={isFlush ? '' : 'my-4'} style={outer} data-motion={still}>
+    <div id={htmlId || undefined} className={isFlush ? '' : 'my-4'} style={outer} data-motion={still} data-block="">
       {content}
     </div>
   )

@@ -11,6 +11,8 @@ vi.mock('@/utilities/cms', async (importOriginal) => {
   return {
     ...actual,
     getPaginated,
+    // The topic row: none in these tests.
+    getMany: async () => [],
   }
 })
 
@@ -38,7 +40,7 @@ describe('the /posts index page', () => {
     vi.unstubAllEnvs()
   })
 
-  it('lists published posts sorted by -publishedAt with h1 "Articles and guides" and paragraph fallback for short meta descriptions', async () => {
+  it('lists published posts sorted by -publishedAt in the shared cards, each with its topic, date and meta description', async () => {
     getPaginated.mockResolvedValue({
       docs: [
         {
@@ -46,29 +48,15 @@ describe('the /posts index page', () => {
           slug: 'four-essential-whatsapp-flows-for-healthcare',
           title: 'Four Essential Whatsapp Flows for Healthcare Establishments',
           publishedAt: '2026-09-17T05:39:19.418Z',
-          meta: { description: 'Omnichannel Cx' },
-          content: {
-            root: {
-              children: [
-                {
-                  type: 'paragraph',
-                  children: [
-                    {
-                      type: 'text',
-                      text: 'Customized transactional WhatsApp forms that use the WhatsApp Business API.',
-                    },
-                  ],
-                },
-              ],
-            },
-          },
+          categories: [{ id: 't1', title: 'Omnichannel CX', slug: 'omnichannel-cx' }],
+          meta: { description: 'Four flows a clinic can run on WhatsApp.' },
         },
         {
           id: 'p2',
           slug: 'can-whatsapp-flow-api-form-compare-with-native-apps-experience',
           title: 'Whatsapp Flows vs Native App Carts',
           publishedAt: '2026-09-17T05:43:50.422Z',
-          meta: { description: 'Are They Ready to Replace Native App Carts in production?' },
+          meta: {},
         },
       ],
       page: 1,
@@ -94,53 +82,17 @@ describe('the /posts index page', () => {
     expect(html).toContain('<h1>Articles and guides</h1>')
     expect(html).toContain('aria-label="Breadcrumb"')
     expect(html).toContain('href="/posts/four-essential-whatsapp-flows-for-healthcare"')
-    expect(html).toContain('<h2>Four Essential Whatsapp Flows for Healthcare Establishments</h2>')
-    expect(html).toContain('Customized transactional WhatsApp forms that use the WhatsApp Business API.')
-    expect(html).not.toContain('>Omnichannel Cx<')
-    expect(html).toContain('Are They Ready to Replace Native App Carts in production?')
-  })
-
-  it('skips a description or opening paragraph that repeats the title, and keeps the words inside links', async () => {
-    getPaginated.mockResolvedValue({
-      docs: [
-        {
-          id: 'p3',
-          slug: 'leverage-whatsapp-flows',
-          title: 'Leverage WhatsApp Flows for Transactional Forms | NeuronCX',
-          meta: { description: 'Leverage WhatsApp Flows for Transactional Forms' },
-          content: {
-            root: {
-              children: [
-                { type: 'paragraph', children: [{ type: 'text', text: 'Leverage WhatsApp Flows for Transactional Forms' }] },
-                {
-                  type: 'paragraph',
-                  children: [
-                    { type: 'text', text: 'Flows now carry ' },
-                    { type: 'link', children: [{ type: 'text', text: 'multi-step forms' }] },
-                    { type: 'text', text: ' with validation inside the chat.' },
-                  ],
-                },
-              ],
-            },
-          },
-        },
-        { id: 'p4', slug: 'no-body', title: 'A post with no body', meta: { description: 'Omnichannel Cx' } },
-      ],
-      page: 1,
-      totalDocs: 2,
-      totalPages: 1,
-    })
-
-    const html = await toHtml(await PostsIndexPage())
-    expect(html).toContain('<p class="excerpt">Flows now carry multi-step forms with validation inside the chat.</p>')
-    expect(html).not.toContain('<p class="excerpt">Leverage WhatsApp Flows')
-    // Nothing worth showing: no excerpt at all rather than "Omnichannel Cx".
-    expect(html).toContain('<h2>A post with no body</h2></a>')
+    expect(html).toContain('<h2 class="ac-title">Four Essential Whatsapp Flows for Healthcare Establishments</h2>')
+    expect(html).toContain('<span class="ac-topic">Omnichannel CX</span><span class="ac-date">17 Sept 2026</span>')
+    expect(html).toContain('<p class="ac-desc">Four flows a clinic can run on WhatsApp.</p>')
+    // No topic and no description: the card still draws, without them.
+    expect(html).toContain('<h2 class="ac-title">Whatsapp Flows vs Native App Carts</h2></div></a>')
+    expect(html).not.toContain('No image')
   })
 
   it('builds metadata through generateMeta with canonical /posts', async () => {
     const meta = await generateMetadata()
-    expect(meta.title).toBe('Blog: Conversational AI and WhatsApp Flows | NeuronCx')
+    expect(meta.title).toBe('Articles on CRM, CX and AI Agents | NeuronCx')
     expect(meta.alternates?.canonical).toBe('https://neuroncx.in/posts')
   })
 
