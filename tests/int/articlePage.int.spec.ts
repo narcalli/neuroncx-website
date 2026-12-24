@@ -78,17 +78,6 @@ describe('the article header', () => {
     getBySlug.mockResolvedValue(article())
     expect(await render()).not.toContain('class="ah-intro"')
   })
-
-  it('shows up to 3 key figures, and none when they are empty', async () => {
-    getBySlug.mockResolvedValue(
-      article({ keyFigures: [{ value: '93%', label: 'Calls answered' }, { value: '4', label: 'Kinds of action' }, { value: '', label: 'Skipped' }] }),
-    )
-    const html = await render()
-    expect(html.match(/<div class="ah-value">/g)).toHaveLength(2)
-    expect(html).toContain('<div class="ah-value">93%</div><p>Calls answered</p>')
-    getBySlug.mockResolvedValue(article())
-    expect(await render()).not.toContain('class="ah-figures"')
-  })
 })
 
 describe('the article body', () => {
