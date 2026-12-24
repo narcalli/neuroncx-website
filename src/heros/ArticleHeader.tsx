@@ -10,8 +10,7 @@ import { pickMedia, type MediaValue } from '@/utilities/media'
  * The header of every article, in the customer story page's look: a tinted
  * band with the breadcrumbs, then the cover image wide at 16:9 when there is
  * one, then the topic (a link to its topic page), the title, the intro (its
- * own, else the SEO description), the date and reading time, and the key
- * figures when they are filled in.
+ * own, else the SEO description), and the date and reading time.
  */
 export const ArticleHeader: React.FC<{ post: Post; leading?: React.ReactNode; minutes: number }> = ({
   post,
@@ -22,7 +21,6 @@ export const ArticleHeader: React.FC<{ post: Post; leading?: React.ReactNode; mi
   const date = articleDate(post.publishedAt)
   const cover = pickMedia(post.heroImage as MediaValue, 'xlarge')
   const intro = post.intro?.trim() || post.meta?.description?.trim()
-  const figures = (post.keyFigures ?? []).filter((f) => f?.value?.trim() && f?.label?.trim()).slice(0, 3)
 
   return (
     <header className="ncx-article-head">
@@ -61,16 +59,6 @@ export const ArticleHeader: React.FC<{ post: Post; leading?: React.ReactNode; mi
             <span>{minutes} min read</span>
           </p>
         </div>
-        {figures.length ? (
-          <ul className="ah-figures" aria-label="Key figures" style={{ '--figures': figures.length } as React.CSSProperties}>
-            {figures.map((f, i) => (
-              <li key={f.id || i}>
-                <div className="ah-value">{f.value}</div>
-                <p>{f.label}</p>
-              </li>
-            ))}
-          </ul>
-        ) : null}
       </div>
     </header>
   )
@@ -103,13 +91,4 @@ const css = `
   .ncx-article-head .ah-intro{margin:24px 0 0;max-width:60ch;font-size:clamp(17px,1.5vw,20px);line-height:1.6;color:var(--ncx-muted)}
   .ncx-article-head .ah-meta{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0;font-size:15px;color:var(--ncx-muted)}
   .ncx-article-head a:focus-visible{outline:2px solid var(--ncx-focus);outline-offset:3px;border-radius:2px}
-  .ncx-article-head .ah-figures{list-style:none;margin:clamp(40px,5vw,56px) 0 0;padding:0;display:grid;
-    grid-template-columns:repeat(var(--figures),minmax(0,1fr));gap:40px}
-  .ncx-article-head .ah-figures li{margin:0;padding:22px 0 0;border-top:2px solid var(--ncx-rule-strong)}
-  .ncx-article-head .ah-figures li:nth-child(1){border-top-color:var(--ncx-crimson)}
-  .ncx-article-head .ah-figures li:nth-child(2){border-top-color:var(--ncx-teal)}
-  .ncx-article-head .ah-value{font-family:var(--font-display),Arial,sans-serif;font-weight:700;font-size:clamp(30px,3.4vw,44px);
-    line-height:1.1;letter-spacing:-.02em;color:var(--ncx-ink);overflow-wrap:anywhere}
-  .ncx-article-head .ah-figures p{margin:12px 0 0;font-size:16px;line-height:1.45;color:var(--ncx-muted)}
-  @media(max-width:767px){.ncx-article-head .ah-figures{grid-template-columns:minmax(0,1fr);gap:28px}}
 `
