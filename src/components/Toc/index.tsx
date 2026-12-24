@@ -8,7 +8,7 @@ const READ_LINE = 140
 type Item = { id: string; title: string }
 
 /**
- * The story's contents list: sticky beside the text on wide screens, a
+ * The contents list of a customer story or an article: sticky beside the text on wide screens, a
  * collapsible box above it on narrow ones. The same mechanism as the legal
  * pages' contents (blocks/Content/LegalContents.tsx), with this page's marks.
  */
