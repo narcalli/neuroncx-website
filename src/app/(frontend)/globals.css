@@ -209,6 +209,9 @@
   --ncx-crimson-tint: #ffebee;
   --ncx-crimson-ink: #c62828; /* decorative crimson text; remapped on navy */
   --ncx-link: var(--ncx-crimson); /* interactive text; goes white on navy */
+  /* The ends of the crimson glow that lights the Expanding Card CTA's wordmark under the mouse. */
+  --ncx-wm-glow-from: #e23b3b;
+  --ncx-wm-glow-to: #7a1518;
 
   /* Supporting. Defined, deliberately unused until signed off. */
   --ncx-teal: #136b74;
