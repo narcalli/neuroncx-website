@@ -31,8 +31,8 @@ type Args = {
 }
 
 /**
- * An article, in the customer story page's layout: the header band (cover,
- * topic, title, intro, date and reading time), the text beside its
+ * An article, in the customer story page's layout: the header band (topic,
+ * title, intro, date and reading time, with the cover beside them), the text beside its
  * "On this page" list (from its H2s, when it has two or more), the product
  * card for its topic, related articles and the navy closing band.
  */
