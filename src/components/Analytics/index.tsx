@@ -117,7 +117,7 @@ export const Analytics: React.FC<{ id: string; load: boolean }> = ({ id, load })
           <style>{css}</style>
           <p className="ck-title">Cookies</p>
           <p className="ck-text">
-            We&apos;d like to use Google Analytics cookies to see how people use this site, so we can improve it.
+            We&apos;d like to use analytics cookies to see how people use this site, so we can improve it.
             Nothing is set unless you accept. See our <Link href="/privacy-policy">Privacy Policy</Link>.
           </p>
           <div className="ck-actions">
