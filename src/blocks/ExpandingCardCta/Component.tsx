@@ -1,9 +1,9 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 
 import { isStill } from '@/motion/still'
-import { DURATION, EASE } from '@/motion/tokens'
+import { DURATION, EASE, IN_VIEW } from '@/motion/tokens'
 import { isPastStart, useOnceInView } from '@/motion/useOnceInView'
 import { useMotionLevel } from '@/motion/useMotionLevel'
 import type { ExpandingCardCtaBlock as BlockFields } from '@/payload-types'
@@ -28,6 +28,29 @@ const WORDMARK_ALPHA: Record<Strength, number> = { subtle: 0.08, medium: 0.12, s
 const WORDMARK_SHOWN = 0.85
 
 /**
+ * The glow's crimson runs at 120 degrees across the letters, as a CSS
+ * linear-gradient would: the line through the viewBox's centre, long enough
+ * that its ends meet the box's far corners.
+ */
+const GLOW_LINE = (() => {
+  const a = (120 * Math.PI) / 180
+  const [dx, dy] = [Math.sin(a), -Math.cos(a)]
+  const half = (Math.abs(WORDMARK_WIDTH * dx) + Math.abs(WORDMARK_HEIGHT * dy)) / 2
+  const [cx, cy] = [WORDMARK_WIDTH / 2, WORDMARK_HEIGHT / 2]
+  const at = (n: number) => n.toFixed(1)
+  return { x1: at(cx - dx * half), y1: at(cy - dy * half), x2: at(cx + dx * half), y2: at(cy + dy * half) }
+})()
+
+/** The glow eases towards the mouse by this share of the distance left each frame, and stops within settle px. */
+const FOLLOW = { share: 0.18, settle: 0.5 }
+
+/** Ease in and out, for the one sweep. */
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+
+/** pointer: a mouse, so the glow follows it. touch: no hover, so the glow rests in one place. */
+type Glow = 'pointer' | 'touch'
+
+/**
  * The closed card for each start shape, from the panel's width w and height
  * h: side = min(w * byWidth, h * byHeight) is the card's height, and its
  * width is side * aspect. Below 700px wide every shape uses the phone sizes.
@@ -42,19 +65,50 @@ const PHONE = { below: 700, byWidth: 0.62, byHeight: 0.34 }
 const MAX_SHARE = { width: 0.92, height: 0.86 }
 
 /**
+ * With the wordmark on, where the content sits in the panel, in px from its
+ * top: above is the space above the wordmark, centre the middle of the
+ * content (the inner column) in that space. view is the window's height.
+ */
+export type Room = { above: number; centre: number; view?: number }
+
+/** The card opens as its centre reaches the in-view line; it keeps this many px clear of the window's bottom then. */
+const VIEW_CLEAR = 16
+
+/**
  * The inset that leaves the closed card in the middle of a w x h panel, in
  * pixels. Percentages would be measured against the panel's own box, so
  * equal percentages on a wide panel give a rectangle, not a square.
+ *
+ * With the wordmark on (room), the card centres on the content instead, and
+ * its side is held to 86% of the space above the wordmark and to what fits
+ * between the panel's top and the wordmark, so no letter shows inside it.
+ * It is also held to the window below the in-view line, so the whole card
+ * is on screen as it opens.
  */
-export const closedInset = (w: number, h: number, shape: Shape): string => {
+export const closedInset = (w: number, h: number, shape: Shape, room?: Room): string => {
   const s = SHAPES[shape] ?? SHAPES.square
   const [byWidth, byHeight] = w < PHONE.below ? [PHONE.byWidth, PHONE.byHeight] : [s.byWidth, s.byHeight]
-  const side = Math.min(w * byWidth, h * byHeight)
+  let side = Math.min(w * byWidth, h * byHeight)
+  if (room) side = Math.min(side, room.above * MAX_SHARE.height, 2 * Math.min(room.centre, room.above - room.centre))
+  if (room?.view) side = Math.min(side, 2 * (1 - IN_VIEW.ratio) * room.view - 2 * VIEW_CLEAR)
   const cardW = Math.min(side * s.aspect, w * MAX_SHARE.width)
   const cardH = Math.min(side, h * MAX_SHARE.height)
-  const y = Math.max(0, (h - cardH) / 2)
+  const centre = room ? room.centre : h / 2
+  const top = Math.max(0, centre - cardH / 2)
+  const bottom = Math.max(0, h - centre - cardH / 2)
   const x = Math.max(0, (w - cardW) / 2)
-  return `inset(${y.toFixed(1)}px ${x.toFixed(1)}px ${y.toFixed(1)}px ${x.toFixed(1)}px round 18px)`
+  return `inset(${top.toFixed(1)}px ${x.toFixed(1)}px ${bottom.toFixed(1)}px ${x.toFixed(1)}px round 18px)`
+}
+
+/** The panel's size, and with the wordmark on, where its content sits (Room). */
+const measure = (panel: HTMLElement): { w: number; h: number; room?: Room } => {
+  const r = panel.getBoundingClientRect()
+  const mark = panel.querySelector('.ecc-mark')
+  const inner = panel.querySelector('.ecc-inner')
+  if (!mark || !inner) return { w: r.width, h: r.height }
+  const m = mark.getBoundingClientRect()
+  const i = inner.getBoundingClientRect()
+  return { w: r.width, h: r.height, room: { above: m.top - r.top, centre: i.top - r.top + i.height / 2, view: window.innerHeight } }
 }
 
 const OPEN_INSET = 'inset(0px 0px 0px 0px round 0px)'
@@ -74,6 +128,10 @@ const MS = {
   buttonDelay: 560,
   scan: 1200,
   scanDelay: 60,
+  markRise: 1100,
+  markDelay: 700,
+  sweep: 1900,
+  glowFade: 400,
 }
 
 /** still: drawn open, nothing to play. armed: closed, waiting to come into view. open: playing or played. */
@@ -104,10 +162,18 @@ type Phase = 'still' | 'armed' | 'open'
  * SVG path (wordmarkPath.ts), large and faded, last in the panel. The panel
  * becomes a column with no bottom padding, so the wordmark meets its bottom
  * edge, which cuts off the letters' lowest 15%; the inner column fills the
- * space above and stays centred. It has no motion of its own: the opening
- * reveals it and the scan line passes over it. It is hidden from assistive
+ * space above and stays centred, and the closed card centres on that
+ * content, not on the taller panel (Room). It is hidden from assistive
  * technology and carries no text. Switched off, the panel is as it was
  * before the wordmark existed.
+ *
+ * Its glow, at level on only: a second copy of the path filled with a
+ * crimson gradient, seen through a soft circle (a CSS mask) at --wm-x and
+ * --wm-y. As the card opens, the word rises into place, then the glow
+ * crosses it once. With a mouse, the glow then follows the pointer anywhere
+ * on the panel, eased each frame from a ref with no React state, and fades
+ * when it leaves. Without hover (touch), it rests at 78% across and 60% down.
+ * Reduced and off draw the faint word only.
  *
  * First paint: the server HTML, and the first client render, are the open
  * panel. The closed card is set only after the script runs, only for a
@@ -131,8 +197,13 @@ export const ExpandingCardCtaBlock: React.FC<ExpandingCardCtaProps> = ({
   const sectionRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const middleRef = useRef<HTMLSpanElement>(null)
+  const markRef = useRef<HTMLDivElement>(null)
+  const sweptRef = useRef(false)
   const [phase, setPhase] = useState<Phase>('still')
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null)
+  const [size, setSize] = useState<{ w: number; h: number; room?: Room } | null>(null)
+  const [glow, setGlow] = useState<Glow | null>(null)
+  // One gradient per block, so two blocks on a page never share one.
+  const glowId = `ecc-glow-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const shape: Shape = startShape === 'portrait' || startShape === 'wide' ? startShape : 'square'
   // Shown unless switched off; a missing or unknown strength is medium.
   const mark = backgroundWordmark?.show !== false
@@ -145,8 +216,7 @@ export const ExpandingCardCtaBlock: React.FC<ExpandingCardCtaProps> = ({
     if (!el || !panel || level === 'off' || isPastStart(el)) return
     // The level says on for one render after hydration, before the visitor's system setting is read.
     if (level === 'on' && isStill(el)) return
-    const r = panel.getBoundingClientRect()
-    setSize({ w: r.width, h: r.height })
+    setSize(measure(panel))
     setPhase('armed')
     return () => setPhase('still')
   }, [level])
@@ -157,12 +227,107 @@ export const ExpandingCardCtaBlock: React.FC<ExpandingCardCtaProps> = ({
     if (!panel || phase !== 'armed' || level !== 'on' || typeof ResizeObserver === 'undefined') return
     const watch = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
-      const box = entry.target.getBoundingClientRect()
-      setSize({ w: box.width || width, h: box.height || height })
+      const box = measure(entry.target as HTMLElement)
+      setSize({ ...box, w: box.w || width, h: box.h || height })
     })
     watch.observe(panel)
     return () => watch.disconnect()
   }, [phase, level])
+
+  // Whether the glow can follow a mouse, at level on with the wordmark shown.
+  useEffect(() => {
+    if (level !== 'on' || !mark || typeof window.matchMedia !== 'function') return setGlow(null)
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const pick = () => setGlow(fine.matches ? 'pointer' : 'touch')
+    pick()
+    fine.addEventListener('change', pick)
+    return () => fine.removeEventListener('change', pick)
+  }, [level, mark])
+
+  // The glow with a mouse, once the card is open: the one sweep, then the pointer anywhere on the panel.
+  useEffect(() => {
+    const panel = panelRef.current
+    const word = markRef.current
+    if (!panel || !word || glow !== 'pointer' || level !== 'on' || phase === 'armed') return
+    let frame = 0
+    let sweepTimer = 0
+    let sweepFrame = 0
+    let lit = false
+    let [x, y, tx, ty] = [0, 0, 0, 0]
+    const place = () => {
+      word.style.setProperty('--wm-x', `${x.toFixed(1)}px`)
+      word.style.setProperty('--wm-y', `${y.toFixed(1)}px`)
+    }
+    const light = (on: boolean) => {
+      lit = on
+      if (on) word.dataset.lit = ''
+      else delete word.dataset.lit
+    }
+    const step = () => {
+      x += (tx - x) * FOLLOW.share
+      y += (ty - y) * FOLLOW.share
+      const settled = Math.abs(tx - x) < FOLLOW.settle && Math.abs(ty - y) < FOLLOW.settle
+      if (settled) [x, y] = [tx, ty]
+      place()
+      frame = settled ? 0 : requestAnimationFrame(step)
+    }
+    const stopSweep = () => {
+      sweptRef.current = true
+      window.clearTimeout(sweepTimer)
+      cancelAnimationFrame(sweepFrame)
+      sweepTimer = sweepFrame = 0
+    }
+    const move = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return
+      stopSweep()
+      const r = word.getBoundingClientRect()
+      ;[tx, ty] = [e.clientX - r.left, e.clientY - r.top]
+      // Coming in, the glow starts at the mouse. Already lit (following, or mid-sweep), it eases over.
+      if (!lit) {
+        ;[x, y] = [tx, ty]
+        place()
+        light(true)
+      } else if (!frame) frame = requestAnimationFrame(step)
+    }
+    const leave = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return
+      cancelAnimationFrame(frame)
+      frame = 0
+      light(false)
+    }
+    // The sweep: once, after the word has risen as the card opened, left to right, then it fades.
+    if (phase === 'open' && !sweptRef.current) {
+      sweepTimer = window.setTimeout(() => {
+        sweptRef.current = true
+        const width = word.clientWidth
+        const r = parseFloat(getComputedStyle(word).getPropertyValue('--wm-r')) || 240
+        const start = performance.now()
+        y = word.clientHeight * 0.5
+        const run = (now: number) => {
+          const t = Math.min(1, (now - start) / MS.sweep)
+          x = -r + (width + 2 * r) * easeInOut(t)
+          place()
+          if (t < 1) sweepFrame = requestAnimationFrame(run)
+          else {
+            sweepFrame = 0
+            light(false)
+          }
+        }
+        light(true)
+        sweepFrame = requestAnimationFrame(run)
+      }, MS.markDelay + MS.markRise)
+    }
+    panel.addEventListener('pointermove', move, { passive: true })
+    panel.addEventListener('pointerleave', leave, { passive: true })
+    return () => {
+      panel.removeEventListener('pointermove', move)
+      panel.removeEventListener('pointerleave', leave)
+      window.clearTimeout(sweepTimer)
+      cancelAnimationFrame(sweepFrame)
+      cancelAnimationFrame(frame)
+      light(false)
+    }
+  }, [glow, level, phase])
 
   // At level on, what opens is the closed card in the middle of the panel, so the shared in-view line
   // watches the panel's middle (the marker) rather than its top edge. Reduced has no card: it keeps the section.
@@ -174,7 +339,7 @@ export const ExpandingCardCtaBlock: React.FC<ExpandingCardCtaProps> = ({
   const panelStyle: React.CSSProperties | undefined = clips
     ? phase === 'armed'
       ? size
-        ? { clipPath: closedInset(size.w, size.h, shape) }
+        ? { clipPath: closedInset(size.w, size.h, shape, size.room) }
         : undefined
       : { clipPath: OPEN_INSET, transition: `clip-path ${MS.open}ms ${EASE.css}` }
     : undefined
@@ -191,13 +356,20 @@ export const ExpandingCardCtaBlock: React.FC<ExpandingCardCtaProps> = ({
       data-shape={shape}
       data-state={phase === 'still' ? undefined : phase}
       data-scan={level === 'on' ? '' : undefined}
+      data-glow={level === 'on' && mark && glow ? glow : undefined}
       style={mark ? ({ '--ncx-wordmark-alpha': alpha } as React.CSSProperties) : undefined}
     >
       <style>{css}</style>
       <div className="ecc-shadow" style={shadowStyle}>
         <div className="ecc-panel" ref={panelRef} style={panelStyle} data-mark={mark ? '' : undefined}>
           <span className="ecc-scan" aria-hidden="true" />
-          <span className="ecc-middle" ref={middleRef} aria-hidden="true" />
+          {/* With the wordmark on, the marker's top follows the closed card's centre, on the content. */}
+          <span
+            className="ecc-middle"
+            ref={middleRef}
+            aria-hidden="true"
+            style={clips && size?.room ? { top: `${size.room.centre.toFixed(1)}px` } : undefined}
+          />
           <div className="ecc-inner">
             <h2 className="ecc-heading">
               <span className="ecc-line">
@@ -220,10 +392,22 @@ export const ExpandingCardCtaBlock: React.FC<ExpandingCardCtaProps> = ({
             ) : null}
           </div>
           {mark ? (
-            <div className="ecc-mark" aria-hidden="true">
-              <svg viewBox={WORDMARK_VIEWBOX} focusable="false" fill="currentColor">
-                <path d={WORDMARK_PATH} />
-              </svg>
+            <div className="ecc-mark" ref={markRef} aria-hidden="true">
+              <div className="ecc-mark-word">
+                <svg viewBox={WORDMARK_VIEWBOX} focusable="false" fill="currentColor">
+                  <path d={WORDMARK_PATH} />
+                </svg>
+                <svg className="ecc-mark-glow" viewBox={WORDMARK_VIEWBOX} focusable="false" fill={`url(#${glowId})`}>
+                  <defs>
+                    <linearGradient id={glowId} gradientUnits="userSpaceOnUse" {...GLOW_LINE}>
+                      <stop offset="0" style={{ stopColor: 'var(--ncx-wm-glow-from)' }} />
+                      <stop offset="0.55" style={{ stopColor: 'var(--ncx-crimson)' }} />
+                      <stop offset="1" style={{ stopColor: 'var(--ncx-wm-glow-to)' }} />
+                    </linearGradient>
+                  </defs>
+                  <path d={WORDMARK_PATH} />
+                </svg>
+              </div>
             </div>
           ) : null}
         </div>
@@ -285,8 +469,22 @@ const css = `
     pointer-events:none;aspect-ratio:${WORDMARK_WIDTH} / ${(WORDMARK_HEIGHT * WORDMARK_SHOWN).toFixed(1)};
     color:rgb(255 255 255 / var(--ncx-wordmark-alpha));
     -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%);
-    mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%)}
-  .ncx-expanding-cta .ecc-mark svg{position:absolute;top:0;left:0;width:100%;height:auto;display:block}
+    mask-image:linear-gradient(to bottom,#000 0%,#000 48%,transparent 100%);
+    --wm-x:-9999px;--wm-y:50%;--wm-r:240px}
+  .ncx-expanding-cta .ecc-mark-word{position:absolute;top:0;left:0;width:100%}
+  .ncx-expanding-cta .ecc-mark svg{width:100%;height:auto;display:block}
+
+  /* The glow: the same letters in crimson, seen only inside a soft circle at --wm-x, --wm-y (set from the
+     script, in px from the wordmark's corner). Moving the mask is an accepted exception to the "transform and
+     opacity only" rule: it repaints the letters alone, and only while the glow moves. Hidden at rest. */
+  .ncx-expanding-cta .ecc-mark .ecc-mark-glow{position:absolute;top:0;left:0;opacity:0;transition:opacity ${MS.glowFade}ms ${EASE.css};
+    -webkit-mask-image:radial-gradient(circle var(--wm-r) at var(--wm-x) var(--wm-y),#000 0%,rgba(0,0,0,.4) 45%,transparent 100%);
+    mask-image:radial-gradient(circle var(--wm-r) at var(--wm-x) var(--wm-y),#000 0%,rgba(0,0,0,.4) 45%,transparent 100%)}
+  .ncx-expanding-cta .ecc-mark[data-lit] .ecc-mark-glow{opacity:.9}
+  /* No hover (touch), at level on: the glow rests in one place once the card is open, after the word has risen. */
+  .ncx-expanding-cta[data-glow="touch"] .ecc-mark{--wm-x:78%;--wm-y:60%}
+  .ncx-expanding-cta[data-glow="touch"]:not([data-state="armed"]) .ecc-mark-glow{opacity:.72}
+  .ncx-expanding-cta[data-glow="touch"][data-state="open"] .ecc-mark-glow{transition-delay:${MS.markDelay + MS.markRise}ms}
 
   /* The opening (Component.tsx sets data-state). Armed: the text waits below its line, the copy and button
      lowered and clear. Open: each part rises into place in turn. The transitions live on the open state only,
@@ -300,6 +498,10 @@ const css = `
   .ncx-expanding-cta[data-state="open"] .ecc-btn{transition:${rise(MS.text, MS.buttonDelay)}}
   /* One pass of the scan line, at level on only. It runs once, so it is not a loop and carries no data-loop. */
   .ncx-expanding-cta[data-state="open"][data-scan] .ecc-scan{animation:ecc-scan ${MS.scan}ms ${EASE.css} ${MS.scanDelay}ms 1 both}
+  /* At level on, the wordmark rises into place as the card opens. It moves inside its box, so the crop at the
+     panel's edge stays still. */
+  .ncx-expanding-cta[data-state="armed"][data-scan] .ecc-mark-word{opacity:0;transform:translateY(35%)}
+  .ncx-expanding-cta[data-state="open"][data-scan] .ecc-mark-word{transition:${rise(MS.markRise, MS.markDelay)}}
   @keyframes ecc-scan{0%{top:0%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
 
   @media (max-width:879.98px){
@@ -308,5 +510,8 @@ const css = `
   }
   @media (max-width:699.98px){
     .ncx-expanding-cta .ecc-mark{color:rgb(255 255 255 / calc(var(--ncx-wordmark-alpha) * .85))}
+  }
+  @media (max-width:599.98px){
+    .ncx-expanding-cta .ecc-mark{--wm-r:110px}
   }
 `

@@ -13,8 +13,10 @@ import type { Page } from '@/payload-types'
  *
  * Query: shape=square|portrait|wide, block=, page= and site= (follow, on,
  * reduced or off) for the three motion levels, both=1 to add a closing CTA
- * block above it, one=1 for a one line heading, and mark=0 for the block
- * with its background wordmark switched off.
+ * block above it, one=1 for a one line heading, mark=0 for the block
+ * with its background wordmark switched off, and two=1 for a second
+ * Expanding Card CTA under the first, a wide card, to check the two keep
+ * their glows apart.
  *
  * Development only, like the motion lab: the file ends in .dev.tsx, which
  * next.config.ts treats as a page only while developing, and notFound() is a
@@ -67,6 +69,21 @@ export default async function ExpandingCtaLabPage({ searchParams }: { searchPara
       motion: setting(q.block) ?? 'follow',
       htmlId: 'closing',
     },
+    ...(one(q.two) === '1'
+      ? [
+          {
+            blockType: 'expandingCardCta',
+            headingLine1: 'A second one below',
+            description: 'Its own glow, sweep and closed card, apart from the block above.',
+            ctaLabel: 'Talk to us',
+            ctaUrl: '/contact',
+            startShape: 'wide',
+            backgroundWordmark: { show: true, strength: 'strong' },
+            motion: setting(q.block) ?? 'follow',
+            htmlId: 'second',
+          },
+        ]
+      : []),
   ] as unknown as Page['layout'][0][]
 
   const body = (
@@ -74,7 +91,7 @@ export default async function ExpandingCtaLabPage({ searchParams }: { searchPara
       <section className="ncx-container" style={{ paddingBlock: 96, minHeight: '110vh' }}>
         <h1 style={{ fontSize: 40, fontWeight: 600, margin: '0 0 16px' }}>Expanding Card CTA lab</h1>
         <p style={{ maxWidth: '60ch', color: 'var(--ncx-muted)' }}>
-          A light band above the block. Scroll down to the panel. Query: shape, block, page, site, both, one, mark.
+          A light band above the block. Scroll down to the panel. Query: shape, block, page, site, both, one, mark, two.
         </p>
       </section>
       <RenderBlocks blocks={blocks} />
