@@ -61,12 +61,12 @@ describe('the article header', () => {
     expect(html).not.toContain('Date Published')
   })
 
-  it('puts the cover image wide above the title', async () => {
+  it('puts the cover image beside the title, after it in the page', async () => {
     getBySlug.mockResolvedValue(
       article({ heroImage: { id: 'm1', url: 'https://cdn.test/cover.webp', width: 1600, height: 900, alt: 'A cover', mimeType: 'image/webp' } }),
     )
     const html = await render()
-    expect(html).toMatch(/class="ah-main has-cover"><figure class="ah-cover"><img alt="A cover"[^>]*>.*<h1>/s)
+    expect(html).toMatch(/class="ah-main has-cover"><div class="ah-text">.*<h1>.*<\/div><figure class="ah-cover"><img alt="A cover"/s)
     expect(html).not.toContain('min-h-[80vh]')
   })
 
