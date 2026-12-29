@@ -126,10 +126,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 // metadataBase only when the site's address is known: without it there are
 // no relative share URLs left to resolve (see mergeOpenGraph, generateMeta).
 const siteUrl = getServerSideURL()
+// Google Search Console's HTML tag code, for the https://neuroncx.ai/ property. Not secret: it is in
+// every page's source. GOOGLE_SITE_VERIFICATION in Netlify wins; "off" leaves the tag out.
+const DEFAULT_GOOGLE_VERIFICATION = 'M_pVqCOVk7b37InsAPM26ApOBo763KC065ilbFoPJ9U'
+const googleVerificationEnv = process.env.GOOGLE_SITE_VERIFICATION?.trim()
+const googleVerification =
+  googleVerificationEnv === 'off' ? '' : googleVerificationEnv || DEFAULT_GOOGLE_VERIFICATION
 
 // The site-wide defaults (siteDefaults.ts). Each page's own metadata replaces them.
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+  ...(googleVerification ? { verification: { google: googleVerification } } : {}),
   title: DEFAULT_TITLE,
   description: DEFAULT_DESCRIPTION,
   openGraph: mergeOpenGraph(),
