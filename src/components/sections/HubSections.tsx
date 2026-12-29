@@ -19,6 +19,7 @@ import { Reveal } from '@/motion/Reveal'
 import { SplitHeading } from '@/motion/SplitHeading'
 import { hrefOf, type LinkValue } from '@/utilities/cmsValues'
 import { entryHref, getEntries, isPublicEntry } from '@/utilities/content'
+import { docHref } from '@/utilities/pagePath'
 
 import { HubLayersStack } from './HubLayersStack'
 import { HubTrustCards } from './HubTrustCards'
@@ -65,10 +66,7 @@ export const HubSteps: React.FC<Base & { block: HubStepsSection }> = ({ heading,
 const layerHref = (link: unknown, draft = false): string | null => {
   const { relationTo, value } = (link ?? {}) as { relationTo?: string; value?: unknown }
   if (!value || typeof value !== 'object') return null
-  if (relationTo === 'pages') {
-    const slug = (value as { slug?: string | null }).slug
-    return slug ? `/${slug}` : null
-  }
+  if (relationTo === 'pages') return docHref('pages', value)
   return isPublicEntry(value, draft) ? entryHref(relationTo as ContentCollectionSlug, value, draft) : null
 }
 

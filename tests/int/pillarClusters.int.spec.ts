@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { buildTrail } from '@/components/Breadcrumbs'
 import { breadcrumbList } from '@/utilities/jsonLd'
+import { hrefOf as heroHref } from '@/blocks/HeroCustom/Component'
+import { resolveLink } from '@/blocks/AgenticFlowDemo/eventLinks'
+import { hrefOf } from '@/utilities/cmsValues'
+import { ctaHref } from '@/utilities/ctaHref'
+import { docHref } from '@/utilities/pagePath'
 import { pagePathOf, pageSitemapEntries, pickByPath } from '@/utilities/pages'
 
 /** Pillar and cluster pages: addresses, the two routes, breadcrumbs, metadata and the sitemap. */
@@ -51,6 +56,23 @@ describe('addresses', () => {
   it('puts a cluster page under its pillar, from its stored path or else its pillar', () => {
     expect(pagePathOf(cluster as any)).toBe('/higher-education/student-lead-qualification')
     expect(pagePathOf({ slug: 'fees', parent: pillar as any, breadcrumbs: [] })).toBe('/higher-education/fees')
+  })
+
+  // The header linked Patient 360 at /patient-360, a redirect, until 29 Dec 2026: links used the slug alone.
+  it('links to a cluster page at its full path, from every kind of link', () => {
+    // As the CMS sends a linked page: its id for a parent, and its stored breadcrumbs.
+    const linked = { slug: 'patient-360', parent: 'pillar-id', breadcrumbs: [{ url: '/healthcare' }, { url: '/healthcare/patient-360' }] }
+    expect(docHref('pages', linked)).toBe('/healthcare/patient-360')
+    expect(hrefOf({ type: 'reference', reference: { relationTo: 'pages', value: linked } })).toBe('/healthcare/patient-360')
+    expect(ctaHref({ type: 'reference', reference: { relationTo: 'pages', value: linked as any } })).toBe('/healthcare/patient-360')
+    expect(heroHref({ type: 'reference', reference: { relationTo: 'pages', value: linked as any } } as any)).toBe('/healthcare/patient-360')
+    expect(resolveLink({ label: 'Patient 360', type: 'reference', reference: { relationTo: 'pages', value: linked } } as any)?.href).toBe('/healthcare/patient-360')
+    // Without the stored path (an older CMS), the slug alone, which the CMS redirects.
+    expect(docHref('pages', { slug: 'patient-360', parent: 'pillar-id' })).toBe('/patient-360')
+    expect(docHref('pages', { slug: 'home', parent: null })).toBe('/')
+    expect(docHref('posts', { slug: 'an-article' })).toBe('/posts/an-article')
+    expect(docHref('pages', 'an-id')).toBeNull()
+    expect(docHref('pages', { slug: '' })).toBeNull()
   })
 
   it('picks the cluster whose own address is the path, not a page that only mentions it', () => {

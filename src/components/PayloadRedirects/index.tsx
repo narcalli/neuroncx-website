@@ -1,6 +1,7 @@
 import type React from 'react'
 
 import { getMany, CMS_TAG, notFoundUnlessCmsDown } from '@/utilities/cms'
+import { docHref } from '@/utilities/pagePath'
 import { permanentRedirect, redirect } from 'next/navigation'
 
 interface Props {
@@ -46,12 +47,8 @@ export const PayloadRedirects: React.FC<Props> = async ({ disableNotFound, url }
     }
 
     const reference = match.to?.reference
-    const value = reference?.value
-
-    if (value && typeof value === 'object' && value.slug) {
-      const prefix = reference?.relationTo !== 'pages' ? `/${reference?.relationTo}` : ''
-      sendRedirect(`${prefix}/${value.slug}`, match.type)
-    }
+    const target = docHref(reference?.relationTo, reference?.value)
+    if (target) sendRedirect(target, match.type)
   }
 
   if (disableNotFound) return null

@@ -26,6 +26,7 @@ import { StoryQuoteBlock } from '@/blocks/StoryQuote/Component'
 import { StoryResultsBlock } from '@/blocks/StoryResults/Component'
 import { StorySectionBlock } from '@/blocks/StorySection/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
+import { docHref } from '@/utilities/pagePath'
 import { cn } from '@/utilities/ui'
 
 type NodeTypes =
@@ -48,10 +49,9 @@ const linkedSlug = (linkNode: SerializedLinkNode): string | null => {
   return value && typeof value === 'object' && typeof value.slug === 'string' && value.slug ? value.slug : null
 }
 
-const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
-  const slug = linkedSlug(linkNode)
-  return linkNode.fields.doc?.relationTo === 'posts' ? `/posts/${slug}` : `/${slug}`
-}
+// Only reached for a populated target (the link converter below checks linkedSlug first).
+const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) =>
+  docHref(linkNode.fields.doc?.relationTo, linkNode.fields.doc?.value) ?? '#'
 
 const links = LinkJSXConverter({ internalDocToHref })
 

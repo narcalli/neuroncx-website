@@ -78,6 +78,11 @@ const nextConfig: NextConfig = {
     return webpackConfig
   },
   reactStrictMode: true,
+  // Titles, canonical links and share tags always in <head>, for every visitor. By default Next
+  // puts them at the end of <body> for browsers, and the CDN (below) serves whichever copy it
+  // stored to everyone, so Bing and link previews (LinkedIn, WhatsApp, Slack) could get a page
+  // with no title or share card in <head>. Seen on five posts on 29 Dec 2026.
+  htmlLimitedBots: /.*/,
   redirects,
   // CloudFront in front of Amplify caches rendered HTML. The revalidatePage hook
   // calls revalidatePath, which only clears the Lambda instance that handled the

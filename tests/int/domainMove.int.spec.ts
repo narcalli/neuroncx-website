@@ -112,7 +112,7 @@ describe('the site address at build time', () => {
     ])
     const out = await config.robotsTxtOptions.transformRobotsTxt(
       {},
-      '# *\nUser-agent: *\n\n# Host\nHost: https://neuroncx.in\n\n# Sitemaps\nSitemap: https://neuroncx.in/sitemap.xml\n',
+      '# *\nUser-agent: *\n\n# Host\nHost: https://neuroncx.in\n\n# Sitemaps\nSitemap: https://neuroncx.in/sitemap.xml\nSitemap: https://neuroncx.in/pages-sitemap.xml\nSitemap: https://neuroncx.in/content-sitemap.xml\n',
     )
     expect(out).toBe('# *\nUser-agent: *\n\n# Sitemaps\nSitemap: https://neuroncx.in/sitemap.xml\n')
   })

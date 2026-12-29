@@ -2,6 +2,7 @@
  * Small converters for values read straight from a CMS record rather than
  * from a block, used by the integrations pages.
  */
+import { docHref } from './pagePath'
 
 export type LinkValue =
   | {
@@ -16,11 +17,7 @@ export type LinkValue =
 // The same rule as the site's CMSLink: a page or post reference, or a custom URL.
 export const hrefOf = (link: LinkValue): string | null => {
   if (!link) return null
-  const value = link.reference?.value as { slug?: string } | undefined
-  if (link.type === 'reference' && value && typeof value === 'object' && value.slug) {
-    return `${link.reference?.relationTo !== 'pages' ? `/${link.reference?.relationTo}` : ''}/${value.slug}`
-  }
-  return link.url || null
+  return (link.type === 'reference' ? docHref(link.reference?.relationTo, link.reference?.value) : null) || link.url || null
 }
 
 // FAQ answers are plain text in the CMS records; the FAQ block takes rich text.

@@ -1,6 +1,7 @@
 import React from 'react'
 
 import type { HeroCustomBlock as HeroCustomProps } from '@/payload-types'
+import { docHref } from '@/utilities/pagePath'
 
 import { ShadowVisual } from '@/components/lazyClient'
 import { safeVisualCss, safeVisualHtml } from './safety'
@@ -11,10 +12,7 @@ type LinkGroup = HeroCustomProps['primaryCta']
 export const hrefOf = (cta: LinkGroup | undefined): string | null => {
   if (!cta) return null
   if (cta.type === 'custom') return cta.url || null
-  const value = cta.reference?.value
-  if (cta.type === 'reference' && value && typeof value === 'object' && 'slug' in value && value.slug) {
-    return cta.reference?.relationTo === 'posts' ? `/posts/${value.slug}` : value.slug === 'home' ? '/' : `/${value.slug}`
-  }
+  if (cta.type === 'reference') return docHref(cta.reference?.relationTo ?? 'pages', cta.reference?.value)
   return null
 }
 
