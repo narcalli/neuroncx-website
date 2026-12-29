@@ -1,3 +1,5 @@
+import { docHref } from './pagePath'
+
 /**
  * The button field the hero blocks share (neuroncx-cms
  * src/fields/optionalCta.ts): either a reference to a page or post, or an
@@ -26,10 +28,6 @@ export type CtaGroup = {
 export const ctaHref = (cta: CtaGroup | undefined): string | null => {
   if (!cta) return null
   if (cta.type === 'custom') return cta.url || null
-  if (cta.type === 'reference' && cta.reference && typeof cta.reference.value === 'object') {
-    const slug = cta.reference.value?.slug
-    if (!slug) return null
-    return cta.reference.relationTo === 'posts' ? `/posts/${slug}` : `/${slug}`
-  }
+  if (cta.type === 'reference' && cta.reference) return docHref(cta.reference.relationTo ?? 'pages', cta.reference.value)
   return null
 }

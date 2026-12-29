@@ -4,36 +4,11 @@ import { cache } from 'react'
 import type { Page } from '@/payload-types'
 import { CMS_TAG, getBySlug, getMany } from '@/utilities/cms'
 
+import { isCluster, pagePathOf, type PathPage } from './pagePath'
 import { hiddenFromSearch } from './searchVisibility'
 
-/**
- * CMS pages and their addresses. A page without a parent lives at /{slug}
- * (the home page at /). A cluster page sits under its pillar page at
- * /{pillar slug}/{slug}; the CMS stores that path as the last of the page's
- * breadcrumbs (neuroncx-cms src/collections/Pages/nesting.ts).
- */
-
-type PathPage = Pick<Page, 'slug' | 'parent' | 'breadcrumbs'>
-
-const parentOf = (page: Pick<Page, 'parent'>): Page | null =>
-  page.parent && typeof page.parent === 'object' ? page.parent : null
-
-/** Whether the page sits under a pillar page. */
-export const isCluster = (page: Pick<Page, 'parent'> | null | undefined): boolean => Boolean(page?.parent)
-
-/**
- * A page's address on this site, or null when it has none (no slug yet).
- * A cluster page's comes from its stored breadcrumbs, else from its pillar's
- * slug when the pillar arrived as a whole record.
- */
-export const pagePathOf = (page: PathPage | null | undefined): string | null => {
-  if (!page?.slug) return null
-  if (!isCluster(page)) return page.slug === 'home' ? '/' : `/${page.slug}`
-  const stored = page.breadcrumbs?.at(-1)?.url
-  if (typeof stored === 'string' && stored.startsWith('/')) return stored
-  const pillar = parentOf(page)
-  return pillar?.slug ? `/${pillar.slug}/${page.slug}` : null
-}
+/** CMS pages: queries, the sitemap entries, and their addresses (pagePath.ts). */
+export { isCluster, pagePathOf }
 
 /** Of the pages a path query returned, the one whose own address is that path. */
 export const pickByPath = <T extends PathPage>(docs: T[], path: string): T | null =>

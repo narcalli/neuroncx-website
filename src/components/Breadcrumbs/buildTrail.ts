@@ -1,4 +1,5 @@
 import type { Customer, Integration, IntegrationCategory, Page } from '@/payload-types'
+import { docHref } from '@/utilities/pagePath'
 
 /** One step of a breadcrumb trail. Only steps with an href are links. */
 export type Crumb = { label: string; href?: string }
@@ -45,7 +46,7 @@ export const ELLIPSIS = '…'
 const HOME: Crumb = { label: 'Home', href: '/' }
 
 const pageLabel = (p: TrailPage) => p.breadcrumbLabel?.trim() || p.title
-const pageHref = (p: TrailPage) => (p.slug ? `/${p.slug}` : undefined)
+const pageHref = (p: TrailPage) => docHref('pages', p) ?? undefined
 
 // A cluster page's pillar, as a linked step: from the stored breadcrumbs,
 // else from the pillar record when it arrived whole.

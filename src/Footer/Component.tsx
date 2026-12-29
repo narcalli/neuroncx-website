@@ -3,19 +3,12 @@ import React from 'react'
 import { getGlobal, CMS_TAG } from '@/utilities/cms'
 import { Logo } from '@/components/Logo/Logo'
 import { pickMedia } from '@/utilities/media'
+import { docHref } from '@/utilities/pagePath'
 import { CookieSettingsButton } from '@/components/Analytics'
 import { GA_ID } from '@/components/Analytics/id'
 
 function hrefFor(link: any): string {
-  if (
-    link?.type === 'reference' &&
-    typeof link?.reference?.value === 'object' &&
-    link?.reference?.value?.slug
-  ) {
-    const prefix = link.reference.relationTo !== 'pages' ? `/${link.reference.relationTo}` : ''
-    return `${prefix}/${link.reference.value.slug}`
-  }
-  return link?.url || '#'
+  return (link?.type === 'reference' ? docHref(link.reference?.relationTo, link.reference?.value) : null) || link?.url || '#'
 }
 
 export async function Footer() {

@@ -1,5 +1,6 @@
 import type { AgenticFlowDemoBlock } from '@/payload-types'
 import { entryHref } from '@/utilities/content'
+import { docHref } from '@/utilities/pagePath'
 
 import type { EventLink } from './FlowDemo'
 
@@ -22,7 +23,7 @@ export const resolveLink = (link: LinkValue | null | undefined, draft = false): 
     const ref = link.reference
     const doc = ref?.value
     if (doc && typeof doc === 'object') {
-      if (ref.relationTo === 'pages') href = 'slug' in doc && doc.slug ? (doc.slug === 'home' ? '/' : `/${doc.slug}`) : null
+      if (ref.relationTo === 'pages') href = docHref('pages', doc)
       else if (ref.relationTo === 'microApps') href = entryHref('microApps', doc as never, draft)
     }
   }
