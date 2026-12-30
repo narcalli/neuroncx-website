@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import { cn } from '@/utilities/ui'
-import { IBM_Plex_Mono, Inter, Poppins } from 'next/font/google'
+import localFont from 'next/font/local'
 import React from 'react'
 
 import { Analytics } from '@/components/Analytics'
@@ -16,6 +16,7 @@ import { jsonLdHtml, siteIdentity } from '@/utilities/jsonLd'
 import { DEFAULT_DESCRIPTION, DEFAULT_LOGO_PATH, DEFAULT_TITLE, SITE_NAME } from '@/utilities/siteDefaults'
 import { draftMode } from 'next/headers'
 
+import './fonts.css'
 import './globals.css'
 import { MotionProvider } from '@/motion/MotionProvider'
 import { LoopWatch } from '@/motion/LoopWatch'
@@ -25,28 +26,41 @@ import { getPayloadURL, getServerSideURL } from '@/utilities/getURL'
 import { getSiteSettings, siteFileUrl } from '@/utilities/siteSettings'
 import { currentVersionTarget } from '@/utilities/versionCookie'
 
-// The site's three faces, self-hosted at build time. Every block reads these
-// variables instead of importing from Google itself, so swapping a face is a
-// change here and nowhere else. Weights are the union of what the blocks were
-// requesting before they were centralised.
-const displayFont = Poppins({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
+// The site's three faces, from files in ./fonts so the build never downloads from Google.
+// Every block reads these variables instead of importing a face itself, so swapping one is
+// a change here (and in fonts.css) and nowhere else. Weights are the union of what the
+// blocks were requesting before they were centralised.
+const displayFont = localFont({
+  src: [
+    { path: './fonts/poppins-500-latin.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/poppins-600-latin.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/poppins-700-latin.woff2', weight: '700', style: 'normal' },
+  ],
   display: 'swap',
   variable: '--font-display',
+  adjustFontFallback: false,
+  fallback: ['Poppins Ext', 'Poppins Fallback', 'sans-serif'],
 })
-const bodyFont = Inter({
-  subsets: ['latin'],
+const bodyFont = localFont({
   // 700 for the customer page, whose headings are set in this face.
-  weight: ['400', '500', '600', '700'],
+  src: [
+    { path: './fonts/inter-variable-latin.woff2', weight: '400 700', style: 'normal' },
+  ],
   display: 'swap',
   variable: '--font-body',
+  adjustFontFallback: false,
+  fallback: ['Inter Ext', 'Inter Fallback', 'sans-serif'],
 })
-const labelFont = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const labelFont = localFont({
+  src: [
+    { path: './fonts/ibm-plex-mono-400-latin.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/ibm-plex-mono-500-latin.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/ibm-plex-mono-600-latin.woff2', weight: '600', style: 'normal' },
+  ],
   display: 'swap',
   variable: '--font-label',
+  adjustFontFallback: false,
+  fallback: ['IBM Plex Mono Ext', 'IBM Plex Mono Fallback', 'monospace'],
 })
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
